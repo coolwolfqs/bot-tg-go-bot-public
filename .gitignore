@@ -1,0 +1,25 @@
+bot
+bot-static
+bot-static.new
+tg-bot.new
+bot-R*
+archive/
+wordlists.json
+admin_cache.json
+delete_outbox.jsonl
+
+# Local secrets and runtime state
+.env
+.env.*
+!.env.example
+*secret*.json
+*credentials*.json
+*.pem
+*.key
+*.p12
+*.pfx
+data/
+dashboard/data/
+dashboard/dist/
+node_modules/
+.DS_Store

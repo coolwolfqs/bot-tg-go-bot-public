@@ -1,0 +1,2747 @@
+/*
+ * Console UI foundation
+ *
+ * The views own their business layout. This file owns the shared visual
+ * language so new modules do not need to copy card, table, form, or spacing
+ * rules from an existing page.
+ */
+:root {
+  --ui-radius-sm: 8px;
+  --ui-radius-md: 12px;
+  --ui-radius-lg: 16px;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+  --ui-space-6: 24px;
+  --ui-shadow-sm: 0 4px 14px rgba(32, 55, 90, .06);
+  --ui-shadow-md: 0 14px 34px rgba(32, 55, 90, .1);
+  --ui-focus: 0 0 0 3px rgba(57, 120, 246, .16);
+}
+
+.app-shell {
+  --ui-shadow-sm: 0 4px 14px rgba(32, 55, 90, .06);
+  --ui-shadow-md: 0 14px 34px rgba(32, 55, 90, .1);
+}
+
+.app-shell.dark {
+  --ui-shadow-sm: 0 4px 16px rgba(0, 0, 0, .18);
+  --ui-shadow-md: 0 16px 38px rgba(0, 0, 0, .28);
+}
+
+/* Header: one contextual strip replaces the duplicated product navigation. */
+.app-shell .product-nav {
+  display: none !important;
+}
+
+.app-shell .header-context {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #91a1bb;
+  font-size: calc(12px * var(--ui-font-scale, 1));
+}
+
+.app-shell .header-context > div {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.app-shell .header-context small {
+  color: #667895;
+  font-size: calc(9px * var(--ui-font-scale, 1));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+}
+
+.app-shell .header-context strong {
+  color: #eef4ff;
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  font-weight: 650;
+}
+
+.app-shell .header-context > .el-icon {
+  color: #5f7190;
+  font-size: 12px;
+}
+
+.app-shell .header-context > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .context-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(57, 120, 246, .14);
+}
+
+/* Sidebar: grouped navigation is the only canonical page navigation. */
+.app-shell .sidebar {
+  padding: 16px 10px;
+  gap: 0;
+}
+
+.app-shell .side-nav {
+  gap: 0;
+}
+
+.app-shell .nav-section + .nav-section {
+  margin-top: 16px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+}
+
+.app-shell .nav-section .side-label {
+  margin-bottom: 7px;
+}
+
+.app-shell .side-nav button {
+  position: relative;
+  min-height: 46px;
+  padding: 6px 8px;
+  border-radius: 10px;
+}
+
+.app-shell .side-nav button::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: transparent;
+  transition: background .16s ease;
+}
+
+.app-shell .side-nav button.active::before {
+  background: var(--accent);
+}
+
+.app-shell .nav-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.app-shell .nav-copy {
+  margin-left: 8px;
+}
+
+.app-shell .nav-copy b {
+  font-weight: 650;
+}
+
+.app-shell .nav-copy small {
+  margin-top: 2px;
+}
+
+.app-shell .side-section {
+  margin-top: 18px;
+  padding-top: 16px;
+}
+
+/* Page heading: shared breadcrumb and content rhythm. */
+.app-shell .page-header {
+  min-height: 112px;
+  height: auto;
+  padding: 21px 30px 20px;
+  align-items: center;
+  gap: 24px;
+}
+
+.app-shell .page-heading {
+  min-width: 0;
+}
+
+.app-shell .page-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 16px;
+  color: var(--text-3);
+  font-size: calc(10px * var(--ui-font-scale, 1));
+}
+
+.app-shell .page-breadcrumb > span:first-child {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.app-shell .page-breadcrumb > .el-icon {
+  color: var(--border-strong);
+  font-size: 11px;
+}
+
+.app-shell .page-breadcrumb .page-kicker {
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+.app-shell .page-header h1 {
+  margin: 6px 0 3px;
+  font-weight: 720;
+}
+
+.app-shell .page-meta {
+  flex: 0 0 auto;
+}
+
+.app-shell .content {
+  padding: 22px 28px 42px;
+}
+
+/* Shared surfaces. The important declarations intentionally normalize the
+ * legacy per-view declarations while keeping each view's layout intact. */
+.app-shell .card,
+.app-shell .panel,
+.app-shell .kpi-card,
+.app-shell .performance-card,
+.app-shell .service-strip,
+.app-shell .service-panel,
+.app-shell .model-hero,
+.app-shell .setup-hero,
+.app-shell .context-card,
+.app-shell .recommendation-card {
+  border: 1px solid var(--border) !important;
+  border-radius: var(--ui-radius-md) !important;
+  box-shadow: var(--ui-shadow-sm) !important;
+}
+
+.app-shell .panel-head,
+.app-shell .card-head {
+  min-height: 60px;
+  padding: 15px 20px !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+
+.app-shell .panel-head > div,
+.app-shell .card-head > div {
+  min-width: 0;
+}
+
+.app-shell .panel-head small,
+.app-shell .card-head small {
+  line-height: 1.5;
+}
+
+.app-shell .el-card,
+.app-shell .el-collapse,
+.app-shell .el-alert,
+.app-shell .el-dialog {
+  border-radius: var(--ui-radius-md) !important;
+}
+
+.app-shell .el-card {
+  box-shadow: var(--ui-shadow-sm) !important;
+}
+
+.app-shell .channel-card,
+.app-shell .harness-card,
+.app-shell .service-card,
+.app-shell .form-section,
+.app-shell .number-field,
+.app-shell .flow-card {
+  border-radius: var(--ui-radius-sm) !important;
+  border-color: var(--border) !important;
+}
+
+/* Tables, controls, and focus states use the same interaction language. */
+.app-shell .el-table {
+  border-radius: var(--ui-radius-sm);
+  overflow: hidden;
+  --el-table-border-color: var(--border);
+}
+
+.app-shell .el-table th.el-table__cell {
+  height: 44px;
+  padding: 9px 0 !important;
+  background: var(--surface-2) !important;
+  color: var(--text-3) !important;
+}
+
+.app-shell .el-table td.el-table__cell {
+  padding: 11px 0 !important;
+  border-bottom-color: var(--border) !important;
+}
+
+.app-shell .el-table .el-table__row:hover > td.el-table__cell {
+  background: var(--accent-soft) !important;
+}
+
+.app-shell .el-button,
+.app-shell .page-meta button,
+.app-shell .icon-btn {
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+
+.app-shell .el-button:focus-visible,
+.app-shell .page-meta button:focus-visible,
+.app-shell .icon-btn:focus-visible,
+.app-shell .side-nav button:focus-visible,
+.app-shell .product-brand:focus-visible {
+  outline: none;
+  box-shadow: var(--ui-focus) !important;
+}
+
+.app-shell .el-input__wrapper,
+.app-shell .el-select__wrapper,
+.app-shell .el-textarea__inner {
+  border-radius: var(--ui-radius-sm) !important;
+}
+
+.app-shell .el-input__wrapper.is-focus,
+.app-shell .el-select__wrapper.is-focused,
+.app-shell .el-textarea__inner:focus {
+  box-shadow: var(--ui-focus), 0 0 0 1px var(--accent) inset !important;
+}
+
+.app-shell .el-button--primary {
+  box-shadow: 0 3px 8px rgba(57, 120, 246, .16);
+}
+
+.app-shell .el-button--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(57, 120, 246, .2);
+}
+
+.app-shell .el-tag {
+  border-radius: 999px;
+}
+
+@media (max-width: 950px) {
+  .app-shell .header-context {
+    gap: 7px;
+  }
+
+  .app-shell .header-context > span:last-child {
+    max-width: 130px;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell .header-context {
+    display: none;
+  }
+
+  .app-shell .page-header {
+    min-height: 108px;
+    padding: 18px 20px;
+    align-items: flex-end;
+  }
+
+  .app-shell .content {
+    padding: 16px 15px 30px;
+  }
+
+  .app-shell .page-meta {
+    align-self: flex-end;
+  }
+
+  .app-shell .panel-head,
+  .app-shell .card-head {
+    padding: 14px 16px !important;
+  }
+}
+
+/* Cross-page normalization -------------------------------------------------
+ * Every route can keep its domain-specific layout, but the visual primitives
+ * below are shared: module intro, section heading, icon tile, control density,
+ * table rhythm and dialog surfaces. This is intentionally last so legacy
+ * scoped view styles cannot reintroduce a second visual language.
+ */
+.app-shell {
+  --ui-control-h: 34px;
+  --ui-control-h-sm: 30px;
+  --ui-icon-size: 40px;
+  --ui-page-gap: 16px;
+}
+
+.app-shell .content > * {
+  width: 100%;
+}
+
+.app-shell :where(.overview-page, .agent-page, .groups-page, .words-page,
+  .whitelist-page, .model-page, .policy-page, .setup-page, .docs-page) {
+  display: grid;
+  gap: var(--ui-page-gap);
+}
+
+.app-shell .module-hero {
+  min-height: 108px;
+  padding: 22px 24px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--ui-radius-md) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--ui-shadow-sm) !important;
+}
+
+.app-shell .module-hero.module-hero--compact {
+  min-height: 96px;
+}
+
+.app-shell .module-hero-main {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.app-shell .module-hero-main > div,
+.app-shell .section-heading > div,
+.app-shell .panel-head > div,
+.app-shell .card-head > div {
+  min-width: 0;
+}
+
+.app-shell .module-icon,
+.app-shell .words-icon,
+.app-shell .model-orb,
+.app-shell .log-icon,
+.app-shell .manual-icon,
+.app-shell .table-icon,
+.app-shell .flow-icon,
+.app-shell .check-icon,
+.app-shell .policy-icon,
+.app-shell .node-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--ui-icon-size);
+  width: var(--ui-icon-size);
+  height: var(--ui-icon-size);
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 11px !important;
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .module-icon {
+  border-color: var(--text) !important;
+  background: var(--text) !important;
+  color: var(--surface) !important;
+  font-size: 18px;
+}
+
+.app-shell .module-kicker,
+.app-shell .module-hero .overline,
+.app-shell .panel-kicker,
+.app-shell .overline,
+.app-shell .eyebrow {
+  display: block;
+  margin: 0;
+  color: var(--text-3) !important;
+  font-size: calc(10px * var(--ui-font-scale, 1)) !important;
+  font-weight: 700;
+  letter-spacing: 1.35px;
+  line-height: 1.25;
+}
+
+.app-shell .module-hero h2,
+.app-shell .module-hero-main h2,
+.app-shell .words-title h2,
+.app-shell .log-title h2,
+.app-shell .hero-copy h2,
+.app-shell .policy-hero h2,
+.app-shell .setup-hero h2 {
+  margin: 7px 0 5px !important;
+  color: var(--text) !important;
+  font-size: calc(21px * var(--ui-font-scale, 1)) !important;
+  font-weight: 720;
+  letter-spacing: -.35px;
+  line-height: 1.2;
+}
+
+.app-shell .module-hero p,
+.app-shell .module-hero-main p,
+.app-shell .words-title p,
+.app-shell .log-title small,
+.app-shell .hero-copy p,
+.app-shell .policy-hero p,
+.app-shell .setup-hero p {
+  max-width: 760px;
+  margin: 0 !important;
+  color: var(--text-3) !important;
+  font-size: calc(11px * var(--ui-font-scale, 1)) !important;
+  line-height: 1.55;
+}
+
+.app-shell .section-heading {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-shell .section-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 9px !important;
+  background: var(--surface-2) !important;
+  color: var(--text-2) !important;
+  font-size: 14px;
+}
+
+.app-shell .panel-head,
+.app-shell .card-head,
+.app-shell .words-head,
+.app-shell .manual-header,
+.app-shell .table-header,
+.app-shell .logs-header {
+  color: var(--text);
+}
+
+.app-shell .panel-head b,
+.app-shell .card-head b,
+.app-shell .manual-title h3,
+.app-shell .table-title h3,
+.app-shell .panel-intro h3,
+.app-shell .editor-head b,
+.app-shell .service-card-head b,
+.app-shell .channel-title b,
+.app-shell .harness-card b,
+.app-shell .policy-copy h3 {
+  color: var(--text) !important;
+  font-size: calc(14px * var(--ui-font-scale, 1));
+  font-weight: 680;
+  line-height: 1.35;
+}
+
+.app-shell .panel-head small,
+.app-shell .card-head small,
+.app-shell .manual-title p,
+.app-shell .table-title p,
+.app-shell .panel-intro p,
+.app-shell .editor-head small,
+.app-shell .service-card-head small,
+.app-shell .channel-title small,
+.app-shell .policy-copy p {
+  color: var(--text-3) !important;
+  font-size: calc(11px * var(--ui-font-scale, 1));
+  line-height: 1.55;
+}
+
+.app-shell .panel-head,
+.app-shell .card-head {
+  min-height: 60px;
+  padding: 14px 20px !important;
+  align-items: center;
+}
+
+.app-shell .panel-head > .section-heading,
+.app-shell .card-head > .section-heading {
+  flex: 1 1 auto;
+}
+
+.app-shell .panel-actions,
+.app-shell .head-actions,
+.app-shell .toolbar-actions,
+.app-shell .table-tools,
+.app-shell .service-actions,
+.app-shell .log-actions,
+.app-shell .hero-stats,
+.app-shell .groups-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.app-shell .el-button,
+.app-shell .page-meta button {
+  min-height: var(--ui-control-h);
+  padding: 0 12px;
+  border-radius: var(--ui-radius-sm) !important;
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  font-weight: 600;
+  line-height: 1;
+}
+
+.app-shell .el-button--small {
+  min-height: var(--ui-control-h-sm);
+  padding: 0 10px;
+  font-size: calc(11px * var(--ui-font-scale, 1));
+}
+
+.app-shell .el-button--large {
+  min-height: 40px;
+  padding: 0 15px;
+}
+
+.app-shell .el-button > .el-icon,
+.app-shell .page-meta button > .el-icon,
+.app-shell .link-btn > .el-icon {
+  margin-right: 5px;
+  font-size: 14px;
+}
+
+.app-shell .el-button.is-text,
+.app-shell .el-button--text,
+.app-shell .page-meta button {
+  color: var(--text-2) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-button.is-text:hover,
+.app-shell .el-button--text:hover,
+.app-shell .page-meta button:hover {
+  color: var(--text) !important;
+  background: var(--surface-2) !important;
+}
+
+.app-shell .el-button--primary:not(.is-text):not(.el-button--text) {
+  color: var(--surface) !important;
+  background: var(--text) !important;
+  border-color: var(--text) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-button--primary:not(.is-text):not(.el-button--text):hover {
+  color: var(--surface) !important;
+  background: var(--text-2) !important;
+  border-color: var(--text-2) !important;
+  transform: none;
+}
+
+.app-shell .el-button--primary.is-plain,
+.app-shell .el-button--primary.el-button--plain {
+  color: var(--text) !important;
+  background: var(--surface) !important;
+  border-color: var(--border-strong) !important;
+}
+
+.app-shell .el-input__wrapper,
+.app-shell .el-select__wrapper,
+.app-shell .el-textarea__inner,
+.app-shell .el-input-number {
+  min-height: var(--ui-control-h);
+  border-radius: var(--ui-radius-sm) !important;
+  background: var(--surface) !important;
+  box-shadow: 0 0 0 1px var(--border) inset !important;
+}
+
+.app-shell .el-input__inner,
+.app-shell .el-select__selected-item,
+.app-shell .el-textarea__inner,
+.app-shell .el-input-number .el-input__inner {
+  color: var(--text) !important;
+  font-size: calc(12px * var(--ui-font-scale, 1));
+}
+
+.app-shell .el-input__wrapper:hover,
+.app-shell .el-select__wrapper:hover,
+.app-shell .el-input-number:hover {
+  box-shadow: 0 0 0 1px var(--border-strong) inset !important;
+}
+
+.app-shell .el-input__wrapper.is-focus,
+.app-shell .el-select__wrapper.is-focused,
+.app-shell .el-textarea__inner:focus,
+.app-shell .el-input-number.is-focus {
+  box-shadow: var(--ui-focus), 0 0 0 1px var(--text) inset !important;
+}
+
+.app-shell .el-form-item {
+  margin-bottom: 16px;
+}
+
+.app-shell .el-form-item__label,
+.app-shell .field-label,
+.app-shell .toolbar-label,
+.app-shell .optional-head span {
+  color: var(--text-2) !important;
+  font-size: calc(11px * var(--ui-font-scale, 1));
+  font-weight: 650;
+}
+
+.app-shell .el-tag,
+.app-shell .summary-pill,
+.app-shell .entry-state,
+.app-shell .live-pill {
+  border-radius: 999px !important;
+}
+
+.app-shell .el-tag--success,
+.app-shell .el-tag--warning,
+.app-shell .el-tag--danger,
+.app-shell .el-tag--info,
+.app-shell .el-tag--primary {
+  --el-tag-bg-color: var(--surface-2) !important;
+  --el-tag-border-color: var(--border-strong) !important;
+  --el-tag-text-color: var(--text-2) !important;
+  color: var(--text-2) !important;
+}
+
+.app-shell .el-switch {
+  --el-switch-on-color: var(--text) !important;
+  --el-switch-off-color: var(--border-strong) !important;
+}
+
+.app-shell .el-radio-button__inner,
+.app-shell .el-radio-button:first-child .el-radio-button__inner,
+.app-shell .el-radio-button:last-child .el-radio-button__inner {
+  min-height: var(--ui-control-h-sm);
+  padding: 7px 12px;
+  color: var(--text-2);
+  background: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: none;
+  font-size: calc(11px * var(--ui-font-scale, 1));
+}
+
+.app-shell .el-radio-button__original-radio:checked + .el-radio-button__inner {
+  color: var(--surface);
+  background: var(--text);
+  border-color: var(--text);
+  box-shadow: -1px 0 0 0 var(--text);
+}
+
+.app-shell .el-radio-button.is-active .el-radio-button__inner,
+.app-shell .el-radio-button__inner:hover {
+  color: var(--surface) !important;
+  background: var(--text) !important;
+  border-color: var(--text) !important;
+  box-shadow: -1px 0 0 0 var(--text) !important;
+}
+
+.app-shell .el-tabs__item {
+  height: 44px;
+  padding: 0 16px !important;
+  color: var(--text-3) !important;
+  font-size: calc(12px * var(--ui-font-scale, 1)) !important;
+  font-weight: 650;
+}
+
+.app-shell .el-tabs__item.is-active {
+  color: var(--text) !important;
+}
+
+.app-shell .el-tabs__active-bar {
+  height: 2px;
+  background: var(--text) !important;
+}
+
+.app-shell .el-table {
+  color: var(--text-2) !important;
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  --el-table-text-color: var(--text-2);
+  --el-table-header-text-color: var(--text-3);
+  --el-table-bg-color: var(--surface);
+  --el-table-tr-bg-color: var(--surface);
+  --el-table-header-bg-color: var(--surface-2);
+  --el-table-border-color: var(--border);
+  --el-table-row-hover-bg-color: var(--accent-soft);
+}
+
+.app-shell .el-table th.el-table__cell {
+  height: 44px;
+  padding: 9px 0 !important;
+  color: var(--text-3) !important;
+  background: var(--surface-2) !important;
+  font-size: calc(10px * var(--ui-font-scale, 1));
+  font-weight: 700;
+  letter-spacing: .35px;
+}
+
+.app-shell .el-table td.el-table__cell {
+  padding: 11px 0 !important;
+  border-bottom-color: var(--border) !important;
+}
+
+.app-shell .el-table .el-table__row:hover > td.el-table__cell {
+  background: var(--accent-soft) !important;
+}
+
+.app-shell .el-dialog,
+.app-shell .el-message-box,
+body[data-theme="dark"] .el-dialog,
+body[data-theme="dark"] .el-message-box {
+  border: 1px solid var(--border) !important;
+  border-radius: var(--ui-radius-md) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--ui-shadow-md) !important;
+}
+
+.app-shell .el-dialog__header,
+.app-shell .el-dialog__body,
+.app-shell .el-dialog__footer {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
+
+.app-shell .el-dialog__header {
+  margin-right: 0;
+  padding: 20px 22px 12px !important;
+  border-bottom: 1px solid var(--border);
+}
+
+.app-shell .el-dialog__title {
+  color: var(--text) !important;
+  font-size: calc(16px * var(--ui-font-scale, 1));
+  font-weight: 700;
+}
+
+.app-shell .el-dialog__body {
+  padding: 18px 22px !important;
+}
+
+.app-shell .el-dialog__footer {
+  padding: 12px 22px 18px !important;
+  border-top: 1px solid var(--border);
+}
+
+.app-shell .el-collapse,
+.app-shell .el-collapse-item__header,
+.app-shell .el-collapse-item__wrap {
+  border-color: var(--border) !important;
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
+
+.app-shell .el-collapse-item__header {
+  min-height: 42px;
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  font-weight: 650;
+}
+
+.app-shell .el-empty__description p,
+.app-shell .empty,
+.app-shell .muted {
+  color: var(--text-3) !important;
+}
+
+/* Replace page-specific bright accents with the same monochrome surfaces. */
+.app-shell .kpi-card,
+.app-shell .performance-card,
+.app-shell .panel,
+.app-shell .service-strip,
+.app-shell .channel-card,
+.app-shell .harness-card,
+.app-shell .flow-card,
+.app-shell .policy-card,
+.app-shell .manual-card,
+.app-shell .table-card,
+.app-shell .security-note,
+.app-shell .quick-help,
+.app-shell .publish-bar,
+.app-shell .history,
+.app-shell .usage,
+.app-shell .checklist,
+.app-shell .words-card,
+.app-shell .logs-card {
+  color: var(--text) !important;
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--ui-shadow-sm) !important;
+}
+
+.app-shell .kpi-top,
+.app-shell .performance-card span,
+.app-shell .performance-card small,
+.app-shell .kpi-card small,
+.app-shell .service-item span,
+.app-shell .model-main span,
+.app-shell .model-lines span,
+.app-shell .metric-time,
+.app-shell .engine-footer,
+.app-shell .timeline-head,
+.app-shell .event time,
+.app-shell .hero-state span,
+.app-shell .hero-state em {
+  color: var(--text-3) !important;
+}
+
+.app-shell .kpi-top .el-icon,
+.app-shell .pipeline-node .node-icon,
+.app-shell .model-status-dot,
+.app-shell .healthy i,
+.app-shell .service-item > i,
+.app-shell .summary-pill i,
+.app-shell .sync-state i,
+.app-shell .policy-normal i {
+  filter: grayscale(1);
+}
+
+.app-shell .healthy,
+.app-shell .sync-state,
+.app-shell .stat-danger,
+.app-shell .stat-warning,
+.app-shell .stat-muted,
+.app-shell .policy-normal {
+  color: var(--text-2) !important;
+}
+
+.app-shell .healthy i,
+.app-shell .sync-state i,
+.app-shell .stat-danger i,
+.app-shell .stat-warning i,
+.app-shell .stat-muted i,
+.app-shell .policy-normal i {
+  background: var(--text) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .kpi-card strong,
+.app-shell .performance-card strong,
+.app-shell .model-main strong,
+.app-shell .model-lines b,
+.app-shell .kpi-card,
+.app-shell .performance-card,
+.app-shell .service-item strong,
+.app-shell .timeline-row > b {
+  color: var(--text) !important;
+}
+
+.app-shell .pipeline-node span,
+.app-shell .pipeline-node em,
+.app-shell .legend span,
+.app-shell .timeline-legend,
+.app-shell .link-btn,
+.app-shell .event span,
+.app-shell .service-item strong {
+  color: var(--text-2) !important;
+}
+
+.app-shell .event i,
+.app-shell .legend i,
+.app-shell .timeline-track i,
+.app-shell .timeline-legend i,
+.app-shell .service-item > i {
+  box-shadow: none !important;
+  filter: grayscale(1);
+}
+
+.app-shell .event i.normal,
+.app-shell .timeline-track .warn,
+.app-shell .timeline-legend .warn,
+.app-shell .legend .warn {
+  background: var(--border-strong) !important;
+}
+
+.app-shell .event i.warn,
+.app-shell .timeline-track .vote,
+.app-shell .timeline-legend .vote,
+.app-shell .legend .vote {
+  background: var(--text-2) !important;
+}
+
+.app-shell .event i.danger,
+.app-shell .timeline-track .ban,
+.app-shell .timeline-legend .ban,
+.app-shell .legend .ban,
+.app-shell .service-item > i {
+  background: var(--text) !important;
+}
+
+.app-shell .pipeline-node .node-icon,
+.app-shell .donut,
+.app-shell .health-bar,
+.app-shell .meter,
+.app-shell .timeline-track,
+.app-shell .model-status-dot {
+  border-color: var(--border-strong) !important;
+}
+
+.app-shell .pipeline-node .node-icon {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+}
+
+.app-shell .donut:after {
+  background: var(--surface) !important;
+}
+
+.app-shell .meter,
+.app-shell .health-bar,
+.app-shell .timeline-track {
+  background: var(--surface-2) !important;
+}
+
+.app-shell .meter i,
+.app-shell .health-bar i,
+.app-shell .timeline-track i {
+  background-image: none !important;
+  background-color: var(--text) !important;
+}
+
+.app-shell .donut {
+  filter: grayscale(1);
+}
+
+.app-shell .timeline-track i {
+  background: var(--text) !important;
+}
+
+.app-shell .service-strip,
+.app-shell .service-panel,
+.app-shell .agent-policy-bar,
+.app-shell .groups-foot,
+.app-shell .manual-note,
+.app-shell .table-hint,
+.app-shell .hint-line,
+.app-shell .quick-row,
+.app-shell .service-meta span,
+.app-shell .number-field,
+.app-shell .form-section,
+.app-shell .dialog-lead,
+.app-shell .plan-head,
+.app-shell .plan-card,
+.app-shell .guardrail-note,
+.app-shell .context-body,
+.app-shell .recommend-list {
+  background: var(--surface-2) !important;
+  border-color: var(--border) !important;
+}
+
+.app-shell .log-pre,
+.app-shell .assistant-markdown pre {
+  background: #242427 !important;
+  border-color: var(--border-strong) !important;
+  color: #f0f0f1 !important;
+}
+
+.app-shell .log-pre {
+  font-size: calc(12px * var(--ui-font-scale, 1));
+}
+
+.app-shell .page-meta {
+  font-size: calc(11px * var(--ui-font-scale, 1));
+}
+
+@media (max-width: 900px) {
+  .app-shell .module-hero,
+  .app-shell .logs-header {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    gap: 16px;
+  }
+
+  .app-shell .module-hero-main,
+  .app-shell .log-heading {
+    width: 100%;
+  }
+
+  .app-shell .module-hero > .el-tag,
+  .app-shell .hero-stats,
+  .app-shell .groups-tools,
+  .app-shell .log-actions {
+    align-self: stretch;
+  }
+
+  .app-shell .hero-stats,
+  .app-shell .groups-tools {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell .module-hero,
+  .app-shell .logs-header {
+    padding: 18px !important;
+  }
+
+  .app-shell .module-icon,
+  .app-shell .words-icon,
+  .app-shell .model-orb,
+  .app-shell .log-icon,
+  .app-shell .manual-icon,
+  .app-shell .table-icon,
+  .app-shell .flow-icon,
+  .app-shell .check-icon,
+  .app-shell .policy-icon,
+  .app-shell .node-icon {
+    --ui-icon-size: 36px;
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px !important;
+  }
+
+  .app-shell .module-hero-main h2,
+  .app-shell .module-hero h2,
+  .app-shell .words-title h2,
+  .app-shell .log-title h2,
+  .app-shell .hero-copy h2,
+  .app-shell .policy-hero h2,
+  .app-shell .setup-hero h2 {
+    font-size: calc(19px * var(--ui-font-scale, 1)) !important;
+  }
+
+  .app-shell .panel-head,
+  .app-shell .card-head {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px !important;
+  }
+
+  .app-shell .panel-head,
+  .app-shell .card-head,
+  .app-shell .manual-header,
+  .app-shell .table-header {
+    flex-wrap: wrap;
+  }
+
+  .app-shell .panel-actions,
+  .app-shell .head-actions,
+  .app-shell .table-tools,
+  .app-shell .service-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .app-shell .el-button {
+    min-height: 34px;
+  }
+}
+
+/* oMLX-inspired monochrome theme --------------------------------------- */
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f3f3f3;
+  --border: #e3e3e3;
+  --border-strong: #cecece;
+  --text: #1d1d1f;
+  --text-2: #5f5f62;
+  --text-3: #96969a;
+  --accent: #1d1d1f;
+  --accent-2: #1d1d1f;
+  --accent-soft: #f0f0f0;
+  --green: #47474a;
+  --amber: #77777a;
+  --red: #252527;
+  --shadow: 0 3px 12px rgba(0, 0, 0, .035);
+  --ui-focus: 0 0 0 3px rgba(0, 0, 0, .12);
+}
+
+.app-shell {
+  --bg: #fafafa !important;
+  --surface: #ffffff !important;
+  --surface-2: #f3f3f3 !important;
+  --border: #e3e3e3 !important;
+  --border-strong: #cecece !important;
+  --text: #1d1d1f !important;
+  --text-2: #5f5f62 !important;
+  --text-3: #96969a !important;
+  --accent: #1d1d1f !important;
+  --accent-2: #1d1d1f !important;
+  --accent-soft: #f0f0f0 !important;
+  --green: #47474a !important;
+  --amber: #77777a !important;
+  --red: #252527 !important;
+  --shadow: 0 3px 12px rgba(0, 0, 0, .035) !important;
+  --ui-focus: 0 0 0 3px rgba(0, 0, 0, .12) !important;
+}
+
+.app-shell.dark {
+  --bg: #1c1c1f !important;
+  --surface: #1d1d20 !important;
+  --surface-2: #2d2d31 !important;
+  --border: #3c3c42 !important;
+  --border-strong: #505057 !important;
+  --text: #f3f3f4 !important;
+  --text-2: #b4b4b9 !important;
+  --text-3: #85858c !important;
+  --accent: #f3f3f4 !important;
+  --accent-2: #ffffff !important;
+  --accent-soft: #303034 !important;
+  --green: #d1d1d4 !important;
+  --amber: #b5b5ba !important;
+  --red: #f0f0f2 !important;
+  --shadow: 0 4px 16px rgba(0, 0, 0, .18) !important;
+  --ui-focus: 0 0 0 3px rgba(255, 255, 255, .14) !important;
+}
+
+html[data-theme="dark"],
+body[data-theme="dark"] {
+  --bg: #1c1c1f !important;
+  --surface: #1d1d20 !important;
+  --surface-2: #2d2d31 !important;
+  --border: #3c3c42 !important;
+  --border-strong: #505057 !important;
+  --text: #f3f3f4 !important;
+  --text-2: #b4b4b9 !important;
+  --text-3: #85858c !important;
+  --accent: #f3f3f4 !important;
+  --accent-2: #ffffff !important;
+  --accent-soft: #303034 !important;
+  --green: #d1d1d4 !important;
+  --amber: #b5b5ba !important;
+  --red: #f0f0f2 !important;
+  --shadow: 0 4px 16px rgba(0, 0, 0, .18) !important;
+}
+
+.app-shell .global-header {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-bottom-color: var(--border) !important;
+}
+
+.app-shell .product-brand {
+  border-right-color: var(--border) !important;
+}
+
+.app-shell .product-brand strong {
+  color: var(--text) !important;
+}
+
+.app-shell .product-brand small {
+  color: var(--text-3) !important;
+}
+
+.app-shell .brand-symbol {
+  background: #1d1d1f !important;
+  box-shadow: none !important;
+}
+
+.app-shell.dark .brand-symbol {
+  background: #f3f3f4 !important;
+}
+
+.app-shell.dark .brand-symbol span {
+  background: #1d1d1f !important;
+}
+
+.app-shell .header-context {
+  flex: 0 1 auto;
+  min-height: 34px;
+  margin-left: 24px;
+  padding: 5px 12px;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px;
+  background: var(--surface-2) !important;
+  color: var(--text-2) !important;
+}
+
+.app-shell .header-context small,
+.app-shell .header-context strong,
+.app-shell .header-context > span:last-child {
+  color: var(--text-2) !important;
+}
+
+.app-shell .header-context strong {
+  color: var(--text) !important;
+}
+
+.app-shell .header-context > .el-icon {
+  color: var(--text-3) !important;
+}
+
+.app-shell .context-dot {
+  background: var(--text) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--text) 10%, transparent) !important;
+}
+
+.app-shell .connection {
+  color: var(--text-3) !important;
+}
+
+.app-shell .connection i,
+.app-shell .side-service > i {
+  background: var(--text) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 10%, transparent) !important;
+}
+
+.app-shell .icon-btn {
+  border-color: var(--border) !important;
+  background: var(--surface) !important;
+  color: var(--text-2) !important;
+}
+
+.app-shell .icon-btn:hover {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+}
+
+.app-shell .sidebar {
+  background: var(--surface) !important;
+  border-right-color: var(--border) !important;
+}
+
+.app-shell .side-nav button:hover {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+}
+
+.app-shell .side-nav button.active {
+  background: var(--accent-soft) !important;
+  color: var(--text) !important;
+}
+
+.app-shell .side-nav button.active .nav-icon {
+  background: var(--text) !important;
+  color: var(--surface) !important;
+  border-color: var(--text) !important;
+}
+
+.app-shell .side-nav button.active .nav-value,
+.app-shell .side-nav button.active .nav-arrow {
+  color: var(--text) !important;
+}
+
+.app-shell .side-nav button::before {
+  background: transparent;
+}
+
+.app-shell .side-nav button.active::before {
+  background: var(--text) !important;
+}
+
+.app-shell .node-card {
+  background: var(--surface-2) !important;
+  border-color: var(--border) !important;
+}
+
+.app-shell .node-ring {
+  border-color: var(--text) !important;
+}
+
+.app-shell .page-header,
+.app-shell .content {
+  background: var(--bg) !important;
+}
+
+.app-shell .page-header {
+  border-bottom-color: var(--border) !important;
+}
+
+.app-shell .page-breadcrumb > span:first-child,
+.app-shell .page-breadcrumb .page-kicker {
+  color: var(--text-3) !important;
+}
+
+.app-shell .page-header h1,
+.app-shell .page-header p {
+  color: var(--text) !important;
+}
+
+.app-shell .page-header p {
+  color: var(--text-3) !important;
+}
+
+/* Shared module heading used by Agent, Managed Groups and Global Exemption. */
+.app-shell .module-hero {
+  display: flex;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 24px;
+  padding: 22px 24px !important;
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
+
+.app-shell .module-hero-main {
+  min-width: 0;
+  display: flex;
+  align-items: center !important;
+  gap: 14px;
+}
+
+.app-shell .module-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--text) !important;
+  border-radius: 12px;
+  background: var(--text) !important;
+  color: var(--surface) !important;
+  font-size: 19px;
+}
+
+.app-shell .module-kicker,
+.app-shell .module-hero .overline {
+  display: block;
+  margin: 0;
+  color: var(--text-3) !important;
+  font-size: calc(10px * var(--ui-font-scale, 1));
+  font-weight: 700;
+  letter-spacing: 1.45px;
+}
+
+.app-shell .module-hero-main h2 {
+  margin: 7px 0 5px !important;
+  color: var(--text) !important;
+  font-size: calc(21px * var(--ui-font-scale, 1));
+  letter-spacing: -.35px;
+}
+
+.app-shell .module-hero-main p {
+  max-width: 760px;
+  margin: 0 !important;
+  color: var(--text-3) !important;
+  font-size: calc(11px * var(--ui-font-scale, 1));
+  line-height: 1.55;
+}
+
+.app-shell .module-hero--compact {
+  min-height: 96px;
+}
+
+.app-shell .groups-header .module-icon {
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+}
+
+.app-shell .intro-card > .el-tag,
+.app-shell .groups-tools .el-tag {
+  color: var(--text-2) !important;
+  background: var(--surface-2) !important;
+  border-color: var(--border-strong) !important;
+}
+
+.app-shell .section-heading {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-shell .section-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.app-shell .section-heading > div {
+  min-width: 0;
+}
+
+/* Element Plus controls are intentionally reduced to the same gray scale. */
+.app-shell .el-tag--success,
+.app-shell .el-tag--warning,
+.app-shell .el-tag--danger,
+.app-shell .el-tag--info,
+.app-shell .el-tag--primary {
+  --el-tag-bg-color: var(--surface-2) !important;
+  --el-tag-border-color: var(--border-strong) !important;
+  --el-tag-hover-color: var(--text) !important;
+  --el-tag-text-color: var(--text-2) !important;
+  color: var(--text-2) !important;
+}
+
+.app-shell .el-switch {
+  --el-switch-on-color: var(--text) !important;
+  --el-switch-off-color: var(--border-strong) !important;
+}
+
+.app-shell .el-button--primary:not(.is-text) {
+  --el-button-bg-color: var(--text) !important;
+  --el-button-border-color: var(--text) !important;
+  --el-button-hover-bg-color: var(--text-2) !important;
+  --el-button-hover-border-color: var(--text-2) !important;
+  --el-button-active-bg-color: var(--text) !important;
+  --el-button-active-border-color: var(--text) !important;
+  color: var(--surface) !important;
+}
+
+.app-shell .el-button--primary.is-text {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--text) !important;
+}
+
+.app-shell .el-button--primary.is-text:hover {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+}
+
+.app-shell .el-button--primary:hover {
+  box-shadow: none;
+}
+
+.app-shell .el-tabs__active-bar,
+.app-shell .el-tabs__item.is-active {
+  color: var(--text) !important;
+}
+
+.app-shell .el-tabs__active-bar {
+  background: var(--text) !important;
+}
+
+.app-shell .assistant-markdown pre {
+  background: #28282b !important;
+  color: #f3f3f4 !important;
+}
+
+@media (max-width: 800px) {
+  .app-shell .module-hero {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    gap: 16px;
+  }
+
+  .app-shell .module-hero-main {
+    width: 100%;
+  }
+
+  .app-shell .module-hero > .el-tag,
+  .app-shell .groups-tools {
+    align-self: stretch;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell .header-context {
+    display: none;
+  }
+
+  .app-shell .module-hero {
+    padding: 19px 18px !important;
+  }
+
+  .app-shell .module-icon {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+    font-size: 17px;
+  }
+
+  .app-shell .module-hero-main h2 {
+    font-size: calc(19px * var(--ui-font-scale, 1));
+  }
+}
+
+/* Visual system v2 ------------------------------------------------------
+ * The console has four intentional icon tiers and four intentional text
+ * tiers. Keeping these values here prevents a view-specific style block from
+ * making the same semantic element look different on another page.
+ *
+ * page      22px  route title in the application frame
+ * module    19px  page module title beside a 40px icon tile
+ * section   14px  card/panel heading beside a 28px icon tile
+ * body      12px  normal content; 11px is reserved for supporting metadata
+ */
+.app-shell {
+  --ui-icon-nav: 30px;
+  --ui-icon-hero: 40px;
+  --ui-icon-section: 28px;
+  --ui-icon-card: 32px;
+  --ui-glyph-nav: 14px;
+  --ui-glyph-hero: 17px;
+  --ui-glyph-section: 14px;
+  --ui-glyph-card: 15px;
+  --ui-type-page: 22px;
+  --ui-type-module: 19px;
+  --ui-type-section: 14px;
+  --ui-type-body: 12px;
+  --ui-type-meta: 11px;
+  --ui-line-body: 1.6;
+}
+
+/* Application frame and route title */
+.app-shell .nav-icon {
+  flex: 0 0 var(--ui-icon-nav) !important;
+  width: var(--ui-icon-nav) !important;
+  height: var(--ui-icon-nav) !important;
+  font-size: var(--ui-glyph-nav) !important;
+}
+
+.app-shell .nav-icon .el-icon,
+.app-shell .icon-btn .el-icon {
+  font-size: var(--ui-glyph-nav) !important;
+}
+
+.app-shell .page-header {
+  min-height: 104px;
+  padding: 20px 30px 18px;
+}
+
+.app-shell .page-breadcrumb {
+  gap: 7px;
+  font-size: calc(10px * var(--ui-font-scale, 1));
+  line-height: 1.25;
+}
+
+.app-shell .page-header h1 {
+  margin: 7px 0 4px;
+  font-size: calc(var(--ui-type-page) * var(--ui-font-scale, 1)) !important;
+  line-height: 1.2;
+  letter-spacing: -.45px;
+}
+
+.app-shell .page-header p {
+  font-size: calc(var(--ui-type-body) * var(--ui-font-scale, 1));
+  line-height: 1.45;
+}
+
+/* Module identity: one tile, one baseline, one right-hand action rail. */
+.app-shell .module-hero,
+.app-shell .logs-header {
+  min-height: 104px;
+  padding: 20px 22px !important;
+  gap: 22px;
+}
+
+.app-shell .module-hero.module-hero--compact,
+.app-shell .logs-header {
+  min-height: 88px;
+}
+
+.app-shell .module-hero-main,
+.app-shell .log-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 12px;
+}
+
+.app-shell .module-hero > :not(.module-hero-main),
+.app-shell .logs-header > :not(.log-heading) {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.app-shell .module-icon,
+.app-shell .module-hero .words-icon,
+.app-shell .module-hero .model-orb,
+.app-shell .module-hero .log-icon {
+  flex: 0 0 var(--ui-icon-hero) !important;
+  width: var(--ui-icon-hero) !important;
+  height: var(--ui-icon-hero) !important;
+  border-radius: 11px !important;
+  font-size: var(--ui-glyph-hero) !important;
+}
+
+.app-shell .module-icon .el-icon,
+.app-shell .module-hero .words-icon .el-icon,
+.app-shell .module-hero .model-orb .el-icon,
+.app-shell .module-hero .log-icon .el-icon {
+  font-size: var(--ui-glyph-hero) !important;
+}
+
+.app-shell .module-kicker,
+.app-shell .module-hero .overline {
+  margin: 0;
+  font-size: calc(10px * var(--ui-font-scale, 1)) !important;
+  line-height: 1.25;
+  letter-spacing: 1.25px;
+}
+
+.app-shell .module-hero h2,
+.app-shell .module-hero-main h2,
+.app-shell .words-title h2,
+.app-shell .log-title h2,
+.app-shell .hero-copy h2,
+.app-shell .policy-hero h2,
+.app-shell .setup-hero h2 {
+  margin: 6px 0 5px !important;
+  font-size: calc(var(--ui-type-module) * var(--ui-font-scale, 1)) !important;
+  line-height: 1.28;
+  letter-spacing: -.25px;
+}
+
+.app-shell .module-hero p,
+.app-shell .module-hero-main p,
+.app-shell .words-title p,
+.app-shell .log-title small,
+.app-shell .hero-copy p,
+.app-shell .policy-hero p,
+.app-shell .setup-hero p {
+  max-width: 780px;
+  font-size: calc(var(--ui-type-meta) * var(--ui-font-scale, 1)) !important;
+  line-height: var(--ui-line-body);
+}
+
+/* Section headings: a smaller tile, an aligned title stack, and a stable
+ * action rail. This is shared by Setup, Agent, Model and the table pages. */
+.app-shell .panel-head,
+.app-shell .card-head,
+.app-shell .manual-header,
+.app-shell .table-header {
+  min-height: 58px;
+  padding: 13px 18px !important;
+  gap: 14px;
+}
+
+.app-shell .section-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 9px;
+}
+
+.app-shell .section-icon {
+  flex: 0 0 var(--ui-icon-section) !important;
+  width: var(--ui-icon-section) !important;
+  height: var(--ui-icon-section) !important;
+  border-radius: 8px !important;
+  font-size: var(--ui-glyph-section) !important;
+}
+
+.app-shell .section-icon .el-icon {
+  font-size: var(--ui-glyph-section) !important;
+}
+
+.app-shell .panel-kicker,
+.app-shell .panel-head .overline,
+.app-shell .card-head .overline {
+  font-size: calc(10px * var(--ui-font-scale, 1)) !important;
+  line-height: 1.25;
+  letter-spacing: 1.15px;
+}
+
+.app-shell .panel-head b,
+.app-shell .card-head b,
+.app-shell .manual-title h3,
+.app-shell .table-title h3,
+.app-shell .panel-intro h3,
+.app-shell .editor-head b,
+.app-shell .service-card-head b,
+.app-shell .channel-title b,
+.app-shell .harness-card b,
+.app-shell .policy-copy h3 {
+  font-size: calc(var(--ui-type-section) * var(--ui-font-scale, 1)) !important;
+  line-height: 1.35;
+}
+
+.app-shell .panel-head small,
+.app-shell .card-head small,
+.app-shell .manual-title p,
+.app-shell .table-title p,
+.app-shell .panel-intro p,
+.app-shell .editor-head small,
+.app-shell .service-card-head small,
+.app-shell .channel-title small,
+.app-shell .policy-copy p {
+  font-size: calc(var(--ui-type-meta) * var(--ui-font-scale, 1)) !important;
+  line-height: var(--ui-line-body);
+}
+
+/* Card-level icon tiles. These are deliberately smaller than a module icon
+ * but larger than inline status glyphs. */
+.app-shell .flow-icon,
+.app-shell .policy-icon,
+.app-shell .manual-icon,
+.app-shell .table-icon,
+.app-shell .node-icon {
+  flex: 0 0 var(--ui-icon-card) !important;
+  width: var(--ui-icon-card) !important;
+  height: var(--ui-icon-card) !important;
+  border-radius: 9px !important;
+  font-size: var(--ui-glyph-card) !important;
+}
+
+.app-shell .flow-icon .el-icon,
+.app-shell .policy-icon .el-icon,
+.app-shell .manual-icon .el-icon,
+.app-shell .table-icon .el-icon,
+.app-shell .node-icon .el-icon {
+  font-size: var(--ui-glyph-card) !important;
+}
+
+.app-shell .check-icon {
+  flex: 0 0 var(--ui-icon-section) !important;
+  width: var(--ui-icon-section) !important;
+  height: var(--ui-icon-section) !important;
+  border-radius: 8px !important;
+  font-size: var(--ui-glyph-section) !important;
+}
+
+.app-shell .check-icon .el-icon {
+  font-size: var(--ui-glyph-section) !important;
+}
+
+/* Body rhythm and controls */
+.app-shell .el-button,
+.app-shell .page-meta button {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: calc(var(--ui-type-body) * var(--ui-font-scale, 1));
+  line-height: 1;
+}
+
+.app-shell .el-button--small {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: calc(var(--ui-type-meta) * var(--ui-font-scale, 1));
+}
+
+.app-shell .el-button > .el-icon,
+.app-shell .page-meta button > .el-icon,
+.app-shell .link-btn > .el-icon {
+  flex: 0 0 auto;
+  font-size: 14px !important;
+}
+
+.app-shell .el-input__wrapper,
+.app-shell .el-select__wrapper,
+.app-shell .el-textarea__inner,
+.app-shell .el-input-number {
+  min-height: 36px;
+}
+
+.app-shell .el-input__inner,
+.app-shell .el-select__selected-item,
+.app-shell .el-textarea__inner,
+.app-shell .el-input-number .el-input__inner {
+  font-size: calc(var(--ui-type-body) * var(--ui-font-scale, 1));
+}
+
+.app-shell .el-tag {
+  min-height: 24px;
+  padding: 0 9px;
+  font-size: calc(var(--ui-type-meta) * var(--ui-font-scale, 1));
+  line-height: 22px;
+}
+
+.app-shell .el-radio-button__inner {
+  min-height: 32px;
+  padding: 8px 11px !important;
+  font-size: calc(var(--ui-type-meta) * var(--ui-font-scale, 1)) !important;
+  line-height: 1;
+}
+
+.app-shell .el-table {
+  font-size: calc(var(--ui-type-body) * var(--ui-font-scale, 1));
+}
+
+.app-shell .el-table th.el-table__cell {
+  height: 42px;
+  padding: 8px 0 !important;
+  font-size: calc(var(--ui-type-meta) * var(--ui-font-scale, 1));
+  line-height: 1.35;
+}
+
+.app-shell .el-table td.el-table__cell {
+  padding: 10px 0 !important;
+  line-height: 1.45;
+}
+
+.app-shell .form-section p,
+.app-shell .rules p,
+.app-shell .quick-help span,
+.app-shell .dialog-lead,
+.app-shell .security-note p,
+.app-shell .guardrail-note p {
+  font-size: calc(var(--ui-type-body) * var(--ui-font-scale, 1));
+  line-height: var(--ui-line-body);
+}
+
+/* Page-specific composition rules. The visual language stays shared, but
+ * each route gets the rhythm its task needs. */
+.app-shell .overview-page .kpi-top > .el-icon {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  font-size: 16px !important;
+  color: var(--text-3) !important;
+}
+
+.app-shell .overview-page .pipeline-node .node-icon {
+  margin-bottom: 10px;
+}
+
+.app-shell .overview-page .pipeline-node b {
+  font-size: calc(var(--ui-type-body) * var(--ui-font-scale, 1));
+  line-height: 1.35;
+}
+
+.app-shell .overview-page .pipeline-node span,
+.app-shell .overview-page .performance-card small,
+.app-shell .overview-page .kpi-card small {
+  font-size: calc(var(--ui-type-meta) * var(--ui-font-scale, 1));
+  line-height: 1.45;
+}
+
+.app-shell .agent-page .service-card,
+.app-shell .model-page .channel-card,
+.app-shell .model-page .harness-card {
+  padding: 14px;
+}
+
+.app-shell .agent-page .service-card-head b,
+.app-shell .model-page .channel-title b,
+.app-shell .model-page .harness-card b {
+  font-size: calc(var(--ui-type-body) * var(--ui-font-scale, 1)) !important;
+}
+
+.app-shell .agent-page .service-meta,
+.app-shell .model-page .channel-meta,
+.app-shell .model-page .harness-meta {
+  font-size: calc(var(--ui-type-meta) * var(--ui-font-scale, 1));
+  line-height: 1.45;
+}
+
+.app-shell .setup-page .flow-card {
+  min-height: 164px;
+  padding: 17px;
+}
+
+.app-shell .setup-page .flow-card h3 {
+  margin-top: 12px;
+  font-size: calc(var(--ui-type-section) * var(--ui-font-scale, 1));
+  line-height: 1.35;
+}
+
+.app-shell .setup-page .flow-card p {
+  min-height: 42px;
+  font-size: calc(var(--ui-type-meta) * var(--ui-font-scale, 1));
+  line-height: var(--ui-line-body);
+}
+
+.app-shell .groups-page .group-table th.el-table__cell,
+.app-shell .whitelist-page .entries-table th.el-table__cell,
+.app-shell .words-page .el-table th.el-table__cell {
+  letter-spacing: .25px;
+}
+
+.app-shell .groups-page .module-action,
+.app-shell .groups-page .cleanup-status {
+  gap: 6px;
+}
+
+.app-shell .groups-page .cleanup-status small {
+  font-size: calc(var(--ui-type-meta) * var(--ui-font-scale, 1));
+  line-height: 1.4;
+}
+
+.app-shell .whitelist-page .manual-title,
+.app-shell .whitelist-page .table-title {
+  gap: 10px;
+}
+
+.app-shell .whitelist-page .manual-title h3,
+.app-shell .whitelist-page .table-title h3 {
+  margin: 3px 0 4px;
+}
+
+.app-shell .logs-card .filter-row {
+  gap: 10px;
+  padding: 14px 18px !important;
+}
+
+.app-shell .logs-card .filter-input {
+  min-height: 36px;
+}
+
+.app-shell .model-page .hero-stats {
+  gap: 20px;
+}
+
+.app-shell .model-page .hero-stats b {
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.app-shell .model-page .hero-stats small,
+.app-shell .policy-page .hero-state span,
+.app-shell .policy-page .hero-state em {
+  font-size: calc(var(--ui-type-meta) * var(--ui-font-scale, 1));
+  line-height: 1.35;
+}
+
+.app-shell .policy-page .policy-card {
+  min-height: 132px;
+  padding: 16px;
+  grid-template-columns: var(--ui-icon-card) minmax(0, 1fr) auto;
+  column-gap: 12px;
+}
+
+.app-shell .policy-page .policy-copy span {
+  font-size: calc(var(--ui-type-meta) * var(--ui-font-scale, 1));
+  line-height: 1.25;
+}
+
+.app-shell .policy-page .config-btn {
+  margin-top: 12px;
+}
+
+.app-shell .docs-page .tabs {
+  padding: 0 18px 18px;
+}
+
+.app-shell .docs-page .doc-toolbar {
+  margin: 14px 0 16px;
+}
+
+@media (max-width: 900px) {
+  .app-shell .module-hero,
+  .app-shell .logs-header {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+
+  .app-shell .module-hero-main,
+  .app-shell .log-heading,
+  .app-shell .module-hero > .head-actions,
+  .app-shell .module-hero > .hero-stats,
+  .app-shell .module-hero > .groups-tools,
+  .app-shell .module-hero > .agent-selectors,
+  .app-shell .logs-header > .log-actions {
+    width: 100%;
+  }
+
+  .app-shell .module-hero > .hero-stats,
+  .app-shell .module-hero > .groups-tools,
+  .app-shell .module-hero > .agent-selectors,
+  .app-shell .logs-header > .log-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell .page-header {
+    min-height: 100px;
+    padding: 18px 20px 16px;
+  }
+
+  .app-shell .module-hero,
+  .app-shell .logs-header {
+    min-height: 88px;
+    padding: 18px !important;
+  }
+
+  .app-shell .module-icon,
+  .app-shell .module-hero .words-icon,
+  .app-shell .module-hero .model-orb,
+  .app-shell .module-hero .log-icon {
+    flex-basis: 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 16px !important;
+  }
+
+  .app-shell .module-icon .el-icon,
+  .app-shell .module-hero .words-icon .el-icon,
+  .app-shell .module-hero .model-orb .el-icon,
+  .app-shell .module-hero .log-icon .el-icon {
+    font-size: 16px !important;
+  }
+
+  .app-shell .module-hero h2,
+  .app-shell .module-hero-main h2,
+  .app-shell .words-title h2,
+  .app-shell .log-title h2,
+  .app-shell .hero-copy h2,
+  .app-shell .policy-hero h2,
+  .app-shell .setup-hero h2 {
+    font-size: 18px !important;
+  }
+
+  .app-shell .policy-page .policy-card {
+    min-height: 124px;
+  }
+}
+
+/* Header/action rail alignment -----------------------------------------
+ * The global header has two different jobs: the context pill identifies the
+ * current page, while connection/theme/refresh controls are global actions.
+ * Keep the action rail pinned to the right so it never reads as part of the
+ * current-page context. The same rule is applied to page and panel action
+ * rails for a consistent left-content/right-action rhythm.
+ */
+.app-shell .global-header .header-context {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: min(480px, 46vw);
+}
+
+.app-shell .global-header .header-actions {
+  flex: 0 0 auto;
+  min-width: max-content;
+  margin-left: auto;
+  padding-right: 20px;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.app-shell .global-header .connection {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-right: 3px;
+  padding-right: 11px;
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.app-shell .global-header .icon-btn {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+}
+
+.app-shell .page-header .page-meta,
+.app-shell .panel-actions,
+.app-shell .head-actions,
+.app-shell .toolbar-actions,
+.app-shell .table-tools,
+.app-shell .service-actions,
+.app-shell .log-actions,
+.app-shell .hero-stats,
+.app-shell .groups-tools,
+.app-shell .agent-selectors {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+@media (max-width: 900px) {
+  .app-shell .page-header .page-meta,
+  .app-shell .panel-actions,
+  .app-shell .head-actions,
+  .app-shell .toolbar-actions,
+  .app-shell .table-tools,
+  .app-shell .service-actions,
+  .app-shell .log-actions,
+  .app-shell .hero-stats,
+  .app-shell .groups-tools,
+  .app-shell .agent-selectors {
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell .global-header .connection {
+    display: none;
+  }
+
+  .app-shell .global-header .header-actions {
+    padding-right: 14px;
+  }
+}
+
+/* Configurable semantic palette ----------------------------------------
+ * Telegram stays the product primary. Google and Microsoft only replace
+ * the four auxiliary accents used for status, module and chart hierarchy.
+ * The selector writes data-palette to html/body so teleported Element Plus
+ * overlays receive the same tokens as the application shell.
+ */
+:root {
+  --palette-primary: #229ed9;
+  --palette-primary-strong: #168ac2;
+  --palette-primary-light: #54b9e8;
+  --palette-primary-soft: #e8f6fd;
+  --palette-primary-soft-dark: #173b51;
+  --telegram-icon: #229ed9;
+  --telegram-icon-strong: #168ac2;
+  --telegram-icon-soft: #e8f6fd;
+  --telegram-logo: #229ed9;
+  --brand-1: #54b9e8;
+  --brand-2: #d94b5b;
+  --brand-3: #20b486;
+  --brand-4: #e8a326;
+  --palette-success: #20b486;
+  --palette-warning: #e8a326;
+  --palette-danger: #d94b5b;
+}
+
+html[data-theme="dark"] {
+  --telegram-icon: #54b9e8;
+  --telegram-icon-strong: #229ed9;
+  --telegram-icon-soft: #173b51;
+}
+
+html[data-palette="google"] {
+  --brand-1: #4285f4;
+  --brand-2: #ea4335;
+  --brand-3: #34a853;
+  --brand-4: #fbbc05;
+  --palette-success: #34a853;
+  --palette-warning: #fbbc05;
+  --palette-danger: #ea4335;
+}
+
+html[data-palette="microsoft"] {
+  --brand-1: #00a4ef;
+  --brand-2: #f25022;
+  --brand-3: #7fba00;
+  --brand-4: #ffb900;
+  --palette-success: #7fba00;
+  --palette-warning: #ffb900;
+  --palette-danger: #f25022;
+}
+
+html[data-palette],
+body[data-palette],
+.app-shell {
+  --accent: var(--palette-primary) !important;
+  --accent-2: var(--palette-primary-strong) !important;
+  --accent-soft: var(--palette-primary-soft) !important;
+  --green: var(--palette-success) !important;
+  --amber: var(--palette-warning) !important;
+  --red: var(--palette-danger) !important;
+  --ui-focus: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent) !important;
+}
+
+html[data-theme="dark"][data-palette],
+body[data-theme="dark"][data-palette],
+.app-shell.dark {
+  --accent: var(--palette-primary-strong) !important;
+  --accent-2: var(--palette-primary-light) !important;
+  --accent-soft: var(--palette-primary-soft-dark) !important;
+}
+
+/* Global action controls and semantic states. */
+.app-shell .brand-symbol {
+  background: linear-gradient(145deg, var(--accent), var(--brand-1)) !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent) !important;
+}
+
+.app-shell .brand-symbol span,
+.app-shell.dark .brand-symbol span {
+  background: #fff !important;
+}
+
+.app-shell .context-dot {
+  background: var(--accent) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent) !important;
+}
+
+.app-shell .connection i,
+.app-shell .side-service > i {
+  background: var(--green) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 14%, transparent) !important;
+}
+
+.app-shell .side-service > i.down {
+  background: var(--red) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 14%, transparent) !important;
+}
+
+.app-shell .node-ring {
+  border-color: var(--green) !important;
+}
+
+.app-shell .section-icon,
+.app-shell .module-icon {
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--border)) !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+
+.app-shell .el-button--primary:not(.is-text) {
+  --el-button-bg-color: var(--accent) !important;
+  --el-button-border-color: var(--accent) !important;
+  --el-button-hover-bg-color: var(--accent-2) !important;
+  --el-button-hover-border-color: var(--accent-2) !important;
+  --el-button-active-bg-color: var(--accent-2) !important;
+  --el-button-active-border-color: var(--accent-2) !important;
+  color: #fff !important;
+}
+
+.app-shell .el-button--primary.is-text,
+.app-shell .el-button--primary.is-text:hover {
+  color: var(--accent) !important;
+}
+
+.app-shell .el-switch {
+  --el-switch-on-color: var(--accent) !important;
+}
+
+.app-shell .el-tabs__active-bar {
+  background: var(--accent) !important;
+}
+
+.app-shell .el-tabs__item.is-active {
+  color: var(--accent) !important;
+}
+
+.app-shell .el-radio-button.is-active .el-radio-button__inner,
+.app-shell .el-radio-button__original-radio:checked + .el-radio-button__inner {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  box-shadow: -1px 0 0 0 var(--accent) !important;
+}
+
+.app-shell .el-tag--primary {
+  --el-tag-bg-color: color-mix(in srgb, var(--accent) 12%, var(--surface)) !important;
+  --el-tag-border-color: color-mix(in srgb, var(--accent) 30%, var(--border)) !important;
+  --el-tag-text-color: var(--accent-2) !important;
+  color: var(--accent-2) !important;
+}
+
+.app-shell .el-tag--success,
+.app-shell .el-tag--warning,
+.app-shell .el-tag--danger {
+  --el-tag-bg-color: color-mix(in srgb, var(--tag-color) 12%, var(--surface)) !important;
+  --el-tag-border-color: color-mix(in srgb, var(--tag-color) 30%, var(--border)) !important;
+  --el-tag-text-color: var(--tag-color) !important;
+  color: var(--tag-color) !important;
+}
+
+.app-shell .el-tag--success { --tag-color: var(--green); }
+.app-shell .el-tag--warning { --tag-color: var(--amber); }
+.app-shell .el-tag--danger { --tag-color: var(--red); }
+
+/* Auxiliary accents on pages that previously used fixed blue/red/violet. */
+.app-shell .policy-card.blue .policy-icon,
+.app-shell .overview-page .pipeline-node.blue .node-icon {
+  background: color-mix(in srgb, var(--brand-1) 14%, var(--surface)) !important;
+  color: var(--brand-1) !important;
+}
+
+.app-shell .policy-card.red .policy-icon,
+.app-shell .overview-page .pipeline-node.red .node-icon {
+  background: color-mix(in srgb, var(--brand-2) 14%, var(--surface)) !important;
+  color: var(--brand-2) !important;
+}
+
+.app-shell .policy-card.green .policy-icon,
+.app-shell .overview-page .pipeline-node.green .node-icon {
+  background: color-mix(in srgb, var(--brand-3) 14%, var(--surface)) !important;
+  color: var(--brand-3) !important;
+}
+
+.app-shell .policy-card.amber .policy-icon,
+.app-shell .overview-page .pipeline-node.amber .node-icon {
+  background: color-mix(in srgb, var(--brand-4) 14%, var(--surface)) !important;
+  color: var(--brand-4) !important;
+}
+
+.app-shell .policy-card.violet .policy-icon,
+.app-shell .overview-page .pipeline-node.violet .node-icon {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface)) !important;
+  color: var(--accent) !important;
+}
+
+.app-shell .model-orb,
+.app-shell .agent-orb {
+  background: linear-gradient(135deg, var(--accent), var(--brand-1)) !important;
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--accent) 25%, transparent) !important;
+}
+
+/* Overview cards and charts use the same palette without changing data logic. */
+.app-shell .overview-page .hero-panel {
+  background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 24%, #071a2b), color-mix(in srgb, var(--accent) 70%, #123b59)) !important;
+}
+
+.app-shell .overview-page .meter i {
+  background: linear-gradient(90deg, var(--green), var(--accent)) !important;
+}
+
+.app-shell .overview-page .legend .ban,
+.app-shell .overview-page .timeline-track .ban,
+.app-shell .overview-page .timeline-legend .ban {
+  background: var(--red) !important;
+}
+
+.app-shell .overview-page .legend .vote,
+.app-shell .overview-page .timeline-track .vote,
+.app-shell .overview-page .timeline-legend .vote {
+  background: var(--amber) !important;
+}
+
+.app-shell .overview-page .legend .warn,
+.app-shell .overview-page .timeline-track .warn,
+.app-shell .overview-page .timeline-legend .warn {
+  background: var(--accent) !important;
+}
+
+.app-shell .overview-page .pipeline-node em {
+  color: var(--border-strong) !important;
+}
+
+/* Palette chooser: compact enough for the right-side global action rail. */
+.palette-popper {
+  padding: 12px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  box-shadow: var(--ui-shadow-md) !important;
+}
+
+.palette-popper .el-popper__arrow::before {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+
+.palette-panel {
+  display: grid;
+  gap: 8px;
+}
+
+.palette-panel-head {
+  display: grid;
+  gap: 3px;
+  padding: 2px 2px 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.palette-panel-head b {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.palette-panel-head small,
+.palette-option-copy small {
+  color: var(--text-3);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.palette-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.palette-option:hover {
+  background: var(--surface-2);
+}
+
+.palette-option.selected {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+  background: var(--accent-soft);
+}
+
+.palette-preview {
+  display: grid;
+  grid-template-columns: repeat(4, 8px);
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.palette-preview i {
+  width: 8px;
+  height: 22px;
+  border-radius: 4px;
+}
+
+.palette-option-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.palette-option-copy b {
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.palette-option-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-check {
+  margin-left: auto;
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Page-level color blocks -----------------------------------------------
+ * The first palette pass used thin colored rails. They made each card look
+ * like a generated dashboard accent. Use a quiet full-surface tint instead:
+ * the block owns the color, while icons stay on one Telegram-blue system.
+ */
+.app-shell .overview-intro,
+.app-shell .groups-header,
+.app-shell .words-head,
+.app-shell .logs-header,
+.app-shell .agent-toolbar,
+.app-shell .setup-hero,
+.app-shell .model-hero,
+.app-shell .policy-hero,
+.app-shell .docs-intro,
+.app-shell .whitelist-page .intro-card {
+  --module-color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--module-color) 28%, var(--border)) !important;
+  border-top-width: 1px !important;
+  background: color-mix(in srgb, var(--module-color) 9%, var(--surface)) !important;
+  box-shadow: var(--ui-shadow-sm) !important;
+}
+
+.app-shell .groups-header,
+.app-shell .model-hero {
+  --module-color: var(--brand-1);
+}
+
+.app-shell .words-head,
+.app-shell .setup-hero,
+.app-shell .whitelist-page .intro-card {
+  --module-color: var(--brand-3);
+}
+
+.app-shell .logs-header,
+.app-shell .policy-hero {
+  --module-color: var(--brand-4);
+}
+
+.app-shell .module-hero .module-kicker,
+.app-shell .module-hero .overline,
+.app-shell .logs-header .module-kicker {
+  color: color-mix(in srgb, var(--module-color, var(--accent)) 78%, var(--text)) !important;
+}
+
+/* The icon system is intentionally one color even when blocks use
+ * Google/Microsoft auxiliary accents. This keeps the product identity
+ * recognizable across every route and theme. */
+.app-shell .module-icon,
+.app-shell .section-icon,
+.app-shell .flow-icon,
+.app-shell .policy-icon,
+.app-shell .manual-icon,
+.app-shell .table-icon,
+.app-shell .node-icon,
+.app-shell .check-icon {
+  border-color: var(--telegram-icon) !important;
+  background: var(--telegram-icon-soft) !important;
+  color: var(--telegram-icon) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .module-icon {
+  border-color: var(--telegram-icon) !important;
+  background: var(--telegram-icon) !important;
+  color: #fff !important;
+  box-shadow: 0 7px 16px color-mix(in srgb, var(--telegram-icon) 22%, transparent) !important;
+}
+
+.app-shell .module-icon .el-icon,
+.app-shell .section-icon .el-icon,
+.app-shell .flow-icon .el-icon,
+.app-shell .policy-icon .el-icon,
+.app-shell .manual-icon .el-icon,
+.app-shell .table-icon .el-icon,
+.app-shell .node-icon .el-icon,
+.app-shell .check-icon .el-icon,
+.app-shell .overview-page .kpi-top > .el-icon {
+  color: var(--telegram-icon) !important;
+}
+
+.app-shell .module-icon .el-icon {
+  color: #fff !important;
+}
+
+.app-shell .overview-page .kpi-card,
+.app-shell .overview-page .performance-card {
+  --card-tone: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--card-tone) 24%, var(--border)) !important;
+  border-top-width: 1px !important;
+  background: color-mix(in srgb, var(--card-tone) 7%, var(--surface)) !important;
+}
+
+.app-shell .overview-page .kpi-card:nth-child(4n + 1),
+.app-shell .overview-page .performance-card:nth-child(4n + 1) {
+  --card-tone: var(--brand-1);
+}
+
+.app-shell .overview-page .kpi-card:nth-child(4n + 2),
+.app-shell .overview-page .performance-card:nth-child(4n + 2) {
+  --card-tone: var(--brand-3);
+}
+
+.app-shell .overview-page .kpi-card:nth-child(4n + 3),
+.app-shell .overview-page .performance-card:nth-child(4n + 3) {
+  --card-tone: var(--brand-4);
+}
+
+.app-shell .overview-page .kpi-card:nth-child(4n),
+.app-shell .overview-page .performance-card:nth-child(4n) {
+  --card-tone: var(--brand-2);
+}
+
+.app-shell .overview-page .service-item {
+  --card-tone: var(--accent);
+  background: color-mix(in srgb, var(--card-tone) 6%, var(--surface)) !important;
+}
+
+.app-shell .overview-page .service-item:nth-child(2) { --card-tone: var(--brand-1); }
+.app-shell .overview-page .service-item:nth-child(3) { --card-tone: var(--brand-3); }
+.app-shell .overview-page .service-item:nth-child(4) { --card-tone: var(--brand-4); }
+
+.app-shell .overview-page .service-item > i {
+  background: var(--telegram-icon) !important;
+  box-shadow: 0 0 0 4px var(--telegram-icon-soft) !important;
+}
+
+.app-shell .overview-page .service-item > strong {
+  color: var(--text-2) !important;
+}
+
+.app-shell .overview-page .healthy {
+  color: var(--green) !important;
+}
+
+.app-shell .overview-page .model-status-dot,
+.app-shell .overview-page .health-bar i {
+  background-color: var(--green) !important;
+}
+
+.app-shell .overview-page .event i,
+.app-shell .logs-card .event i {
+  background: var(--telegram-icon) !important;
+}
+
+.app-shell .overview-page .event i.danger,
+.app-shell .logs-card .event i.danger {
+  background: var(--red) !important;
+}
+
+.app-shell .overview-page .event i.warn,
+.app-shell .logs-card .event i.warn {
+  background: var(--amber) !important;
+}
+
+.app-shell .overview-page .pipeline-node .node-icon {
+  background: var(--telegram-icon-soft) !important;
+  color: var(--telegram-icon) !important;
+}
+
+.app-shell .setup-page .flow-card,
+.app-shell .agent-page .service-card,
+.app-shell .model-page .channel-card,
+.app-shell .model-page .harness-card {
+  --card-tone: var(--brand-1);
+  border: 1px solid color-mix(in srgb, var(--card-tone) 23%, var(--border)) !important;
+  border-top-width: 1px !important;
+  background: color-mix(in srgb, var(--card-tone) 7%, var(--surface-2)) !important;
+}
+
+.app-shell .setup-page .flow-card:nth-child(4n + 1),
+.app-shell .agent-page .service-card:nth-child(4n + 1),
+.app-shell .model-page .channel-card:nth-child(4n + 1),
+.app-shell .model-page .harness-card:nth-child(4n + 1) {
+  --card-tone: var(--brand-1);
+}
+
+.app-shell .setup-page .flow-card:nth-child(4n + 2),
+.app-shell .agent-page .service-card:nth-child(4n + 2),
+.app-shell .model-page .channel-card:nth-child(4n + 2),
+.app-shell .model-page .harness-card:nth-child(4n + 2) {
+  --card-tone: var(--brand-2);
+}
+
+.app-shell .setup-page .flow-card:nth-child(4n + 3),
+.app-shell .agent-page .service-card:nth-child(4n + 3),
+.app-shell .model-page .channel-card:nth-child(4n + 3),
+.app-shell .model-page .harness-card:nth-child(4n + 3) {
+  --card-tone: var(--brand-3);
+}
+
+.app-shell .setup-page .flow-card:nth-child(4n),
+.app-shell .agent-page .service-card:nth-child(4n),
+.app-shell .model-page .channel-card:nth-child(4n),
+.app-shell .model-page .harness-card:nth-child(4n) {
+  --card-tone: var(--brand-4);
+}
+
+.app-shell .setup-page .flow-card .flow-icon,
+.app-shell .agent-page .service-card .service-card-head,
+.app-shell .model-page .channel-card .channel-title,
+.app-shell .model-page .harness-card .harness-meta {
+  color: var(--text-2);
+}
+
+.app-shell .words-page .words-tabs .el-tabs__item:nth-child(1).is-active .tab-label em,
+.app-shell .words-page .words-tabs .el-tabs__item:nth-child(2).is-active .tab-label em,
+.app-shell .words-page .words-tabs .el-tabs__item:nth-child(3).is-active .tab-label em {
+  background: var(--telegram-icon-soft) !important;
+  color: var(--telegram-icon) !important;
+}
+
+.app-shell .words-page .editor-card {
+  --card-tone: var(--brand-1);
+  border: 1px solid color-mix(in srgb, var(--card-tone) 25%, var(--border)) !important;
+  border-left-width: 1px !important;
+  background: color-mix(in srgb, var(--card-tone) 7%, var(--surface-2)) !important;
+}
+
+.app-shell .words-page .editor-card.short-editor { --card-tone: var(--brand-3); }
+.app-shell .words-page .editor-card.danger-editor { --card-tone: var(--brand-2); }
+.app-shell .words-page .editor-card.known-editor { --card-tone: var(--brand-1); }
+
+.app-shell .agent-page .plan-card {
+  --card-tone: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--card-tone) 25%, var(--border-strong)) !important;
+  border-left-width: 1px !important;
+  background: color-mix(in srgb, var(--card-tone) 7%, var(--surface)) !important;
+}
+
+.app-shell .agent-page .plan-card.high { --card-tone: var(--red); }
+.app-shell .agent-page .plan-card.medium { --card-tone: var(--amber); }
+
+.app-shell .policy-page .policy-card {
+  --card-tone: var(--accent);
+  border-color: color-mix(in srgb, var(--card-tone) 24%, var(--border)) !important;
+  background: color-mix(in srgb, var(--card-tone) 7%, var(--surface)) !important;
+}
+
+.app-shell .policy-page .policy-card.blue { --card-tone: var(--brand-1); }
+.app-shell .policy-page .policy-card.red { --card-tone: var(--brand-2); }
+.app-shell .policy-page .policy-card.green { --card-tone: var(--brand-3); }
+.app-shell .policy-page .policy-card.amber { --card-tone: var(--brand-4); }
+.app-shell .policy-page .policy-card.violet { --card-tone: var(--accent); }
+
+.app-shell .whitelist-page .manual-card,
+.app-shell .whitelist-page .table-card,
+.app-shell .docs-page > .card:last-child {
+  --card-tone: var(--accent);
+  border-top: 1px solid color-mix(in srgb, var(--card-tone) 24%, var(--border)) !important;
+  background: color-mix(in srgb, var(--card-tone) 5%, var(--surface)) !important;
+}
+
+.app-shell .whitelist-page .manual-card { --card-tone: var(--brand-3); }
+.app-shell .docs-page > .card:last-child { --card-tone: var(--brand-1); }
+
+.app-shell .whitelist-page .manual-icon,
+.app-shell .whitelist-page .table-icon,
+.app-shell .docs-page .module-icon,
+.app-shell .groups-page .module-icon,
+.app-shell .words-page .module-icon,
+.app-shell .logs-card .module-icon {
+  box-shadow: 0 7px 16px color-mix(in srgb, var(--telegram-icon) 22%, transparent) !important;
+}
+
+/* Sidebar navigation icons use the fixed Telegram logo blue. Active state is
+ * still expressed by the row background and rail, so the icon color remains
+ * consistent instead of flipping to white or a palette-specific accent. */
+.app-shell .side-nav .nav-icon,
+.app-shell .side-nav .nav-icon .el-icon,
+.app-shell .side-nav button.active .nav-icon,
+.app-shell .side-nav button.active .nav-icon .el-icon {
+  color: var(--telegram-logo) !important;
+  background: var(--telegram-icon-soft) !important;
+  border-color: color-mix(in srgb, var(--telegram-logo) 34%, var(--border)) !important;
+}
+
+.app-shell .side-nav button.active,
+.app-shell .side-nav button.active .nav-value,
+.app-shell .side-nav button.active .nav-arrow {
+  color: var(--telegram-logo) !important;
+}
+
+.app-shell .side-nav button.active::before {
+  background: var(--telegram-logo) !important;
+}

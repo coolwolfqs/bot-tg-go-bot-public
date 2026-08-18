@@ -1,0 +1,480 @@
+package tgapi
+
+// Telegram API 操作封装（从 common 拆出，降低公共包耦合）。
+// 包括：禁言/封禁/解封（原生 HTTP 避免 omitempty 问题）、自动删除等。
+
+import (
+	"bytes"
+	"crypto/tls"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"os"
+	"regexp"
+	"strings"
+	"time"
+
+	tgbotapi "github.com/go-telegram-bot-api/telegram-bot-api/v5"
+)
+
+// ── 共享 HTTP client（08-09 P1 修复） ─────────────────────
+//
+// 背景：08-06 已实锤 api.telegram.org 经本地透明代理（DNS fake-IP 198.18.x.x），
+// 代理会静默掐断池化的 keep-alive 连接；Go 复用死连接时挂到 OS TCP 超时（可达数分钟）。
+// main.go 的轮询 client 已修（DisableKeepAlives），但 禁言/封禁/解封 三处此前用
+// http.DefaultClient（零值 = 无超时）——RestrictUser 在主 worker 线程被调用，
+// 4 个 worker 各挂 1 次禁言调用 → 整个机器人消息处理冻结，且不触发 R29 断连告警。
+//
+// 修复：包级共享 client（与轮询 client 同款配置：禁 keep-alive + 禁 h2 + 12s 超时）。
+var apiClient = &http.Client{
+	// 61 现网 Telegram 代理 P95 已接近 8s；动作队列本身是异步有界的，
+	// 给一次请求留出 12s 比过早取消后再排队更能提高禁言/封禁成功率。
+	Timeout: 12 * time.Second,
+	Transport: InstrumentTransport(&http.Transport{
+		DisableKeepAlives: true,
+		ForceAttemptHTTP2: false,
+		TLSNextProto:      map[string]func(string, *tls.Conn) http.RoundTripper{},
+	}),
+}
+
+// bioClient 简介/账号信息拉取专用（同样禁 keep-alive 防代理掐连接；
+// 3s 超时：简介是审核兜底的重要信号，但仍不能无限期阻塞消息处理）。
+var bioClient = &http.Client{
+	Timeout: 3 * time.Second,
+	Transport: InstrumentTransport(&http.Transport{
+		DisableKeepAlives: true,
+		ForceAttemptHTTP2: false,
+		TLSNextProto:      map[string]func(string, *tls.Conn) http.RoundTripper{},
+	}),
+}
+
+// callbackClient is isolated from the long-running BotAPI client. A callback
+// acknowledgement is a UI heartbeat, not a moderation side effect, but 1.5s
+// was too aggressive for the Telegram proxy used by 61: a transient slow
+// response was converted into a failed button click before the retry could
+// help. Four seconds still leaves room for a retry inside Telegram's callback
+// response window without tying up the moderation/action workers for 30s.
+var callbackClient = &http.Client{
+	Timeout: 4 * time.Second,
+	Transport: InstrumentTransport(&http.Transport{
+		DisableKeepAlives: true,
+		ForceAttemptHTTP2: false,
+		TLSNextProto:      map[string]func(string, *tls.Conn) http.RoundTripper{},
+	}),
+}
+
+const callbackAttempts = 2
+
+// tgAPIEndpoint Telegram API 端点（08-09 复查补充）：默认官方；可用 TGAPI_ENDPOINT
+// 环境变量覆盖——测试需要确定性失败（指向本地不可达端口），或未来指向自定义网关。
+// 注意：惰性读取（每次调用读 env），因为测试在 TestMain 里 Setenv，晚于包 init。
+func tgAPIPath(method string) string {
+	ep := "https://api.telegram.org"
+	if p := os.Getenv("TGAPI_ENDPOINT"); p != "" {
+		ep = p
+	}
+	return ep + "/bot%s/" + method
+}
+
+func tgAPIPathForBot(bot *tgbotapi.BotAPI, method string) string {
+	if bot != nil {
+		if endpoint := bot.APIEndpoint(); endpoint != "" {
+			return fmt.Sprintf(endpoint, bot.Token, method)
+		}
+	}
+	return fmt.Sprintf(tgAPIPath(method), bot.Token)
+}
+
+func telegramRequestError(method string, err error) error {
+	if err == nil {
+		return nil
+	}
+	// Preserve EOF/timeout/circuit details for retry classification and operator
+	// diagnosis, while still removing the bot token from URL-bearing errors.
+	return fmt.Errorf("telegram %s request failed: %s", method, SanitizeError(err))
+}
+
+var telegramTokenURL = regexp.MustCompile(`(?i)(https?://[^\s"']+/bot)[^/\s"']+`)
+
+// SanitizeError removes Telegram bot tokens from third-party client errors
+// before they reach operational logs.  The Bot API library includes the full
+// request URL in some network errors, while the URL necessarily contains the
+// credential.  Keep the rest of the message (EOF/timeout/status) for diagnosis.
+func SanitizeError(err error) string {
+	if err == nil {
+		return ""
+	}
+	return telegramTokenURL.ReplaceAllString(err.Error(), `${1}REDACTED`)
+}
+
+// PermissionsMap 用于构建可包含 false 值的权限 JSON
+// go-telegram-bot-api 的 ChatPermissions 用 bool+omitempty 导致 false 被忽略
+type PermissionsMap map[string]bool
+
+// MutePermissions 完全禁言权限
+func MutePermissions() PermissionsMap {
+	return PermissionsMap{
+		"can_send_messages":         false,
+		"can_send_media_messages":   false,
+		"can_send_polls":            false,
+		"can_send_other_messages":   false,
+		"can_add_web_page_previews": false,
+		"can_change_info":           false,
+		"can_invite_users":          false,
+		"can_pin_messages":          false,
+	}
+}
+
+// UnmutePermissions 解除禁言（允许正常发言）
+func UnmutePermissions() PermissionsMap {
+	return PermissionsMap{
+		"can_send_messages":         true,
+		"can_send_media_messages":   true,
+		"can_send_polls":            true,
+		"can_send_other_messages":   true,
+		"can_add_web_page_previews": true,
+		"can_change_info":           false,
+		"can_invite_users":          true,
+		"can_pin_messages":          false,
+	}
+}
+
+// GetChatBio 读取用户公开简介（原生 HTTP + 3s 超时，走共享 bioClient）。
+// bio 是公开信息（getChat 返回，公开资料）；失败返回 ("", false)，调用方按失败缓存 1h 防重试风暴。
+func GetChatBio(bot *tgbotapi.BotAPI, userID int64) (string, bool) {
+	bio, _, ok := GetChatInfo(bot, userID)
+	return bio, ok
+}
+
+// GetChatInfo 读取用户公开信息（简介 + 账号创建时间）。
+// 账号创建时间（getChat 的 date 字段）是 08-09 优化 5.1「账号年龄信号」的数据源——
+// 与简介同一次请求返回，零额外成本。date=0 表示未返回（老账号/接口缺失）。
+func GetChatInfo(bot *tgbotapi.BotAPI, userID int64) (bio string, createdAt int64, ok bool) {
+	url := tgAPIPathForBot(bot, "getChat") + fmt.Sprintf("?chat_id=%d", userID)
+	resp, err := bioClient.Get(url)
+	if err != nil {
+		log.Printf("[tgapi] getChat(%d) 网络失败: %s", userID, SanitizeError(err))
+		return "", 0, false
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	var result struct {
+		Ok          bool   `json:"ok"`
+		Description string `json:"description"`
+		Result      struct {
+			Bio  string `json:"bio"`
+			Date int64  `json:"date"`
+		} `json:"result"`
+	}
+	if err := json.Unmarshal(body, &result); err != nil {
+		return "", 0, false
+	}
+	if !result.Ok {
+		return "", 0, false
+	}
+	return strings.TrimSpace(result.Result.Bio), result.Result.Date, true
+}
+
+// IsChatAdmin performs a bounded one-off getChatMember lookup for callers that
+// explicitly need a fresh identity check. The moderation hot path uses its
+// weekly-scan cache instead; callers must choose the appropriate action when
+// this low-frequency lookup cannot confirm identity.
+func IsChatAdmin(bot *tgbotapi.BotAPI, chatID, userID int64) (isAdmin, ok bool) {
+	if bot == nil {
+		return false, false
+	}
+	payload := map[string]interface{}{"chat_id": chatID, "user_id": userID}
+	body, _ := json.Marshal(payload)
+	req, err := http.NewRequest(http.MethodPost, tgAPIPathForBot(bot, "getChatMember"), bytes.NewReader(body))
+	if err != nil {
+		return false, false
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := bioClient.Do(req)
+	if err != nil {
+		return false, false
+	}
+	defer resp.Body.Close()
+	var result struct {
+		OK          bool   `json:"ok"`
+		Description string `json:"description"`
+		Result      struct {
+			Status string `json:"status"`
+		} `json:"result"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil || !result.OK {
+		return false, false
+	}
+	return result.Result.Status == "creator" || result.Result.Status == "administrator", true
+}
+
+// RestrictUser 使用原生 HTTP 请求限制用户（避免 go-telegram-bot-api 的 omitempty 问题）
+func RestrictUser(bot *tgbotapi.BotAPI, chatID, userID int64, perms PermissionsMap) error {
+	return restrictUser(bot, chatID, userID, perms, 0)
+}
+
+// RestrictUserUntil 限制用户到指定时间（unix 秒），到期后 Telegram 自动恢复
+func RestrictUserUntil(bot *tgbotapi.BotAPI, chatID, userID int64, perms PermissionsMap, until int64) error {
+	return restrictUser(bot, chatID, userID, perms, until)
+}
+
+func restrictUser(bot *tgbotapi.BotAPI, chatID, userID int64, perms PermissionsMap, until int64) error {
+	payload := map[string]interface{}{
+		"chat_id":     chatID,
+		"user_id":     userID,
+		"permissions": perms,
+	}
+	if until > 0 {
+		payload["until_date"] = until
+	}
+
+	body, _ := json.Marshal(payload)
+
+	req, err := http.NewRequest(
+		"POST",
+		tgAPIPathForBot(bot, "restrictChatMember"),
+		strings.NewReader(string(body)),
+	)
+	if err != nil {
+		return telegramRequestError("restrictChatMember", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := apiClient.Do(req)
+	if err != nil {
+		return telegramRequestError("restrictChatMember", err)
+	}
+	defer resp.Body.Close()
+
+	respBody, _ := io.ReadAll(resp.Body)
+	var result struct {
+		Ok          bool   `json:"ok"`
+		Description string `json:"description"`
+	}
+	if err := json.Unmarshal(respBody, &result); err != nil {
+		return fmt.Errorf("解析响应失败: %w", err)
+	}
+	if !result.Ok {
+		return fmt.Errorf("%s", result.Description)
+	}
+	return nil
+}
+
+// BanUser 使用原生 HTTP 请求封禁用户
+func BanUser(bot *tgbotapi.BotAPI, chatID, userID int64) error {
+	payload := map[string]interface{}{
+		"chat_id": chatID,
+		"user_id": userID,
+	}
+
+	body, _ := json.Marshal(payload)
+
+	req, err := http.NewRequest(
+		"POST",
+		tgAPIPathForBot(bot, "banChatMember"),
+		strings.NewReader(string(body)),
+	)
+	if err != nil {
+		return telegramRequestError("banChatMember", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := apiClient.Do(req)
+	if err != nil {
+		return telegramRequestError("banChatMember", err)
+	}
+	defer resp.Body.Close()
+
+	respBody, _ := io.ReadAll(resp.Body)
+	var result struct {
+		Ok          bool   `json:"ok"`
+		Description string `json:"description"`
+	}
+	if err := json.Unmarshal(respBody, &result); err != nil {
+		return fmt.Errorf("解析响应失败: %w", err)
+	}
+	if !result.Ok {
+		return fmt.Errorf("%s", result.Description)
+	}
+	return nil
+}
+
+// UnbanUser 使用原生 HTTP 请求解封用户
+func UnbanUser(bot *tgbotapi.BotAPI, chatID, userID int64) error {
+	payload := map[string]interface{}{
+		"chat_id":        chatID,
+		"user_id":        userID,
+		"only_if_banned": true,
+	}
+
+	body, _ := json.Marshal(payload)
+
+	req, err := http.NewRequest(
+		"POST",
+		tgAPIPathForBot(bot, "unbanChatMember"),
+		strings.NewReader(string(body)),
+	)
+	if err != nil {
+		return telegramRequestError("unbanChatMember", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := apiClient.Do(req)
+	if err != nil {
+		return telegramRequestError("unbanChatMember", err)
+	}
+	defer resp.Body.Close()
+
+	respBody, _ := io.ReadAll(resp.Body)
+	var result struct {
+		Ok          bool   `json:"ok"`
+		Description string `json:"description"`
+	}
+	if err := json.Unmarshal(respBody, &result); err != nil {
+		return fmt.Errorf("解析响应失败: %w", err)
+	}
+	if !result.Ok {
+		return fmt.Errorf("%s", result.Description)
+	}
+	return nil
+}
+
+// AutoDelete 在 delay 后自动删除消息
+func AutoDelete(bot *tgbotapi.BotAPI, chatID int64, messageID int, delay time.Duration) {
+	// All bot-message cleanup goes through the durable outbox. The old
+	// per-message goroutine was lost on restart and made one network request per
+	// warning, which amplified Telegram proxy failures under a burst.
+	TrackBotMessage(bot, chatID, messageID, delay, DeleteReasonBotMessage)
+}
+
+// SendWithAutoDelete 发送消息并自动删除
+func SendWithAutoDelete(bot *tgbotapi.BotAPI, msg tgbotapi.Chattable, delay time.Duration) (*tgbotapi.Message, error) {
+	sent, err := bot.Send(msg)
+	if err != nil {
+		return nil, fmt.Errorf("%s", SanitizeError(err))
+	}
+	AutoDelete(bot, sent.Chat.ID, sent.MessageID, delay)
+	return &sent, nil
+}
+
+// ReplyWithAutoDelete 回复消息并自动删除
+func ReplyWithAutoDelete(bot *tgbotapi.BotAPI, chatID int64, text string, replyToID int, delay time.Duration) (*tgbotapi.Message, error) {
+	msg := tgbotapi.NewMessage(chatID, text)
+	msg.ReplyToMessageID = replyToID
+	return SendWithAutoDelete(bot, msg, delay)
+}
+
+// SafeSend 安全发送消息，忽略聊不到的错误
+func SafeSend(bot *tgbotapi.BotAPI, msg tgbotapi.Chattable) *tgbotapi.Message {
+	sent, err := bot.Send(msg)
+	if err != nil {
+		log.Printf("[SafeSend] 发送失败: %s", SanitizeError(err))
+		return nil
+	}
+	return &sent
+}
+
+// SafeAnswerCallback 安全回答回调
+func SafeAnswerCallback(bot *tgbotapi.BotAPI, callbackID string, text string) {
+	if err := AnswerCallback(bot, callbackID, text); err != nil {
+		log.Printf("[回调应答] 失败: %s", SanitizeError(err))
+	}
+}
+
+// AnswerCallback acknowledges a Telegram callback with a short, isolated
+// timeout. It is intentionally separate from the long-running vote/action
+// path, so a flaky upstream cannot make the button appear frozen for 30s.
+func AnswerCallback(bot *tgbotapi.BotAPI, callbackID string, text string) error {
+	if bot == nil || strings.TrimSpace(callbackID) == "" {
+		return errors.New("invalid callback")
+	}
+	var lastErr error
+	for attempt := 0; attempt < callbackAttempts; attempt++ {
+		if err := answerCallbackOnce(bot, callbackID, text); err == nil {
+			return nil
+		} else {
+			lastErr = err
+		}
+		if attempt+1 < callbackAttempts {
+			// Transparent proxies occasionally drop the first short request. A
+			// single delayed retry is enough to recover without holding the
+			// callback lane behind a long Telegram timeout.
+			time.Sleep(120 * time.Millisecond)
+		}
+	}
+	return lastErr
+}
+
+func answerCallbackOnce(bot *tgbotapi.BotAPI, callbackID, text string) error {
+	body, _ := json.Marshal(map[string]string{"callback_query_id": callbackID, "text": text})
+	req, err := http.NewRequest(http.MethodPost, tgAPIPathForBot(bot, "answerCallbackQuery"), bytes.NewReader(body))
+	if err != nil {
+		return fmt.Errorf("build callback request: %s", SanitizeError(err))
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := callbackClient.Do(req)
+	if err != nil {
+		// Keep the transport/circuit/timeout cause. The old generic error made
+		// an upstream EOF indistinguishable from a Telegram API rejection.
+		return fmt.Errorf("telegram callback request failed: %s", SanitizeError(err))
+	}
+	defer resp.Body.Close()
+	var result struct {
+		OK          bool   `json:"ok"`
+		ErrorCode   int    `json:"error_code"`
+		Description string `json:"description"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return fmt.Errorf("telegram callback response invalid: %s", SanitizeError(err))
+	}
+	if !result.OK || resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
+		detail := strings.TrimSpace(result.Description)
+		if detail == "" {
+			if result.ErrorCode > 0 {
+				detail = fmt.Sprintf("error code %d", result.ErrorCode)
+			} else {
+				detail = fmt.Sprintf("http status %d", resp.StatusCode)
+			}
+		}
+		return fmt.Errorf("telegram callback rejected: %s", SanitizeError(errors.New(detail)))
+	}
+	return nil
+}
+
+// EditMessageReplyMarkup updates a vote card without waiting on the generic
+// BotAPI client timeout. It is deliberately isolated from the action queue's
+// moderation side effects so a failed visual refresh never loses the vote.
+func EditMessageReplyMarkup(bot *tgbotapi.BotAPI, chatID int64, messageID int, markup tgbotapi.InlineKeyboardMarkup) error {
+	if bot == nil || chatID == 0 || messageID <= 0 {
+		return errors.New("invalid message markup request")
+	}
+	body, _ := json.Marshal(map[string]interface{}{
+		"chat_id":      chatID,
+		"message_id":   messageID,
+		"reply_markup": markup,
+	})
+	req, err := http.NewRequest(http.MethodPost, tgAPIPathForBot(bot, "editMessageReplyMarkup"), bytes.NewReader(body))
+	if err != nil {
+		return errors.New("build message markup request")
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := apiClient.Do(req)
+	if err != nil {
+		return fmt.Errorf("telegram edit message markup request failed: %s", SanitizeError(err))
+	}
+	defer resp.Body.Close()
+	var result struct {
+		OK          bool   `json:"ok"`
+		Description string `json:"description"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return errors.New("invalid telegram edit message markup response")
+	}
+	if result.OK || strings.Contains(strings.ToLower(result.Description), "message is not modified") {
+		return nil
+	}
+	return fmt.Errorf("telegram edit message markup rejected: %s", strings.TrimSpace(result.Description))
+}

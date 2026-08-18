@@ -1,0 +1,165 @@
+package whitelist
+
+import (
+	"path/filepath"
+	"testing"
+
+	tgbotapi "github.com/go-telegram-bot-api/telegram-bot-api/v5"
+)
+
+func TestManualAndAdminSourcesPersistIndependently(t *testing.T) {
+	ResetForTest()
+	t.Cleanup(ResetForTest)
+	path := filepath.Join(t.TempDir(), "whitelist.json")
+	if err := Configure(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := AddManual(Entry{UserID: 101, Name: "手工", Username: "manual"}); err != nil {
+		t.Fatal(err)
+	}
+	if !Is(101) {
+		t.Fatal("manual entry should bypass")
+	}
+	if err := SyncAdminGroup(-1001, []AdminIdentity{{UserID: 101, Name: "管理员", Username: "owner"}, {UserID: 202, Name: "群主"}}); err != nil {
+		t.Fatal(err)
+	}
+	if !Is(202) || !Is(101) {
+		t.Fatal("admin entries should bypass")
+	}
+	if err := RemoveManual(101); err != nil {
+		t.Fatal(err)
+	}
+	if !Is(101) {
+		t.Fatal("manual removal must retain live admin source")
+	}
+	if err := SyncAdminGroup(-1001, []AdminIdentity{{UserID: 202, Name: "群主"}}); err != nil {
+		t.Fatal(err)
+	}
+	if Is(101) || !Is(202) {
+		t.Fatal("demoted auto-only admin should be removed, current admin retained")
+	}
+	if err := Load(); err != nil {
+		t.Fatal(err)
+	}
+	if !Is(202) {
+		t.Fatal("load should preserve the latest snapshot")
+	}
+}
+
+func TestShouldBypassExtractsActorsAcrossOperations(t *testing.T) {
+	ResetForTest()
+	t.Cleanup(ResetForTest)
+	if err := Configure(filepath.Join(t.TempDir(), "whitelist.json")); err != nil {
+		t.Fatal(err)
+	}
+	if err := AddManual(Entry{UserID: 303, Name: "操作人"}); err != nil {
+		t.Fatal(err)
+	}
+	updates := []tgbotapi.Update{
+		{Message: &tgbotapi.Message{From: &tgbotapi.User{ID: 303}, Text: "广告"}},
+		{ChatMember: &tgbotapi.ChatMemberUpdated{From: tgbotapi.User{ID: 303}}},
+		{PollAnswer: &tgbotapi.PollAnswer{User: tgbotapi.User{ID: 303}}},
+	}
+	for _, update := range updates {
+		if !ShouldBypass(update) {
+			t.Fatalf("update should be bypassed: %#v", update)
+		}
+	}
+	if got := BypassCount(); got != int64(len(updates)) {
+		t.Fatalf("bypass count=%d, want=%d", got, len(updates))
+	}
+}
+
+func TestControlCallbacksReachWhitelistedUsers(t *testing.T) {
+	ResetForTest()
+	t.Cleanup(ResetForTest)
+	if err := Configure(filepath.Join(t.TempDir(), "whitelist.json")); err != nil {
+		t.Fatal(err)
+	}
+	if err := AddManual(Entry{UserID: 303, Name: "操作人"}); err != nil {
+		t.Fatal(err)
+	}
+
+	updates := []tgbotapi.Update{
+		{CallbackQuery: &tgbotapi.CallbackQuery{From: &tgbotapi.User{ID: 303}, Data: "act_unban", Message: &tgbotapi.Message{Chat: &tgbotapi.Chat{ID: 303, Type: "private"}}}},
+		{CallbackQuery: &tgbotapi.CallbackQuery{From: &tgbotapi.User{ID: 303}, Data: "vote_clean", Message: &tgbotapi.Message{Chat: &tgbotapi.Chat{ID: -1001, Type: "supergroup"}}}},
+		{CallbackQuery: &tgbotapi.CallbackQuery{From: &tgbotapi.User{ID: 303}, Data: "captcha_7", Message: &tgbotapi.Message{Chat: &tgbotapi.Chat{ID: -1001, Type: "supergroup"}}}},
+	}
+	for _, update := range updates {
+		if ShouldBypass(update) {
+			t.Fatalf("control callback must reach its owning handler: %#v", update)
+		}
+	}
+	if got := BypassCount(); got != 0 {
+		t.Fatalf("control callbacks must not increment bypass count: %d", got)
+	}
+}
+
+func TestPrivateControlPlaneReachesWhitelistedUsers(t *testing.T) {
+	ResetForTest()
+	t.Cleanup(ResetForTest)
+	if err := Configure(filepath.Join(t.TempDir(), "whitelist.json")); err != nil {
+		t.Fatal(err)
+	}
+	if err := AddManual(Entry{UserID: 404, Name: "申诉管理员"}); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, command := range []string{"/start", "/start payload", "/start@Telechinanbot", "/help", "/cancel"} {
+		update := tgbotapi.Update{Message: &tgbotapi.Message{
+			Chat: &tgbotapi.Chat{ID: 404, Type: "private"},
+			From: &tgbotapi.User{ID: 404},
+			Text: command,
+		}}
+		if ShouldBypass(update) {
+			t.Fatalf("private appeal command must reach the router: %q", command)
+		}
+	}
+
+	ordinary := tgbotapi.Update{Message: &tgbotapi.Message{
+		Chat: &tgbotapi.Chat{ID: 404, Type: "private"},
+		From: &tgbotapi.User{ID: 404},
+		Text: "普通私聊内容",
+	}}
+	if ShouldBypass(ordinary) {
+		t.Fatal("ordinary private Agent text must reach the control plane")
+	}
+}
+
+func TestJoinLeaveServiceMessagesReachGlobalCleanup(t *testing.T) {
+	ResetForTest()
+	t.Cleanup(ResetForTest)
+	if err := Configure(filepath.Join(t.TempDir(), "whitelist.json")); err != nil {
+		t.Fatal(err)
+	}
+	if err := AddManual(Entry{UserID: 505, Name: "群管理员"}); err != nil {
+		t.Fatal(err)
+	}
+
+	updates := []tgbotapi.Update{
+		{Message: &tgbotapi.Message{
+			Chat:           &tgbotapi.Chat{ID: -100505, Type: "supergroup"},
+			From:           &tgbotapi.User{ID: 505},
+			NewChatMembers: []tgbotapi.User{{ID: 606}},
+		}},
+		{Message: &tgbotapi.Message{
+			Chat:           &tgbotapi.Chat{ID: -100505, Type: "supergroup"},
+			From:           &tgbotapi.User{ID: 505},
+			LeftChatMember: &tgbotapi.User{ID: 707},
+		}},
+	}
+	for _, update := range updates {
+		if ShouldBypass(update) {
+			t.Fatalf("join/leave service message must reach global cleanup: %#v", update)
+		}
+	}
+}
+
+func TestValidatePatchRejectsConflictingEntries(t *testing.T) {
+	if err := ValidatePatch(Patch{Add: []Entry{{UserID: 1}}, Remove: []int64{1}}); err == nil {
+		t.Fatal("same user must not be added and removed in one changeset")
+	}
+	if err := ValidatePatch(Patch{}); err == nil {
+		t.Fatal("empty patch must be rejected")
+	}
+}
