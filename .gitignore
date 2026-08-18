@@ -18,7 +18,7 @@ delete_outbox.jsonl
 *.key
 *.p12
 *.pfx
-data/
+/data/
 dashboard/data/
 dashboard/dist/
 node_modules/
