@@ -489,6 +489,45 @@ func SyncAdminGroup(chatID int64, admins []AdminIdentity) error {
 	return persist()
 }
 
+// PruneAdminGroups removes automatic administrator sources for groups that are
+// no longer in the managed-group snapshot. Manual whitelist entries remain
+// untouched. This is deliberately separate from SyncAdminGroup: an empty
+// Telegram administrator response is treated as an uncertain scan result, but
+// a group removed from the authoritative config is a definitive state change.
+func PruneAdminGroups(keep map[int64]struct{}) error {
+	global.mu.Lock()
+	if !global.initialized {
+		global.mu.Unlock()
+		return nil
+	}
+	changed := false
+	for id, entry := range global.entries {
+		filtered := make([]int64, 0, len(entry.AdminGroups))
+		for _, chatID := range entry.AdminGroups {
+			if _, ok := keep[chatID]; ok {
+				filtered = append(filtered, chatID)
+			}
+		}
+		filtered = normalizeGroups(filtered)
+		if len(filtered) == len(entry.AdminGroups) {
+			continue
+		}
+		changed = true
+		entry.AdminGroups = filtered
+		entry.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)
+		if !entry.Manual && len(entry.AdminGroups) == 0 {
+			delete(global.entries, id)
+		} else {
+			global.entries[id] = entry
+		}
+	}
+	global.mu.Unlock()
+	if !changed {
+		return nil
+	}
+	return persist()
+}
+
 // SetAdminMembership applies an authoritative ChatMember event for one user.
 // Full weekly scans remain the source of truth for the complete group; events
 // keep promotions and demotions effective without waiting seven days.

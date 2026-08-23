@@ -129,7 +129,7 @@ func TestBBSpecialNav(t *testing.T) {
 	h := newHarness(t)
 	h.sendGroup(h.chat, 6001, "用户", "导航")
 	ok := h.waitFor("导航回复", 2*time.Second, func() bool {
-		return contains(h.lastSendText(), "example_search_index")
+		return contains(h.lastSendText(), "Googlezs")
 	})
 	if !ok {
 		t.Fatal("导航应回复搜索索引链接")
@@ -230,7 +230,7 @@ func updateWithMessage(m *tgbotapi.Message) tgbotapi.Update {
 
 func updateWithContact(chatID, userID int64, name string) tgbotapi.Update {
 	m := baseMsg(chatID, userID, name)
-	m.Contact = &tgbotapi.Contact{FirstName: "Sample Contact", PhoneNumber: "0000000"}
+	m.Contact = &tgbotapi.Contact{FirstName: "小广告", PhoneNumber: "13800138000"}
 	return updateWithMessage(m)
 }
 

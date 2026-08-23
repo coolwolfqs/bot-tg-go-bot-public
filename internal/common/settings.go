@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync"
 	"time"
 )
@@ -100,6 +101,58 @@ func policyFromSettings(s BotSettings) PolicySettings {
 	return PolicySettings{s.Moderation, s.Behavior, s.AI, s.Punishment, s.Appeal}
 }
 
+// cloneJSONValue copies the JSON-shaped values accepted in group overrides.
+// GroupPolicy uses map[string]any so a struct copy alone would still leak
+// nested maps/slices from the published settings snapshot to its callers.
+func cloneJSONValue(value any) any {
+	switch typed := value.(type) {
+	case map[string]any:
+		return cloneJSONMap(typed)
+	case []any:
+		out := make([]any, len(typed))
+		for i, item := range typed {
+			out[i] = cloneJSONValue(item)
+		}
+		return out
+	default:
+		return value
+	}
+}
+
+func cloneJSONMap(values map[string]any) map[string]any {
+	if values == nil {
+		return nil
+	}
+	out := make(map[string]any, len(values))
+	for key, item := range values {
+		out[key] = cloneJSONValue(item)
+	}
+	return out
+}
+
+// cloneBotSettings returns a detached settings snapshot. Settings are read by
+// the moderation hot path and written by the control plane concurrently, so
+// callers must never receive the maps owned by settingsState directly.
+func cloneBotSettings(s BotSettings) BotSettings {
+	out := s
+	if s.Templates != nil {
+		out.Templates = make(map[string]PolicySettings, len(s.Templates))
+		for name, policy := range s.Templates {
+			out.Templates[name] = policy
+		}
+	}
+	if s.Groups != nil {
+		out.Groups = make(map[string]GroupPolicy, len(s.Groups))
+		for groupID, binding := range s.Groups {
+			out.Groups[groupID] = GroupPolicy{
+				Template:  binding.Template,
+				Overrides: cloneJSONMap(binding.Overrides),
+			}
+		}
+	}
+	return out
+}
+
 func mergeMap(dst, src map[string]any) {
 	for k, v := range src {
 		if sm, ok := v.(map[string]any); ok {
@@ -113,12 +166,6 @@ func mergeMap(dst, src map[string]any) {
 			dst[k] = v
 		}
 	}
-}
-
-// GetEffectiveSettings 返回“系统基线 → 策略模板 → 群覆盖”合并后的不可变快照。
-func GetEffectiveSettings(chatID int64) BotSettings {
-	s := GetBotSettings()
-	return resolveGroupSettings(s, fmt.Sprintf("%d", chatID))
 }
 
 func resolveGroupSettings(s BotSettings, groupID string) BotSettings {
@@ -147,8 +194,32 @@ func resolveGroupSettings(s BotSettings, groupID string) BotSettings {
 
 var settingsState = struct {
 	sync.RWMutex
-	v BotSettings
+	v                 BotSettings
+	effectivePolicies map[string]PolicySettings
 }{v: DefaultBotSettings()}
+
+func init() {
+	settingsState.effectivePolicies = buildEffectivePolicies(settingsState.v)
+}
+
+// buildEffectivePolicies moves map merging and JSON normalization out of the
+// moderation hot path. It is called only when a complete settings snapshot is
+// loaded or published.
+func buildEffectivePolicies(s BotSettings) map[string]PolicySettings {
+	policies := make(map[string]PolicySettings, len(s.Groups))
+	for groupID := range s.Groups {
+		policies[groupID] = policyFromSettings(resolveGroupSettings(s, groupID))
+	}
+	return policies
+}
+
+// replaceBotSettingsLocked swaps the published snapshot and its derived,
+// immutable policy index together. The caller must hold settingsState.Lock.
+func replaceBotSettingsLocked(next BotSettings) {
+	snapshot := cloneBotSettings(next)
+	settingsState.v = snapshot
+	settingsState.effectivePolicies = buildEffectivePolicies(snapshot)
+}
 
 func SettingsPath() string {
 	if p := os.Getenv("BOT_SETTINGS_PATH"); p != "" {
@@ -160,50 +231,107 @@ func SettingsPath() string {
 func GetBotSettings() BotSettings {
 	settingsState.RLock()
 	defer settingsState.RUnlock()
-	return settingsState.v
+	return cloneBotSettings(settingsState.v)
+}
+
+// GetEffectivePolicy returns only the scalar policy needed by the execution
+// path. Unlike GetEffectiveSettings it neither copies all group/template maps
+// nor re-runs JSON merging for every incoming Telegram update.
+func GetEffectivePolicy(chatID int64) PolicySettings {
+	settingsState.RLock()
+	defer settingsState.RUnlock()
+	if policy, ok := settingsState.effectivePolicies[strconv.FormatInt(chatID, 10)]; ok {
+		return policy
+	}
+	return policyFromSettings(settingsState.v)
+}
+
+// GetEffectiveSettings returns the full immutable view used by control-plane
+// responses. Moderation code should use GetEffectivePolicy instead.
+func GetEffectiveSettings(chatID int64) BotSettings {
+	settingsState.RLock()
+	defer settingsState.RUnlock()
+	s := cloneBotSettings(settingsState.v)
+	policy, ok := settingsState.effectivePolicies[strconv.FormatInt(chatID, 10)]
+	if !ok {
+		policy = policyFromSettings(settingsState.v)
+	}
+	s.Moderation, s.Behavior, s.AI, s.Punishment, s.Appeal = policy.Moderation, policy.Behavior, policy.AI, policy.Punishment, policy.Appeal
+	return s
+}
+
+// normalizeBotSettings fills optional collections before validation and
+// persistence. Validation receives a value, so doing this only inside
+// ValidateBotSettings would not repair the snapshot that Publish writes.
+func normalizeBotSettings(s *BotSettings) {
+	if s == nil {
+		return
+	}
+	defaults := DefaultBotSettings()
+	if s.Appeal.MaxSuccessCount == 0 {
+		s.Appeal = defaults.Appeal
+	}
+	if s.Templates == nil {
+		s.Templates = defaults.Templates
+	}
+	for name, policy := range s.Templates {
+		if policy.Appeal.MaxSuccessCount == 0 {
+			policy.Appeal = s.Appeal
+			s.Templates[name] = policy
+		}
+	}
+	if s.Groups == nil {
+		s.Groups = map[string]GroupPolicy{}
+	}
 }
 
 // PublishBotSettings 是控制面的唯一设置发布入口。它执行乐观锁、完整校验、
 // 原子落盘和内存切换，控制台及其他适配器不得绕过此函数直接改 settings.json。
 func PublishBotSettings(expectedVersion int64, next BotSettings, note string) (BotSettings, error) {
+	// The input may have come from a caller-owned JSON object. Detach it before
+	// validating or serializing so the published transaction has one stable
+	// snapshot throughout its optimistic-lock and persistence sequence.
+	next = cloneBotSettings(next)
 	settingsState.Lock()
 	defer settingsState.Unlock()
 	if settingsState.v.Version != expectedVersion {
-		return settingsState.v, fmt.Errorf("resource version conflict: current=%d expected=%d", settingsState.v.Version, expectedVersion)
+		return cloneBotSettings(settingsState.v), fmt.Errorf("resource version conflict: current=%d expected=%d", settingsState.v.Version, expectedVersion)
 	}
 	next.Version = expectedVersion + 1
 	next.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)
 	next.ChangeNote = note
+	normalizeBotSettings(&next)
 	if err := ValidateBotSettings(next); err != nil {
-		return settingsState.v, err
+		return cloneBotSettings(settingsState.v), err
 	}
 	raw, err := json.MarshalIndent(next, "", "  ")
 	if err != nil {
-		return settingsState.v, err
+		return cloneBotSettings(settingsState.v), err
 	}
 	target := SettingsPath()
 	if previous, err := os.ReadFile(target); err == nil {
 		versions := filepath.Join(filepath.Dir(target), "settings-versions")
 		if err := os.MkdirAll(versions, 0700); err != nil {
-			return settingsState.v, err
+			return cloneBotSettings(settingsState.v), err
 		}
 		if err := os.WriteFile(filepath.Join(versions, fmt.Sprintf("v%d.json", expectedVersion)), previous, 0600); err != nil {
-			return settingsState.v, err
+			return cloneBotSettings(settingsState.v), err
 		}
 	}
 	if err := AtomicWriteFile(target, raw, 0600); err != nil {
-		return settingsState.v, err
+		return cloneBotSettings(settingsState.v), err
 	}
-	settingsState.v = next
+	// Keep the published state detached from the caller as well. Otherwise a
+	// caller retaining next could mutate the active policy after this function
+	// has completed, bypassing the optimistic lock and atomic persistence.
+	replaceBotSettingsLocked(next)
 	audit := filepath.Join(filepath.Dir(target), "settings-audit.jsonl")
 	_ = AppendAudit(audit, map[string]any{"at": next.UpdatedAt, "action": "control_publish", "version": next.Version, "note": note})
-	return next, nil
+	return cloneBotSettings(next), nil
 }
 
 func ValidateBotSettings(s BotSettings) error {
-	if s.Templates == nil {
-		s.Templates = DefaultBotSettings().Templates
-	}
+	normalizeBotSettings(&s)
 	if err := validatePolicy(policyFromSettings(s)); err != nil {
 		return err
 	}
@@ -279,27 +407,12 @@ func loadBotSettings() error {
 	if err := json.Unmarshal(b, &s); err != nil {
 		return err
 	}
-	defaults := DefaultBotSettings()
-	if s.Appeal.MaxSuccessCount == 0 {
-		s.Appeal = defaults.Appeal
-	}
-	if s.Templates == nil {
-		s.Templates = defaults.Templates
-	}
-	for name, p := range s.Templates {
-		if p.Appeal.MaxSuccessCount == 0 {
-			p.Appeal = s.Appeal
-			s.Templates[name] = p
-		}
-	}
-	if s.Groups == nil {
-		s.Groups = map[string]GroupPolicy{}
-	}
+	normalizeBotSettings(&s)
 	if err := ValidateBotSettings(s); err != nil {
 		return err
 	}
 	settingsState.Lock()
-	settingsState.v = s
+	replaceBotSettingsLocked(s)
 	settingsState.Unlock()
 	return nil
 }

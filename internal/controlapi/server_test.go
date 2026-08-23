@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -378,7 +379,7 @@ func TestSystemChangeSetPublishesWhitelistThroughBotOwner(t *testing.T) {
 	version := common.GetBotSettings().Version
 	created := request(t, s, http.MethodPost, "/control/v1/change-sets", map[string]any{
 		"scope": "system", "expectedVersion": version,
-		"patch": map[string]any{"whitelist": map[string]any{"add": []map[string]any{{"userId": 12345, "name": "Example Admin"}}}},
+		"patch": map[string]any{"whitelist": map[string]any{"add": []map[string]any{{"userId": 123456789, "name": "值班管理员"}}}},
 		"note":  "加入白名单",
 	})
 	if created.Code != 201 {
@@ -394,11 +395,11 @@ func TestSystemChangeSetPublishesWhitelistThroughBotOwner(t *testing.T) {
 	if got := request(t, s, http.MethodPost, "/control/v1/change-sets/"+payload.Data.ID+"/publish", map[string]any{"confirm": true}); got.Code != 200 {
 		t.Fatalf("publish=%d %s", got.Code, got.Body.String())
 	}
-	if !whitelist.Is(12345) {
+	if !whitelist.Is(123456789) {
 		t.Fatal("published whitelist entry did not reach bot-owned state")
 	}
 	profile := request(t, s, http.MethodGet, "/control/v1/system/profile", nil)
-	if profile.Code != 200 || !strings.Contains(profile.Body.String(), "12345") {
+	if profile.Code != 200 || !strings.Contains(profile.Body.String(), "123456789") {
 		t.Fatalf("system profile should expose whitelist: %d %s", profile.Code, profile.Body.String())
 	}
 }
@@ -605,15 +606,11 @@ func TestGlobalAgentScenariosReferenceModelHarnesses(t *testing.T) {
 }
 
 func TestProfilesExposeNoBanGroupsFromTheSameSource(t *testing.T) {
-	const sampleGroupID int64 = -1009000001
-	previousNoBan := common.NoBanGroups
-	common.NoBanGroups = map[int64]bool{sampleGroupID: true}
-	t.Cleanup(func() { common.NoBanGroups = previousNoBan })
-	common.SetConfig(&common.Config{ManagedGroups: []common.GroupEntry{{ID: sampleGroupID, Name: "Example Group"}}})
-	common.InitForAllGroups([]common.GroupEntry{{ID: sampleGroupID, Name: "Example Group"}})
-	common.SetModeration(sampleGroupID, true)
+	common.SetConfig(&common.Config{ManagedGroups: []common.GroupEntry{{ID: -1001223210400, Name: "中国群"}}})
+	common.InitForAllGroups([]common.GroupEntry{{ID: -1001223210400, Name: "中国群"}})
+	common.SetModeration(-1001223210400, true)
 	s := New("127.0.0.1:0", "test-token")
-	profile := request(t, s, http.MethodGet, "/control/v1/groups/-1009000001/profile", nil)
+	profile := request(t, s, http.MethodGet, "/control/v1/groups/-1001223210400/profile", nil)
 	if profile.Code != 200 {
 		t.Fatalf("profile=%d %s", profile.Code, profile.Body.String())
 	}
@@ -629,7 +626,7 @@ func TestProfilesExposeNoBanGroupsFromTheSameSource(t *testing.T) {
 	var sp map[string]any
 	_ = json.Unmarshal(system.Body.Bytes(), &sp)
 	groups := sp["data"].(map[string]any)["noBanGroups"].([]any)
-	if len(groups) != 1 || groups[0].(float64) != -1009000001 {
+	if len(groups) != 1 || groups[0].(float64) != -1001223210400 {
 		t.Fatalf("system profile noBanGroups mismatch: %s", system.Body.String())
 	}
 }
@@ -668,6 +665,46 @@ func TestPolicyChangeRequiresConfirmation(t *testing.T) {
 	published := request(t, s, http.MethodPost, "/control/v1/change-sets/"+payload.Data.ID+"/publish", map[string]any{"confirm": false})
 	if published.Code != 428 {
 		t.Fatalf("expected 428, got %d: %s", published.Code, published.Body.String())
+	}
+}
+
+func TestRejectedGroupPolicyChangeDoesNotMutatePublishedSettings(t *testing.T) {
+	s := setupServer(t)
+	before := common.GetBotSettings()
+	beforeBinding, existedBefore := before.Groups["-1001"]
+
+	created := request(t, s, http.MethodPost, "/control/v1/change-sets", map[string]any{
+		"scope": "group", "targetId": -1001, "expectedVersion": before.Version,
+		"patch": map[string]any{
+			"policyBinding": map[string]any{
+				"template": "standard",
+				"overrides": map[string]any{
+					"punishment": map[string]any{"vote_limit": 1},
+				},
+			},
+		},
+	})
+	if created.Code != http.StatusCreated {
+		t.Fatalf("create=%d %s", created.Code, created.Body.String())
+	}
+	var payload struct {
+		Data ChangeSet `json:"data"`
+	}
+	if err := json.Unmarshal(created.Body.Bytes(), &payload); err != nil {
+		t.Fatal(err)
+	}
+	published := request(t, s, http.MethodPost, "/control/v1/change-sets/"+payload.Data.ID+"/publish", map[string]any{"confirm": true})
+	if published.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("invalid policy must be rejected, got %d: %s", published.Code, published.Body.String())
+	}
+
+	after := common.GetBotSettings()
+	if after.Version != before.Version {
+		t.Fatalf("rejected policy advanced version: got=%d want=%d", after.Version, before.Version)
+	}
+	afterBinding, existedAfter := after.Groups["-1001"]
+	if existedAfter != existedBefore || !reflect.DeepEqual(afterBinding, beforeBinding) {
+		t.Fatalf("rejected policy leaked into published settings: before=%#v after=%#v", beforeBinding, afterBinding)
 	}
 }
 

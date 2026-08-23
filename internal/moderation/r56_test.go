@@ -9,25 +9,26 @@ import (
 	"tg-go-bot/internal/common"
 )
 
-// ═══ R56 跨群同文案协同封禁（合成回归样本）═══
+// ═══ R56 跨群同文案协同封禁（08-11 实锤：有号做演员涞 5 账号 4 群 25 分钟轮发）═══
 
-// 合成场景：多个不同账号在多个群发送同一文案。
+// 实锤场景回放：广州→上海→上海→北京→郑州，同一文案 6 字，5 个不同账号 4 个不同群。
 // 期望：第 1 个账号不计、第 2 个账号删+投票、第 3 个账号起直接封禁。
 func TestCrossGroupCampaignYanYuan(t *testing.T) {
 	resetCrossGroupCampaign()
 
 	text := "有号做演员涞" // 归一化后 有号做演员来（6 字）
-	// 使用合成群组 ID 和用户 ID，避免把生产标识带入公开测试。
-	groupA, groupB, groupC, groupD, groupE := int64(-100101), int64(-100102), int64(-100103), int64(-100104), int64(-100105)
+	// 群 ID 用不同群（对应 广州/上海/北京/郑州 等不同 chatID）
+	guangzhou, shanghai1, shanghai2, beijing, zhengzhou := int64(-100101), int64(-100102), int64(-100103), int64(-100104), int64(-100105)
+	// 账号：Katharine/Chrisoula/Toinette/Victorfox68/Ronny
 	users := []struct {
 		uid int64
 		ch  int64
 	}{
-		{10001, groupA},
-		{10002, groupB},
-		{10003, groupC},
-		{10004, groupD},
-		{10005, groupE},
+		{8950479805, guangzhou},
+		{8750047227, shanghai1},
+		{8968026616, shanghai2},
+		{8891540382, beijing},
+		{8784022061, zhengzhou},
 	}
 	want := []int{0, 1, 2, 2, 2}
 	for i, u := range users {

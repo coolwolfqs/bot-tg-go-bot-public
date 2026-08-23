@@ -1,7 +1,7 @@
 <template>
   <div class="setup-page">
     <section class="setup-hero card module-hero">
-      <div class="module-hero-main"><span class="module-icon"><el-icon><Connection /></el-icon></span><div><span class="module-kicker">OPEN-SOURCE ONBOARDING</span><h2>把机器人交给群管理员</h2><p>先完成运行就绪检查，再接入群组并发布第一版策略。</p></div></div>
+      <div class="module-hero-main"><span class="module-icon"><FluentIcon name="setup" :size="24" /></span><div><span class="module-kicker">OPEN-SOURCE ONBOARDING</span><h2>把机器人交给群管理员</h2><p>先完成运行就绪检查，再接入群组并发布第一版策略。</p></div></div>
       <el-tag :type="status.ready ? 'success' : 'warning'" effect="light">{{ status.ready ? '可以开始管理' : '还有前置项' }}</el-tag>
     </section>
     <section class="card checklist">
@@ -27,6 +27,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { api } from '../api'
+import FluentIcon from '../components/FluentIcon.vue'
 const status = ref({ ready:false, checks:[] })
 const capabilities = ref([])
 const steps = [

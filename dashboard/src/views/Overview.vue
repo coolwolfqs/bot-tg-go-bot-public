@@ -1,7 +1,7 @@
 <template>
   <div class="overview-page">
     <section class="overview-intro card module-hero module-hero--compact">
-      <div class="module-hero-main"><span class="module-icon"><el-icon><Odometer /></el-icon></span><div><span class="module-kicker">OPERATIONS OVERVIEW</span><h2>机器人运行概览</h2><p>识别链路、模型运行、服务状态和最近处置统一查看。</p></div></div>
+      <div class="module-hero-main"><span class="module-icon"><FluentIcon name="dashboard" :size="24" /></span><div><span class="module-kicker">OPERATIONS OVERVIEW</span><h2>机器人运行概览</h2><p>识别链路、模型运行、服务状态和最近处置统一查看。</p></div></div>
       <el-tag effect="plain"><el-icon><Refresh /></el-icon>实时采样</el-tag>
     </section>
     <section class="kpi-grid">
@@ -52,6 +52,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { api } from '../api'
+import FluentIcon from '../components/FluentIcon.vue'
 
 const overview = ref({}), model = ref({}), recent = ref([]), runtime = ref({ ok: false, metrics: null }), performance = ref({}), history = ref({ buckets: [], totals: {} }), selectedGroup = ref('all'), historyLoading = ref(false)
 let timer = null
@@ -75,7 +76,7 @@ const pipeline = [
   { name: '风险处置', desc: '封禁 / 投票', icon: 'Warning', tone: 'red' },
 ]
 const decisionTotal = computed(() => historyTotals.value.total || 0)
-const donutStyle = computed(() => `conic-gradient(var(--red) 0 ${ratio(historyTotals.value.bans)}%, var(--amber) ${ratio(historyTotals.value.bans)}% ${ratio(historyTotals.value.bans + historyTotals.value.votes)}%, var(--accent) ${ratio(historyTotals.value.bans + historyTotals.value.votes)}% 100%)`)
+const donutStyle = computed(() => `conic-gradient(var(--overview-red) 0 ${ratio(historyTotals.value.bans)}%, var(--overview-amber) ${ratio(historyTotals.value.bans)}% ${ratio(historyTotals.value.bans + historyTotals.value.votes)}%, var(--overview-blue) ${ratio(historyTotals.value.bans + historyTotals.value.votes)}% 100%)`)
 const failWidth = computed(() => `${Math.min(100, parseFloat(metrics.value.aiFailRate) || 0)}%`)
 const networkHealthy = computed(() => !!performance.value.connectivity?.telegram && !!performance.value.connectivity?.control)
 const reliabilityLabel = computed(() => {
@@ -137,4 +138,54 @@ onBeforeUnmount(() => clearInterval(timer))
 .dark .overview-page .refresh-btn{background:#e7edf7;color:#172541}.dark .overview-page .event{border-color:var(--border)}
 .dark .overview-page .el-select{--el-border-color:var(--border-strong);--el-border-color-hover:var(--accent)}
 .performance-grid{grid-template-columns:repeat(3,1fr)}@media(max-width:1000px){.performance-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.performance-grid{grid-template-columns:1fr}}
+</style>
+<style scoped>
+@media (max-width: 800px) {
+  .pipeline-visual {
+    display: grid;
+    gap: 0;
+    padding: 14px 16px 8px;
+    overflow: visible;
+  }
+
+  .pipeline-node {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 11px;
+    align-items: center;
+    min-width: 0;
+    padding: 8px 0 14px;
+    text-align: left;
+  }
+
+  .pipeline-node .node-icon {
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  .pipeline-node b,
+  .pipeline-node span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .pipeline-node b {
+    align-self: end;
+  }
+
+  .pipeline-node span {
+    align-self: start;
+    margin-top: 3px;
+  }
+
+  .pipeline-node em {
+    right: auto;
+    left: 14px;
+    top: auto;
+    bottom: -3px;
+    transform: rotate(90deg);
+    font-size: 18px;
+  }
+}
 </style>

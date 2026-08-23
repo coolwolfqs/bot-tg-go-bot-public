@@ -1,0 +1,868 @@
+/*
+ * Fluent 2 compatibility layer for the Vue console.
+ *
+ * The runtime writer in fluent-theme.js applies every value from Fluent's
+ * official webLightTheme / webDarkTheme objects.  The small set below is only
+ * a first-paint fallback; components must use token names, never these values.
+ */
+:root {
+  --colorNeutralBackground1: #ffffff;
+  --colorNeutralBackground2: #fafafa;
+  --colorNeutralBackground3: #f5f5f5;
+  --colorNeutralBackground4: #f0f0f0;
+  --colorNeutralForeground1: #242424;
+  --colorNeutralForeground2: #424242;
+  --colorNeutralForeground3: #616161;
+  --colorNeutralForeground4: #707070;
+  --colorNeutralStroke1: #d1d1d1;
+  --colorNeutralStroke2: #e0e0e0;
+  --colorNeutralStrokeAccessible: #616161;
+  --colorBrandBackground: #0f6cbd;
+  --colorBrandBackgroundHover: #115ea3;
+  --colorBrandBackgroundPressed: #0c3b5e;
+  --colorBrandBackground2: #ebf3fc;
+  --colorBrandForeground1: #0f6cbd;
+  --colorBrandForegroundLink: #115ea3;
+  --colorNeutralForegroundOnBrand: #ffffff;
+  --colorStatusSuccessBackground1: #f1faf1;
+  --colorStatusSuccessForeground1: #0e700e;
+  --colorStatusSuccessBorder1: #9fd89f;
+  --colorStatusWarningBackground1: #fff9f5;
+  --colorStatusWarningForeground1: #bc4b09;
+  --colorStatusWarningBorder1: #fdcfb4;
+  --colorStatusDangerBackground1: #fdf3f4;
+  --colorStatusDangerForeground1: #b10e1c;
+  --colorStatusDangerBorder1: #eeacb2;
+  --colorStrokeFocus1: #ffffff;
+  --colorStrokeFocus2: #000000;
+  --fontFamilyBase: 'Segoe UI Variable Text', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --fontFamilyMonospace: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+  --fontSizeBase200: 12px;
+  --fontSizeBase300: 14px;
+  --fontSizeBase400: 16px;
+  --fontSizeBase500: 20px;
+  --fontSizeBase600: 24px;
+  --fontWeightRegular: 400;
+  --fontWeightSemibold: 600;
+  --lineHeightBase200: 16px;
+  --lineHeightBase300: 20px;
+  --lineHeightBase400: 22px;
+  --borderRadiusSmall: 2px;
+  --borderRadiusMedium: 4px;
+  --borderRadiusLarge: 6px;
+  --borderRadiusXLarge: 8px;
+  --shadow2: 0 1px 2px rgba(0, 0, 0, .12);
+  --shadow4: 0 2px 4px rgba(0, 0, 0, .14);
+  --durationFaster: 100ms;
+  --durationNormal: 200ms;
+  --curveEasyEase: cubic-bezier(.33, 0, .67, 1);
+}
+
+html[data-theme='dark'] {
+  --colorNeutralBackground1: #292929;
+  --colorNeutralBackground2: #1f1f1f;
+  --colorNeutralBackground3: #141414;
+  --colorNeutralBackground4: #0a0a0a;
+  --colorNeutralForeground1: #ffffff;
+  --colorNeutralForeground2: #d1d1d1;
+  --colorNeutralForeground3: #adadad;
+  --colorNeutralForeground4: #999999;
+  --colorNeutralStroke1: #666666;
+  --colorNeutralStroke2: #525252;
+  --colorNeutralStrokeAccessible: #adadad;
+  --colorBrandBackground: #115ea3;
+  --colorBrandBackgroundHover: #0f6cbd;
+  --colorBrandBackgroundPressed: #0c3b5e;
+  --colorBrandBackground2: #082338;
+  --colorBrandForeground1: #479ef5;
+  --colorBrandForegroundLink: #479ef5;
+  --colorStatusSuccessBackground1: #052505;
+  --colorStatusSuccessForeground1: #54b054;
+  --colorStatusSuccessBorder1: #107c10;
+  --colorStatusWarningBackground1: #4a1e04;
+  --colorStatusWarningForeground1: #faa06b;
+  --colorStatusWarningBorder1: #f7630c;
+  --colorStatusDangerBackground1: #3b0509;
+  --colorStatusDangerForeground1: #dc626d;
+  --colorStatusDangerBorder1: #c50f1f;
+  --colorStrokeFocus1: #000000;
+  --colorStrokeFocus2: #ffffff;
+}
+
+html,
+body,
+#app {
+  min-block-size: 100%;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--colorNeutralBackground2) !important;
+  color: var(--colorNeutralForeground1) !important;
+  font-family: var(--fontFamilyBase) !important;
+  font-size: var(--fontSizeBase300) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Legacy aliases are intentionally semantic bridges. Route files can migrate
+ * independently without reintroducing a second palette. */
+:root,
+body,
+#app .app-shell,
+#app .app-shell.dark,
+#app .app-shell:not(.dark) {
+  --bg: var(--colorNeutralBackground2) !important;
+  --surface: var(--colorNeutralBackground1) !important;
+  --surface-2: var(--colorNeutralBackground3) !important;
+  --border: var(--colorNeutralStroke2) !important;
+  --border-strong: var(--colorNeutralStroke1) !important;
+  --text: var(--colorNeutralForeground1) !important;
+  --text-2: var(--colorNeutralForeground2) !important;
+  --text-3: var(--colorNeutralForeground3) !important;
+  --accent: var(--colorBrandBackground) !important;
+  --accent-2: var(--colorBrandBackgroundHover) !important;
+  --accent-soft: var(--colorBrandBackground2) !important;
+  --green: var(--colorStatusSuccessForeground1) !important;
+  --amber: var(--colorStatusWarningForeground1) !important;
+  --red: var(--colorStatusDangerForeground1) !important;
+  --danger: var(--colorStatusDangerForeground1) !important;
+  --warning: var(--colorStatusWarningForeground1) !important;
+  --success: var(--colorStatusSuccessForeground1) !important;
+  --info: var(--colorBrandForeground1) !important;
+  --icon: var(--colorNeutralForeground2) !important;
+  --icon-muted: var(--colorNeutralForeground3) !important;
+  --brand-1: var(--colorBrandForeground1) !important;
+  --brand-2: var(--colorBrandForeground1) !important;
+  --brand-3: var(--colorBrandForeground1) !important;
+  --brand-4: var(--colorBrandForeground1) !important;
+  --overview-blue: var(--colorBrandForeground1) !important;
+  --overview-green: var(--colorStatusSuccessForeground1) !important;
+  --overview-amber: var(--colorStatusWarningForeground1) !important;
+  --overview-red: var(--colorStatusDangerForeground1) !important;
+  --overview-violet: var(--colorBrandForeground1) !important;
+  --shadow: none !important;
+  --ui-focus: 0 0 0 1px var(--colorStrokeFocus1), 0 0 0 3px var(--colorStrokeFocus2) !important;
+  --ui-radius-sm: var(--borderRadiusSmall) !important;
+  --ui-radius-md: var(--borderRadiusLarge) !important;
+  --ui-radius-lg: var(--borderRadiusXLarge) !important;
+  --ui-font-scale: 1 !important;
+}
+
+#app .app-shell {
+  background: var(--colorNeutralBackground2) !important;
+  color: var(--colorNeutralForeground1) !important;
+  transition: background var(--durationNormal) var(--curveEasyEase), color var(--durationNormal) var(--curveEasyEase);
+}
+
+#app .app-shell :where(button, input, textarea, select) {
+  font-family: inherit;
+}
+
+#app .app-shell :focus-visible,
+body :is(.el-button, .el-input__wrapper, .el-select__wrapper, .el-switch, .el-radio-button__inner):focus-visible {
+  outline: 2px solid var(--colorStrokeFocus2);
+  outline-offset: 2px;
+}
+
+/* App frame --------------------------------------------------------------- */
+#app .app-shell .global-header {
+  background: var(--colorNeutralBackground1) !important;
+  border-bottom-color: var(--colorNeutralStroke2) !important;
+  color: var(--colorNeutralForeground1) !important;
+}
+
+#app .app-shell .product-brand {
+  border-right-color: var(--colorNeutralStroke2) !important;
+}
+
+#app .app-shell .brand-symbol {
+  background: var(--colorBrandBackground) !important;
+  border-radius: var(--borderRadiusMedium) !important;
+  box-shadow: none !important;
+}
+
+#app .app-shell .brand-symbol span {
+  background: var(--colorNeutralForegroundOnBrand) !important;
+}
+
+#app .app-shell .product-brand strong,
+#app .app-shell .header-context strong {
+  color: var(--colorNeutralForeground1) !important;
+}
+
+#app .app-shell .product-brand small,
+#app .app-shell .header-context,
+#app .app-shell .header-context small,
+#app .app-shell .connection {
+  color: var(--colorNeutralForeground3) !important;
+}
+
+#app .app-shell .context-dot {
+  background: var(--colorBrandBackground) !important;
+  box-shadow: none !important;
+}
+
+#app .app-shell .icon-btn {
+  background: var(--colorTransparentBackground) !important;
+  border-color: var(--colorTransparentStroke) !important;
+  border-radius: var(--borderRadiusMedium) !important;
+  color: var(--colorNeutralForeground2) !important;
+}
+
+#app .app-shell .icon-btn:hover {
+  background: var(--colorSubtleBackgroundHover) !important;
+  color: var(--colorNeutralForeground1) !important;
+}
+
+#app .app-shell .connection i,
+#app .app-shell .side-service > i {
+  background: var(--colorStatusSuccessForeground1) !important;
+  box-shadow: none !important;
+}
+
+#app .app-shell .connection i.down,
+#app .app-shell .side-service > i.down {
+  background: var(--colorStatusDangerForeground1) !important;
+}
+
+#app .app-shell .sidebar {
+  background: var(--colorNeutralBackground1) !important;
+  border-right-color: var(--colorNeutralStroke2) !important;
+}
+
+#app .app-shell .side-label,
+#app .app-shell .nav-copy small,
+#app .app-shell .nav-value,
+#app .app-shell .nav-arrow,
+#app .app-shell .side-service small,
+#app .app-shell .side-service em,
+#app .app-shell .node-card span {
+  color: var(--colorNeutralForeground3) !important;
+}
+
+#app .app-shell .side-nav button {
+  background: var(--colorTransparentBackground) !important;
+  color: var(--colorNeutralForeground2) !important;
+  border-radius: var(--borderRadiusMedium) !important;
+}
+
+#app .app-shell .side-nav button:hover {
+  background: var(--colorSubtleBackgroundHover) !important;
+  color: var(--colorNeutralForeground1) !important;
+}
+
+#app .app-shell .side-nav button.active {
+  background: var(--colorNeutralBackground1Selected) !important;
+  color: var(--colorBrandForeground1) !important;
+  box-shadow: inset 2px 0 0 var(--colorBrandBackground) !important;
+}
+
+#app .app-shell .side-nav button::before {
+  display: none !important;
+}
+
+#app .app-shell .nav-icon,
+#app .app-shell .side-nav button.active .nav-icon {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: inherit !important;
+}
+
+#app .app-shell .node-card {
+  background: var(--colorNeutralBackground2) !important;
+  border-color: var(--colorNeutralStroke2) !important;
+  border-radius: var(--borderRadiusLarge) !important;
+  box-shadow: none !important;
+}
+
+#app .app-shell .node-ring {
+  border-color: var(--colorStatusSuccessForeground1) !important;
+}
+
+#app .app-shell .page-header {
+  background: var(--colorNeutralBackground1) !important;
+  border-bottom-color: var(--colorNeutralStroke2) !important;
+}
+
+#app .app-shell .page-breadcrumb,
+#app .app-shell .page-header p,
+#app .app-shell .page-meta {
+  color: var(--colorNeutralForeground3) !important;
+}
+
+#app .app-shell .page-breadcrumb > span:first-child,
+#app .app-shell .page-kicker {
+  color: var(--colorBrandForeground1) !important;
+}
+
+#app .app-shell .page-header h1 {
+  color: var(--colorNeutralForeground1) !important;
+  font-size: var(--fontSizeBase600) !important;
+  font-weight: var(--fontWeightSemibold) !important;
+  letter-spacing: 0 !important;
+}
+
+#app .app-shell .page-meta button {
+  background: var(--colorTransparentBackground) !important;
+  border-color: var(--colorTransparentStroke) !important;
+  color: var(--colorBrandForegroundLink) !important;
+  border-radius: var(--borderRadiusMedium) !important;
+}
+
+#app .app-shell .page-meta button:hover {
+  background: var(--colorSubtleBackgroundHover) !important;
+}
+
+/* Surface hierarchy ------------------------------------------------------- */
+#app .app-shell :is(
+  .card,
+  .panel,
+  .kpi-card,
+  .performance-card,
+  .service-strip,
+  .model-hero,
+  .setup-hero,
+  .policy-hero,
+  .groups-card,
+  .chat-panel,
+  .context-card,
+  .recommendation-card,
+  .service-panel,
+  .keyword-workspace,
+  .whitelist-card,
+  .log-card,
+  .docs-page > .card,
+  .flow-card,
+  .usage,
+  .policy-card,
+  .mobile-data-card
+) {
+  background-color: var(--colorNeutralBackground1) !important;
+  background-image: none !important;
+  border-color: var(--colorNeutralStroke2) !important;
+  border-radius: var(--borderRadiusLarge) !important;
+  box-shadow: none !important;
+  color: var(--colorNeutralForeground1) !important;
+}
+
+#app .app-shell :is(
+  .overview-intro,
+  .agent-toolbar,
+  .docs-intro,
+  .model-hero,
+  .setup-hero,
+  .policy-hero
+)::after {
+  content: none !important;
+}
+
+#app .app-shell :is(
+  .card-head,
+  .panel-head,
+  .groups-header,
+  .words-header,
+  .line-control,
+  .group-bar,
+  .agent-policy-bar,
+  .service-card,
+  .channel-card,
+  .harness-card,
+  .form-section,
+  .number-field,
+  .quick-help,
+  .publish-bar,
+  .advanced-pane,
+  .collapse-note,
+  .dialog-lead,
+  .plan-head,
+  .change-line,
+  .service-meta span,
+  .channel-meta span,
+  .harness-meta span,
+  .channel-url,
+  .history-timeline,
+  .model-lines,
+  .groups-foot,
+  .mobile-card-head,
+  .mobile-field,
+  .rules
+) {
+  background: var(--colorNeutralBackground2) !important;
+  background-image: none !important;
+  border-color: var(--colorNeutralStroke2) !important;
+  box-shadow: none !important;
+}
+
+#app .app-shell :is(
+  .card-head,
+  .panel-head,
+  .groups-header,
+  .words-header,
+  .service-card-foot,
+  .channel-foot,
+  .plan-action,
+  .plan-foot,
+  .engine-footer,
+  .model-lines,
+  .history-timeline,
+  .context-row,
+  .recommend-item,
+  .check-row,
+  .setting-row,
+  .rules p,
+  .event
+) {
+  border-color: var(--colorNeutralStroke2) !important;
+}
+
+#app .app-shell :is(.module-hero, .overview-intro, .agent-toolbar, .docs-intro, .setup-hero, .model-hero, .policy-hero) {
+  min-height: 112px;
+}
+
+#app .app-shell :is(.module-icon, .model-orb, .log-icon, .groups-icon, .words-icon) {
+  align-items: center !important;
+  background: var(--colorBrandBackground2) !important;
+  border: 1px solid var(--colorBrandStroke2) !important;
+  border-radius: var(--borderRadiusLarge) !important;
+  box-shadow: none !important;
+  color: var(--colorBrandForeground1) !important;
+  display: inline-flex !important;
+  height: 40px !important;
+  justify-content: center !important;
+  width: 40px !important;
+}
+
+#app .app-shell :is(.module-icon, .model-orb, .log-icon, .groups-icon, .words-icon) > :is(.fluent-icon, .el-icon) {
+  color: inherit !important;
+  font-size: 24px !important;
+  height: 24px !important;
+  width: 24px !important;
+}
+
+#app .app-shell :is(.section-icon, .flow-icon, .policy-icon, .manual-icon, .table-icon) {
+  align-items: center !important;
+  background: var(--colorNeutralBackground3) !important;
+  border: 1px solid var(--colorNeutralStroke2) !important;
+  border-radius: var(--borderRadiusMedium) !important;
+  box-shadow: none !important;
+  color: var(--colorNeutralForeground2) !important;
+  display: inline-flex !important;
+  height: 32px !important;
+  justify-content: center !important;
+  width: 32px !important;
+}
+
+#app .app-shell :is(.section-icon, .flow-icon, .policy-icon, .manual-icon, .table-icon) > :is(.fluent-icon, .el-icon) {
+  color: inherit !important;
+  font-size: 18px !important;
+  height: 18px !important;
+  width: 18px !important;
+}
+
+#app .app-shell :is(.module-kicker, .panel-kicker, .overline, .eyebrow) {
+  color: var(--colorBrandForeground1) !important;
+}
+
+#app .app-shell :is(.module-hero h2, .module-hero-main h2, .hero-copy h2, .groups-title h2, .policy-hero h2) {
+  color: var(--colorNeutralForeground1) !important;
+  text-shadow: none !important;
+}
+
+#app .app-shell :is(.module-hero p, .module-hero-main p, .hero-copy p, .groups-title p, .policy-hero p, .muted) {
+  color: var(--colorNeutralForeground3) !important;
+}
+
+/* Interaction controls ---------------------------------------------------- */
+#app .app-shell .fluent-control-row {
+  align-items: center;
+}
+
+#app .app-shell .fluent-control-row > * {
+  min-inline-size: 0;
+}
+
+#app .app-shell .fluent-control-row--large {
+  align-items: start;
+}
+
+#app .app-shell .fluent-control-row--large :is(.el-input--large .el-input__wrapper, .el-select--large .el-select__wrapper) {
+  min-block-size: var(--el-component-size-large);
+}
+
+#app .app-shell .fluent-control-row--large .el-button--large {
+  min-block-size: var(--el-component-size-large);
+}
+
+#app .app-shell .el-button,
+body .el-message-box .el-button,
+body .el-dialog .el-button {
+  --el-button-bg-color: var(--colorNeutralBackground1);
+  --el-button-border-color: var(--colorNeutralStroke1);
+  --el-button-text-color: var(--colorNeutralForeground1);
+  --el-button-hover-bg-color: var(--colorNeutralBackground1Hover);
+  --el-button-hover-border-color: var(--colorNeutralStroke1Hover);
+  --el-button-hover-text-color: var(--colorNeutralForeground1Hover);
+  --el-button-active-bg-color: var(--colorNeutralBackground1Pressed);
+  --el-button-active-border-color: var(--colorNeutralStroke1Pressed);
+  --el-button-active-text-color: var(--colorNeutralForeground1Pressed);
+  border-radius: var(--borderRadiusMedium) !important;
+  box-shadow: none !important;
+  font-weight: var(--fontWeightSemibold) !important;
+}
+
+#app .app-shell .el-button--primary:not(.is-text):not(.el-button--text),
+body .el-message-box .el-button--primary:not(.is-text):not(.el-button--text),
+body .el-dialog .el-button--primary:not(.is-text):not(.el-button--text) {
+  --el-button-bg-color: var(--colorBrandBackground);
+  --el-button-border-color: var(--colorBrandBackground);
+  --el-button-text-color: var(--colorNeutralForegroundOnBrand);
+  --el-button-hover-bg-color: var(--colorBrandBackgroundHover);
+  --el-button-hover-border-color: var(--colorBrandBackgroundHover);
+  --el-button-hover-text-color: var(--colorNeutralForegroundOnBrand);
+  --el-button-active-bg-color: var(--colorBrandBackgroundPressed);
+  --el-button-active-border-color: var(--colorBrandBackgroundPressed);
+  --el-button-active-text-color: var(--colorNeutralForegroundOnBrand);
+  background: var(--colorBrandBackground) !important;
+  border-color: var(--colorBrandBackground) !important;
+  color: var(--colorNeutralForegroundOnBrand) !important;
+}
+
+#app .app-shell .el-button--primary:not(.is-text):not(.el-button--text):hover,
+body .el-message-box .el-button--primary:not(.is-text):not(.el-button--text):hover,
+body .el-dialog .el-button--primary:not(.is-text):not(.el-button--text):hover {
+  background: var(--colorBrandBackgroundHover) !important;
+  border-color: var(--colorBrandBackgroundHover) !important;
+}
+
+#app .app-shell :is(.el-button.is-text, .el-button--text, .el-button--primary.is-plain, .el-button--primary.el-button--plain, .link-btn) {
+  background: var(--colorTransparentBackground) !important;
+  border-color: var(--colorTransparentStroke) !important;
+  color: var(--colorBrandForegroundLink) !important;
+}
+
+#app .app-shell :is(.el-button.is-text, .el-button--text, .el-button--primary.is-plain, .el-button--primary.el-button--plain, .link-btn):hover {
+  background: var(--colorSubtleBackgroundHover) !important;
+  color: var(--colorBrandForegroundLinkHover) !important;
+}
+
+#app .app-shell :is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner, .el-input-number) {
+  background: var(--colorNeutralBackground1) !important;
+  box-shadow: 0 0 0 1px var(--colorNeutralStrokeAccessible) inset !important;
+  color: var(--colorNeutralForeground1) !important;
+  border-radius: var(--borderRadiusMedium) !important;
+}
+
+#app .app-shell :is(.el-input__wrapper, .el-select__wrapper, .el-input-number):hover {
+  box-shadow: 0 0 0 1px var(--colorNeutralStrokeAccessibleHover) inset !important;
+}
+
+#app .app-shell :is(.el-input__wrapper.is-focus, .el-select__wrapper.is-focused, .el-textarea__inner:focus, .el-input-number.is-focus) {
+  box-shadow: 0 0 0 1px var(--colorStrokeFocus1), 0 0 0 3px var(--colorStrokeFocus2) !important;
+}
+
+#app .app-shell :is(.el-input__inner, .el-textarea__inner, .el-select__selected-item, .el-input-number__decrease, .el-input-number__increase) {
+  color: var(--colorNeutralForeground1) !important;
+}
+
+#app .app-shell :is(.el-input__inner, .el-textarea__inner)::placeholder {
+  color: var(--colorNeutralForeground4) !important;
+}
+
+#app .app-shell .el-switch {
+  --el-switch-on-color: var(--colorBrandBackground);
+  --el-switch-off-color: var(--colorNeutralBackground4);
+}
+
+#app .app-shell .el-radio-button__inner {
+  background: var(--colorNeutralBackground1) !important;
+  border-color: var(--colorNeutralStroke1) !important;
+  box-shadow: none !important;
+  color: var(--colorNeutralForeground2) !important;
+}
+
+#app .app-shell :is(.el-radio-button.is-active .el-radio-button__inner, .el-radio-button__original-radio:checked + .el-radio-button__inner) {
+  background: var(--colorBrandBackground) !important;
+  border-color: var(--colorBrandBackground) !important;
+  color: var(--colorNeutralForegroundOnBrand) !important;
+}
+
+#app .app-shell .el-tabs__nav-wrap::after {
+  background: var(--colorNeutralStroke2) !important;
+}
+
+#app .app-shell .el-tabs__item {
+  color: var(--colorNeutralForeground2) !important;
+}
+
+#app .app-shell .el-tabs__item.is-active,
+#app .app-shell .el-tabs__item:hover {
+  color: var(--colorBrandForeground1) !important;
+}
+
+#app .app-shell .el-tabs__active-bar {
+  background: var(--colorBrandBackground) !important;
+}
+
+/* Tags only use semantic color when they communicate a real state. */
+#app .app-shell .el-tag {
+  border-radius: var(--borderRadiusSmall) !important;
+  font-weight: var(--fontWeightSemibold) !important;
+}
+
+#app .app-shell .el-tag--success {
+  --el-tag-bg-color: var(--colorStatusSuccessBackground1);
+  --el-tag-border-color: var(--colorStatusSuccessBorder1);
+  --el-tag-text-color: var(--colorStatusSuccessForeground1);
+}
+
+#app .app-shell .el-tag--warning {
+  --el-tag-bg-color: var(--colorStatusWarningBackground1);
+  --el-tag-border-color: var(--colorStatusWarningBorder1);
+  --el-tag-text-color: var(--colorStatusWarningForeground1);
+}
+
+#app .app-shell .el-tag--danger {
+  --el-tag-bg-color: var(--colorStatusDangerBackground1);
+  --el-tag-border-color: var(--colorStatusDangerBorder1);
+  --el-tag-text-color: var(--colorStatusDangerForeground1);
+}
+
+#app .app-shell :is(.el-tag--primary, .el-tag--info) {
+  --el-tag-bg-color: var(--colorBrandBackground2);
+  --el-tag-border-color: var(--colorBrandStroke2);
+  --el-tag-text-color: var(--colorBrandForeground1);
+}
+
+/* Tables and teleported overlays ----------------------------------------- */
+#app .app-shell .el-table {
+  --el-table-bg-color: var(--colorNeutralBackground1);
+  --el-table-tr-bg-color: var(--colorNeutralBackground1);
+  --el-table-header-bg-color: var(--colorNeutralBackground2);
+  --el-table-row-hover-bg-color: var(--colorNeutralBackground1Hover);
+  --el-table-border-color: var(--colorNeutralStroke2);
+  --el-table-text-color: var(--colorNeutralForeground2);
+  --el-table-header-text-color: var(--colorNeutralForeground3);
+  background: var(--colorNeutralBackground1) !important;
+  color: var(--colorNeutralForeground2) !important;
+}
+
+#app .app-shell .el-table :is(th.el-table__cell, td.el-table__cell) {
+  border-bottom-color: var(--colorNeutralStroke2) !important;
+}
+
+#app .app-shell .el-table th.el-table__cell {
+  background: var(--colorNeutralBackground2) !important;
+  color: var(--colorNeutralForeground3) !important;
+}
+
+#app .app-shell .el-table .el-table__row:hover > td.el-table__cell {
+  background: var(--colorNeutralBackground1Hover) !important;
+}
+
+body :is(.el-popper, .el-dialog, .el-message-box, .el-dropdown-menu, .el-select-dropdown, .el-picker-panel) {
+  background: var(--colorNeutralBackground1) !important;
+  border-color: var(--colorNeutralStroke1) !important;
+  box-shadow: var(--shadow16, var(--shadow4)) !important;
+  color: var(--colorNeutralForeground1) !important;
+}
+
+body :is(.el-dialog, .el-message-box) {
+  border-radius: var(--borderRadiusLarge) !important;
+}
+
+body :is(.el-dialog__title, .el-message-box__title, .el-form-item__label, .el-checkbox__label, .el-radio__label) {
+  color: var(--colorNeutralForeground1) !important;
+}
+
+body :is(.el-dialog__header, .el-dialog__body, .el-dialog__footer, .el-message-box__header, .el-message-box__content, .el-message-box__btns) {
+  background: var(--colorNeutralBackground1) !important;
+  color: var(--colorNeutralForeground1) !important;
+}
+
+body :is(.el-select-dropdown__item, .el-dropdown-menu__item) {
+  color: var(--colorNeutralForeground1) !important;
+}
+
+body :is(.el-select-dropdown__item.hover, .el-select-dropdown__item.is-hovering, .el-select-dropdown__item.is-selected, .el-select-dropdown__item:hover, .el-dropdown-menu__item:hover) {
+  background: var(--colorSubtleBackgroundHover) !important;
+}
+
+body .el-popper__arrow::before {
+  background: var(--colorNeutralBackground1) !important;
+  border-color: var(--colorNeutralStroke1) !important;
+}
+
+/* Page-specific neutralization and operational signals ------------------- */
+#app .app-shell .overview-page :is(.kpi-card, .performance-card, .panel, .service-strip, .model-main, .model-lines, .engine-footer, .history-timeline) {
+  background-color: var(--colorNeutralBackground1) !important;
+  background-image: none !important;
+}
+
+#app .app-shell .overview-page :is(.meter, .health-bar, .timeline-track) {
+  background: var(--colorNeutralBackground3) !important;
+}
+
+#app .app-shell .overview-page .meter > i {
+  background: var(--colorBrandBackground) !important;
+}
+
+#app .app-shell .overview-page .health-bar > i,
+#app .app-shell .overview-page .model-status-dot,
+#app .app-shell .overview-page .healthy,
+#app .app-shell .overview-page .service-item strong {
+  color: var(--colorStatusSuccessForeground1) !important;
+}
+
+#app .app-shell .overview-page .model-status-dot,
+#app .app-shell .overview-page .service-item > i {
+  background: var(--colorStatusSuccessForeground1) !important;
+  box-shadow: none !important;
+}
+
+#app .app-shell .overview-page .donut::after {
+  background: var(--colorNeutralBackground1) !important;
+}
+
+#app .app-shell .overview-page .pipeline-node .node-icon {
+  background: var(--colorBrandBackground2) !important;
+  border: 1px solid var(--colorBrandStroke2) !important;
+  box-shadow: none !important;
+  color: var(--colorBrandForeground1) !important;
+}
+
+#app .app-shell .overview-page .pipeline-node.green .node-icon {
+  background: var(--colorStatusSuccessBackground1) !important;
+  border-color: var(--colorStatusSuccessBorder1) !important;
+  color: var(--colorStatusSuccessForeground1) !important;
+}
+
+#app .app-shell .overview-page .pipeline-node.amber .node-icon {
+  background: var(--colorStatusWarningBackground1) !important;
+  border-color: var(--colorStatusWarningBorder1) !important;
+  color: var(--colorStatusWarningForeground1) !important;
+}
+
+#app .app-shell .overview-page .pipeline-node.red .node-icon {
+  background: var(--colorStatusDangerBackground1) !important;
+  border-color: var(--colorStatusDangerBorder1) !important;
+  color: var(--colorStatusDangerForeground1) !important;
+}
+
+#app .app-shell .overview-page :is(.legend .ban, .timeline-track .ban, .timeline-legend .ban, .event i.danger) {
+  background: var(--colorStatusDangerForeground1) !important;
+}
+
+#app .app-shell .overview-page :is(.legend .vote, .timeline-track .vote, .timeline-legend .vote, .event i.warn) {
+  background: var(--colorStatusWarningForeground1) !important;
+}
+
+#app .app-shell .overview-page :is(.legend .warn, .timeline-track .warn, .event i) {
+  background: var(--colorBrandBackground) !important;
+}
+
+#app .app-shell .policy-page .policy-icon {
+  background: var(--colorBrandBackground2) !important;
+  border: 1px solid var(--colorBrandStroke2) !important;
+  color: var(--colorBrandForeground1) !important;
+}
+
+#app .app-shell .policy-page .policy-card.green .policy-icon {
+  background: var(--colorStatusSuccessBackground1) !important;
+  border-color: var(--colorStatusSuccessBorder1) !important;
+  color: var(--colorStatusSuccessForeground1) !important;
+}
+
+#app .app-shell .policy-page .policy-card.amber .policy-icon {
+  background: var(--colorStatusWarningBackground1) !important;
+  border-color: var(--colorStatusWarningBorder1) !important;
+  color: var(--colorStatusWarningForeground1) !important;
+}
+
+#app .app-shell .policy-page .policy-card.red .policy-icon {
+  background: var(--colorStatusDangerBackground1) !important;
+  border-color: var(--colorStatusDangerBorder1) !important;
+  color: var(--colorStatusDangerForeground1) !important;
+}
+
+#app .app-shell :is(.security-note, .guardrail-note, .dialog-lead) {
+  background: var(--colorBrandBackground2) !important;
+  border-color: var(--colorBrandStroke2) !important;
+  color: var(--colorBrandForeground1) !important;
+}
+
+#app .app-shell :is(.security-note p, .guardrail-note p, .dialog-lead) {
+  color: var(--colorNeutralForeground2) !important;
+}
+
+#app .app-shell :is(.plan-card, .service-card, .channel-card, .harness-card, .form-section, .number-field) {
+  background: var(--colorNeutralBackground2) !important;
+  border-color: var(--colorNeutralStroke2) !important;
+  box-shadow: none !important;
+}
+
+#app .app-shell .plan-card {
+  border-left-color: var(--colorBrandBackground) !important;
+}
+
+#app .app-shell .plan-card.high {
+  border-left-color: var(--colorStatusDangerForeground1) !important;
+}
+
+#app .app-shell .plan-card.medium {
+  border-left-color: var(--colorStatusWarningForeground1) !important;
+}
+
+#app .app-shell :is(.assistant-markdown pre, .md pre, .log-pre) {
+  background: var(--colorNeutralBackground4) !important;
+  border-color: var(--colorNeutralStroke2) !important;
+  box-shadow: none !important;
+  color: var(--colorNeutralForeground2) !important;
+}
+
+#app .app-shell :is(.assistant-markdown code, .md code, .cmds code, .file, code) {
+  background: var(--colorNeutralBackground3) !important;
+  border-color: var(--colorNeutralStroke2) !important;
+  color: var(--colorNeutralForeground2) !important;
+}
+
+/* Mobile layout remains strictly vertical for normal management work. */
+@media (max-width: 720px) {
+  #app .app-shell,
+  #app .app-shell .main-col,
+  #app .app-shell .content {
+    max-inline-size: 100%;
+    overflow-x: hidden;
+  }
+
+  #app .app-shell .page-header {
+    gap: 12px;
+  }
+
+  #app .app-shell :is(.module-hero, .overview-intro, .agent-toolbar, .setup-hero, .model-hero, .policy-hero) {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+
+  #app .app-shell :is(.panel-head, .card-head, .groups-header, .words-header, .group-bar, .agent-policy-bar, .publish-bar) {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  #app .app-shell :is(.hero-stats, .agent-selectors, .groups-tools, .panel-actions, .service-actions) {
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+  }
+}
+
+@media (forced-colors: active) {
+  #app .app-shell :focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

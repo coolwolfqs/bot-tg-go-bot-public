@@ -1,8 +1,8 @@
 // tg-go-bot 后台 API 服务
 // 用法:
 //   dev:  node server/index.js                (数据读 ./data 快照)
-//   生产: BOT_DATA_DIR=/var/lib/tg-go-bot BOT_HOST=<ssh-host> node server/index.js
-//         (数据直读 bot 运行目录; BOT_HOST 用于可选的远程日志代理)
+//   生产: BOT_DATA_DIR=/var/lib/tg-go-bot BOT_HOST=localhost node server/index.js
+//         (数据直读 bot 运行目录; BOT_HOST 提供 ssh 别名用于 tail 日志)
 import express from 'express'
 import { execFile } from 'node:child_process'
 import crypto from 'node:crypto'
@@ -280,7 +280,7 @@ app.get('/api/setup/backup', async (req, res) => {
 
 // ── 模型配置兼容读取 ──
 // 新模型中心是唯一写入入口；这些兼容字段只服务旧版总览和旧客户端。
-const BOT_SERVICE_FILE = process.env.BOT_SERVICE_FILE || '/etc/systemd/system/tg-bot.service'
+const BOT_SERVICE_FILE = process.env.BOT_SERVICE_FILE || '/etc/systemd/system/tg-bot-go.service'
 const MODEL_KEYS = ['BOT_TOKEN', 'API_BASE', 'API_KEY', 'AI_MODEL', 'AI_MODEL_FALLBACK', 'ALERT_CHAT_ID']
 
 function readModelEnv() {

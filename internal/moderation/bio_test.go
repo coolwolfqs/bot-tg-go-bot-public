@@ -22,9 +22,9 @@ func TestBioScore(t *testing.T) {
 		// 08-07 R27 实锤：广州「签到」家族 20+ 号同款简介（私聊大号/课表/双向机器人）
 		{"私聊大号：@yalilioi 我的课表 @yalimm1 双向机器人点： @yalitg1bot", 75, true},
 		{"私聊大号 @xxx 课表", 75, true},
-		// 高风险简介样本（使用占位链接，不保留真实账号或邀请链接）
-		{"双飞女同姐妹😍 example.com/invite-a 性瘾孕妇爱啪啪😻 example.com/invite-b", 75, true},
-		{"双飞女同姐妹😍 example.com/invite-a 性瘾孕妇爱啪啪😻 example.com/invite-b", 90, true},
+		// 08-12 R59 实锤：@secret67014 招嫖简介（双飞/女同/性瘾/爱啪啪 + 双 t.me 链接）
+		{"双飞女同姐妹😍 t.me/+zAcnVFlOExJkZmE0 性瘾孕妇爱啪啪😻 t.me/+TV4OrBhsjsBkNWM0", 75, true},
+		{"双飞女同姐妹😍 t.me/+zAcnVFlOExJkZmE0 性瘾孕妇爱啪啪😻 t.me/+TV4OrBhsjsBkNWM0", 90, true},
 		{"性瘾 爱啪啪 陪睡", 75, true},
 		{"做爱 上床 卖淫 援交", 75, true},
 		{"炮友 约炮 裸聊", 75, true},
@@ -49,7 +49,7 @@ func TestBioScore(t *testing.T) {
 		{"程序员，专注后端开发", 50, false},
 		// 正常职业简介带联系方式 → 低分（不触发 warn 档 50）
 		{"外贸接单 欢迎合作 微信联系", 50, false},
-		{"健身教练 私教课程 电话0000", 50, false},
+		{"健身教练 私教课程 电话12345678901", 50, false},
 		{"摄影爱好者 约拍写真 联系", 50, false},
 	}
 	for _, c := range cases {
@@ -73,7 +73,7 @@ func TestBioScore(t *testing.T) {
 
 // 回归：简介动作冷却（投票后 24h 内不重复触发，防死循环）
 func TestBioActionCooldown(t *testing.T) {
-	const uid = 98765
+	const uid = 987654321
 	// 未标记 → 冷却不生效（可触发动作）
 	if bioActionCooldownActive(uid) {
 		t.Error("未标记时不应冷却")

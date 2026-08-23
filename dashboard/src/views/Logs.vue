@@ -2,11 +2,11 @@
   <section class="card logs-card">
     <header class="logs-header module-hero module-hero--compact">
       <div class="log-heading module-hero-main">
-        <span class="log-icon module-icon"><el-icon><Document /></el-icon></span>
+        <span class="log-icon module-icon"><FluentIcon name="logs" :size="24" /></span>
         <div class="log-title">
           <span class="module-kicker">LIVE SERVICE LOG</span>
           <h2>运行日志</h2>
-          <small>机器人审核服务 · systemd 或容器运行时</small>
+          <small>机器人审核服务 · tg-bot-go.service</small>
         </div>
       </div>
       <div class="log-actions">
@@ -27,7 +27,7 @@
       <el-input v-model="filter" class="filter-input" placeholder="过滤关键词，如 投票、封禁、简介" clearable>
         <template #prefix><el-icon><Search /></el-icon></template>
       </el-input>
-      <el-select v-model="kind" class="kind-select" size="small">
+      <el-select v-model="kind" class="kind-select">
         <el-option label="全部类型" value="all" />
         <el-option label="网络调用" value="network" />
         <el-option label="删除失败" value="delete" />
@@ -44,6 +44,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { api } from '../api'
+import FluentIcon from '../components/FluentIcon.vue'
 
 const lines = ref(300)
 const all = ref([])
@@ -104,4 +105,15 @@ onBeforeUnmount(() => clearInterval(timer))
 .log-pre{margin:0 22px 22px;background:#0b1220;color:#b9c8df;border:1px solid #22304a;border-radius:10px;padding:18px 20px;line-height:1.78;font-size:calc(12.5px * var(--ui-font-scale, 1));max-height:650px;overflow:auto;white-space:pre-wrap;word-break:break-word;box-shadow:inset 0 1px 8px rgba(0,0,0,.2)}
 @media(max-width:900px){.logs-header{align-items:flex-start;flex-direction:column}.log-actions{width:100%;justify-content:flex-start}}
 @media(max-width:600px){.logs-header{padding:18px 16px 16px}.log-actions{display:grid;grid-template-columns:1fr auto;width:100%;gap:9px}.line-control{grid-column:1/-1;padding:5px 6px 5px 9px}.line-group{flex:1}.line-group :deep(.el-radio-button){flex:1}.line-group :deep(.el-radio-button__inner){width:100%;padding-left:5px;padding-right:5px}.auto-check{justify-self:end}.filter-row{align-items:stretch;flex-wrap:wrap;padding:13px 16px 11px}.filter-input{width:100%}.kind-select{width:calc(100% - 56px)}.count{margin-left:auto;align-self:center}.log-pre{margin:0 16px 16px;padding:14px;font-size:calc(11.5px * var(--ui-font-scale, 1));line-height:1.7}}
+</style>
+<style scoped>
+@media (max-width: 800px) {
+  .log-pre {
+    overflow-x: hidden;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
 </style>

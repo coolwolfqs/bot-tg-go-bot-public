@@ -46,6 +46,45 @@ func TestManualAndAdminSourcesPersistIndependently(t *testing.T) {
 	}
 }
 
+func TestPruneAdminGroupsKeepsManualSource(t *testing.T) {
+	ResetForTest()
+	t.Cleanup(ResetForTest)
+	if err := Configure(filepath.Join(t.TempDir(), "whitelist.json")); err != nil {
+		t.Fatal(err)
+	}
+	if err := AddManual(Entry{UserID: 101, Name: "手工"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := SyncAdminGroup(-1001, []AdminIdentity{{UserID: 101}, {UserID: 202}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := SyncAdminGroup(-1002, []AdminIdentity{{UserID: 202}, {UserID: 303}}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := PruneAdminGroups(map[int64]struct{}{-1001: {}}); err != nil {
+		t.Fatal(err)
+	}
+	entries := Snapshot()
+	if len(entries) != 2 {
+		t.Fatalf("stale automatic-only entries should be removed, got %+v", entries)
+	}
+	for _, entry := range entries {
+		switch entry.UserID {
+		case 101:
+			if !entry.Manual || len(entry.AdminGroups) != 1 || entry.AdminGroups[0] != -1001 {
+				t.Fatalf("manual source or valid admin group changed: %+v", entry)
+			}
+		case 202:
+			if len(entry.AdminGroups) != 1 || entry.AdminGroups[0] != -1001 {
+				t.Fatalf("valid automatic source changed: %+v", entry)
+			}
+		default:
+			t.Fatalf("stale automatic-only user retained: %+v", entry)
+		}
+	}
+}
+
 func TestShouldBypassExtractsActorsAcrossOperations(t *testing.T) {
 	ResetForTest()
 	t.Cleanup(ResetForTest)

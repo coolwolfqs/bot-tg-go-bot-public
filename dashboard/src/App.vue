@@ -9,25 +9,14 @@
       <div class="header-context" aria-label="当前模块">
         <span class="context-dot"></span>
         <div><small>当前模块</small><strong>{{ routeMeta.section }}</strong></div>
-        <el-icon><ArrowRight /></el-icon>
+        <FluentIcon name="chevron-right" :size="16" />
         <span>{{ routeMeta.title }}</span>
       </div>
       <div class="header-actions">
         <span class="connection"><i></i>{{ online ? '实时连接' : '连接中断' }}</span>
-        <el-popover v-model:visible="paletteOpen" placement="bottom-end" :width="300" trigger="click" popper-class="palette-popper">
-          <template #reference><button class="icon-btn palette-trigger" aria-label="配置界面配色" title="配置界面配色"><el-icon><Brush /></el-icon></button></template>
-          <div class="palette-panel">
-            <div class="palette-panel-head"><b>界面配色</b><small>Telegram 主色 · 辅助色可切换</small></div>
-            <button v-for="palette in themePalettes" :key="palette.id" class="palette-option" :class="{ selected: paletteId === palette.id }" :aria-pressed="paletteId === palette.id" @click="selectPalette(palette.id)">
-              <span class="palette-preview" aria-hidden="true"><i v-for="color in palette.swatches" :key="color" :style="{ backgroundColor: color }"></i></span>
-              <span class="palette-option-copy"><b>{{ palette.label }}</b><small>{{ palette.description }}</small></span>
-              <span v-if="paletteId === palette.id" class="palette-check" aria-hidden="true">✓</span>
-            </button>
-          </div>
-        </el-popover>
-        <button class="icon-btn" :aria-label="isDark ? '切换浅色' : '切换暗色'" @click="toggleTheme"><el-icon><Sunny v-if="isDark"/><Moon v-else/></el-icon></button>
-        <button class="icon-btn" aria-label="刷新" @click="refreshPage"><el-icon><Refresh /></el-icon></button>
-        <button class="icon-btn menu-btn" aria-label="菜单" @click="menuOpen = !menuOpen"><el-icon><Menu /></el-icon></button>
+        <button class="icon-btn" :aria-label="isDark ? '切换白色主题' : '切换黑色主题'" :title="isDark ? '切换白色主题' : '切换黑色主题'" @click="toggleTheme"><FluentIcon :name="isDark ? 'sun' : 'moon'" :size="20" /></button>
+        <button class="icon-btn" aria-label="刷新" title="刷新" @click="refreshPage"><FluentIcon name="refresh" :size="20" /></button>
+        <button class="icon-btn menu-btn" aria-label="菜单" title="菜单" @click="menuOpen = !menuOpen"><FluentIcon name="menu" :size="20" /></button>
       </div>
     </header>
 
@@ -36,10 +25,10 @@
         <div v-for="section in navSections" :key="section.label" class="nav-section">
           <div class="side-label">{{ section.label }}</div>
           <button v-for="item in section.items" :key="item.path" :class="{ active: $route.path === item.path }" :aria-current="$route.path === item.path ? 'page' : undefined" @click="navigate(item.path)">
-            <span class="nav-icon"><el-icon><component :is="item.icon" /></el-icon></span>
+            <span class="nav-icon"><FluentIcon :name="item.icon" :filled="$route.path === item.path" :size="20" /></span>
             <span class="nav-copy"><b>{{ item.label }}</b><small>{{ item.desc }}</small></span>
             <span v-if="item.value" class="nav-value">{{ item.value }}</span>
-            <el-icon v-else class="nav-arrow"><ArrowRight /></el-icon>
+            <FluentIcon v-else class="nav-arrow" name="chevron-right" :size="16" />
           </button>
         </div>
       </nav>
@@ -53,14 +42,14 @@
 
       <div class="node-card">
         <div class="node-ring">{{ healthScore }}</div>
-        <div><strong>Telegram Bot</strong><span>{{ version || '—' }}</span></div>
+        <div><strong>tg-go-bot</strong><span>本地部署 · {{ version || '—' }}</span></div>
       </div>
     </aside>
 
     <div class="main-col">
       <div class="page-header">
-        <div class="page-heading"><div class="page-breadcrumb"><span>{{ routeMeta.section }}</span><el-icon><ArrowRight /></el-icon><span class="page-kicker">{{ routeMeta.kicker }}</span></div><h1>{{ routeMeta.title }}</h1><p>{{ routeMeta.desc }}</p></div>
-        <div class="page-meta"><span>{{ clock }}</span><button @click="refreshPage"><el-icon><Refresh /></el-icon>刷新数据</button></div>
+        <div class="page-heading"><div class="page-breadcrumb"><span>{{ routeMeta.section }}</span><FluentIcon name="chevron-right" :size="16" /><span class="page-kicker">{{ routeMeta.kicker }}</span></div><h1>{{ routeMeta.title }}</h1><p>{{ routeMeta.desc }}</p></div>
+        <div class="page-meta"><span>{{ clock }}</span><button @click="refreshPage"><FluentIcon name="refresh" :size="16" />刷新数据</button></div>
       </div>
       <main class="content">
         <router-view v-slot="{ Component }"><transition name="page" mode="out-in"><component :is="Component" :key="$route.fullPath" /></transition></router-view>
@@ -74,11 +63,11 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from './api'
-import { defaultThemePalette, themePalettes } from './data/theme-palettes'
+import FluentIcon from './components/FluentIcon.vue'
+import { applyFluentTheme } from './styles/fluent-theme'
 
 const route = useRoute(), router = useRouter()
 const online = ref(false), version = ref(''), clock = ref(''), isDark = ref(false), menuOpen = ref(false)
-const paletteOpen = ref(false), paletteId = ref(defaultThemePalette)
 const auth = ref({ required:false, authenticated:true }), authToken = ref(''), authLoading = ref(false), authError = ref('')
 const runtime = ref({}), model = ref({}), overview = ref({})
 let timer
@@ -102,22 +91,22 @@ const modelName = computed(() => { const channels = Array.isArray(modelProfile.v
 const healthScore = computed(() => online.value && !degraded.value ? 100 : online.value ? 72 : 0)
 const navSections = computed(() => [
   { label:'工作台', items:[
-    { path:'/', label:'运行概览', desc:'风险与运行', icon:'Odometer', value: online.value ? '实时' : '离线' },
-    { path:'/logs', label:'运行日志', desc:'最近审核消息', icon:'Document', value: metrics.value.messages ?? '' },
+    { path:'/', label:'运行概览', desc:'风险与运行', icon:'dashboard', value: online.value ? '实时' : '离线' },
+    { path:'/logs', label:'运行日志', desc:'最近审核消息', icon:'logs', value: metrics.value.messages ?? '' },
   ] },
   { label:'运营管理', items:[
-    { path:'/agent', label:'Agent 服务', desc:'对话式配置', icon:'ChatDotRound', value:'Beta' },
-    { path:'/groups', label:'群组管理', desc:'日常配置', icon:'OfficeBuilding', value: overview.value.groupCount ?? '' },
-    { path:'/words', label:'审核词表', desc:'规则与热加载', icon:'Collection', value: overview.value.kwTotal ?? '' },
-    { path:'/whitelist', label:'全局白名单', desc:'管理员与手工豁免', icon:'CircleCheck', value:'安全' },
+    { path:'/agent', label:'Agent 服务', desc:'对话式配置', icon:'agent', value:'Beta' },
+    { path:'/groups', label:'群组管理', desc:'日常配置', icon:'groups', value: overview.value.groupCount ?? '' },
+    { path:'/words', label:'审核词表', desc:'规则与热加载', icon:'words', value: overview.value.kwTotal ?? '' },
+    { path:'/whitelist', label:'全局白名单', desc:'管理员与手工豁免', icon:'whitelist', value:'安全' },
   ] },
   { label:'系统配置', items:[
-    { path:'/model', label:'模型配置', desc:'渠道与模型目录', icon:'Cpu', value: modelProfile.value.channels?.length ?? '' },
-    { path:'/settings', label:'高级策略', desc:'阈值与处置', icon:'SetUp', value:'可选' },
-    { path:'/setup', label:'接入检查', desc:'首次部署', icon:'Connection', value:'向导' },
+    { path:'/model', label:'模型配置', desc:'渠道与模型目录', icon:'model', value: modelProfile.value.channels?.length ?? '' },
+    { path:'/settings', label:'高级策略', desc:'阈值与处置', icon:'settings', value:'可选' },
+    { path:'/setup', label:'接入检查', desc:'首次部署', icon:'setup', value:'向导' },
   ] },
   { label:'参考', items:[
-    { path:'/docs', label:'规则文档', desc:'架构与处理路径', icon:'Notebook', value:'' },
+    { path:'/docs', label:'规则文档', desc:'架构与处理路径', icon:'docs', value:'' },
   ] },
 ])
 function navigate(path){ router.push(path); menuOpen.value=false }
@@ -126,23 +115,20 @@ function applyTheme(dark){
   isDark.value = !!dark
   const theme = isDark.value ? 'dark' : 'light'
   localStorage.setItem('tg-theme', theme)
+  // Previous console builds remembered an optional color palette.  A Fluent
+  // black/white theme has one product identity, so remove the old override
+  // before applying the theme tokens.
+  localStorage.removeItem('tg-palette')
   // Element Plus overlays are teleported to body; keep the theme at document
   // scope as well as on the shell so their text/background tokens agree.
-  document.documentElement.dataset.theme = theme
-  document.body.dataset.theme = theme
+  delete document.documentElement.dataset.palette
+  delete document.body.dataset.palette
+  applyFluentTheme(theme)
 }
 function toggleTheme(){ applyTheme(!isDark.value) }
-function applyPalette(id){
-  const palette = themePalettes.find(item => item.id === id) || themePalettes[0]
-  paletteId.value = palette.id
-  localStorage.setItem('tg-palette', palette.id)
-  document.documentElement.dataset.palette = palette.id
-  document.body.dataset.palette = palette.id
-}
-function selectPalette(id){ applyPalette(id); paletteOpen.value = false }
 async function loadShell(){ const [o,r,m]=await Promise.allSettled([api.overview(),api.runtime(),api.models()]); if(o.status==='fulfilled'){overview.value=o.value;online.value=true;version.value=o.value.version||''}else online.value=false; if(r.status==='fulfilled')runtime.value=r.value; if(m.status==='fulfilled')model.value=m.value }
 async function login(){authLoading.value=true;authError.value='';try{await api.login(authToken.value);auth.value={required:true,authenticated:true};authToken.value='';loadShell()}catch(e){authError.value=e.response?.data?.error||'登录失败'}finally{authLoading.value=false}}
-onMounted(async()=>{ applyPalette(localStorage.getItem('tg-palette') || defaultThemePalette); applyTheme(localStorage.getItem('tg-theme')==='dark'); try{auth.value=await api.authStatus()}catch{}; if(auth.value.authenticated)loadShell(); clock.value=new Date().toLocaleTimeString('zh-CN',{hour12:false}); timer=setInterval(()=>{clock.value=new Date().toLocaleTimeString('zh-CN',{hour12:false}); if(auth.value.authenticated)loadShell()},30000) })
+onMounted(async()=>{ applyTheme(localStorage.getItem('tg-theme')==='dark'); try{auth.value=await api.authStatus()}catch{}; if(auth.value.authenticated)loadShell(); clock.value=new Date().toLocaleTimeString('zh-CN',{hour12:false}); timer=setInterval(()=>{clock.value=new Date().toLocaleTimeString('zh-CN',{hour12:false}); if(auth.value.authenticated)loadShell()},30000) })
 onUnmounted(()=>clearInterval(timer))
 </script>
 

@@ -24,6 +24,17 @@ func Register(r *registry.Registry) {
 			return true
 		},
 	})
+	r.Register(&registry.Handler{
+		Name:  "platform:owner-membership",
+		Stage: registry.StageMembership, Priority: -1, EventKinds: []registry.EventKind{registry.EventChatMember},
+		Match: func(u tgbotapi.Update) bool {
+			return ownerMembershipUpdate(u.ChatMember)
+		},
+		Handle: func(bot *tgbotapi.BotAPI, u tgbotapi.Update) bool {
+			handleOwnerChatMember(bot, u.ChatMember)
+			return false
+		},
+	})
 
 	// 平台命令（admin 模块未命中的群命令，如审核开关/托管配置）
 	r.Register(&registry.Handler{
@@ -73,22 +84,17 @@ func handleMyChatMember(bot *tgbotapi.BotAPI, mcm *tgbotapi.ChatMemberUpdated) {
 			return
 		}
 
-		// ── 08-06 主人成员校验（配置了 owner_id 时）：主人不在的群 → 退出 ──
+		// ── 主人管理员校验：只有主人仍在群内且为 creator/administrator 才允许保留 ──
 		if ownerID := common.GetOwnerID(); ownerID != 0 {
-			ownerMember, err := bot.GetChatMember(
-				tgbotapi.GetChatMemberConfig{
-					ChatConfigWithUser: tgbotapi.ChatConfigWithUser{
-						ChatID: chatID,
-						UserID: ownerID,
-					},
-				},
-			)
-			ownerIn := err == nil && (ownerMember.Status == "creator" || ownerMember.Status == "administrator" || ownerMember.Status == "member" || ownerMember.Status == "restricted")
-			if !ownerIn {
-				log.Printf("[自动托管] 主人不在该群: %s(%d)，即将退出", chatName, chatID)
-				msg := tgbotapi.NewMessage(chatID, "❌ 机器人主人不在本群，即将退出。")
-				bot.Send(msg)
-				bot.Request(tgbotapi.LeaveChatConfig{ChatID: chatID})
+			ownerStatus, err := queryOwnerStatus(bot, chatID, ownerID)
+			if err != nil {
+				// 未能核验不等于主人不在；保守地不自动托管，等待监控重试，
+				// 避免 Telegram 短暂网络故障造成误退群。
+				log.Printf("[自动托管] 主人状态暂时无法核验: %s(%d)，不加入托管，稍后重试: %s", chatName, chatID, sanitizeTelegramError(err))
+				return
+			}
+			if !ownerHasAdminRole(ownerStatus) {
+				leaveForOwnerViolation(bot, chatID, chatName, ownerStatus)
 				return
 			}
 		}

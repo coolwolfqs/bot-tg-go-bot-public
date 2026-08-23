@@ -1212,11 +1212,12 @@ body[data-theme="dark"] {
 }
 
 .app-shell.dark .brand-symbol {
-  background: #f3f3f4 !important;
+  background: linear-gradient(145deg, var(--accent), var(--brand-1)) !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent) !important;
 }
 
 .app-shell.dark .brand-symbol span {
-  background: #1d1d1f !important;
+  background: #fff !important;
 }
 
 .app-shell .header-context {
@@ -2198,6 +2199,9 @@ body[data-theme="dark"][data-palette],
   --accent: var(--palette-primary-strong) !important;
   --accent-2: var(--palette-primary-light) !important;
   --accent-soft: var(--palette-primary-soft-dark) !important;
+  --green: var(--palette-success) !important;
+  --amber: var(--palette-warning) !important;
+  --red: var(--palette-danger) !important;
 }
 
 /* Global action controls and semantic states. */
@@ -2744,4 +2748,2419 @@ body[data-theme="dark"][data-palette],
 
 .app-shell .side-nav button.active::before {
   background: var(--telegram-logo) !important;
+}
+
+/* Overview semantic accents ----------------------------------------------
+ * The monochrome foundation intentionally flattens status markers with a
+ * grayscale filter. The overview is an operational screen, so its blue,
+ * green, amber and red signals must remain distinguishable in both themes.
+ * Keep the restoration local to this route instead of changing the compact
+ * monochrome treatment of the other modules.
+ */
+.app-shell .overview-page {
+  --overview-blue: var(--brand-1);
+  --overview-green: var(--brand-3);
+  --overview-amber: var(--brand-4);
+  --overview-red: var(--brand-2);
+  --overview-violet: var(--accent);
+}
+
+.app-shell .overview-page .pipeline-node .node-icon,
+.app-shell .overview-page .model-status-dot,
+.app-shell .overview-page .healthy i,
+.app-shell .overview-page .meter i,
+.app-shell .overview-page .health-bar i,
+.app-shell .overview-page .donut,
+.app-shell .overview-page .event i,
+.app-shell .overview-page .legend i,
+.app-shell .overview-page .timeline-track i,
+.app-shell .overview-page .timeline-legend i,
+.app-shell .overview-page .service-item > i {
+  filter: none !important;
+}
+
+.app-shell .overview-page .pipeline-node.blue .node-icon {
+  border-color: color-mix(in srgb, var(--overview-blue) 34%, var(--border)) !important;
+  background: color-mix(in srgb, var(--overview-blue) 14%, var(--surface)) !important;
+  color: var(--overview-blue) !important;
+}
+
+.app-shell .overview-page .pipeline-node.blue .node-icon .el-icon {
+  color: var(--overview-blue) !important;
+}
+
+.app-shell .overview-page .pipeline-node.green .node-icon {
+  border-color: color-mix(in srgb, var(--overview-green) 34%, var(--border)) !important;
+  background: color-mix(in srgb, var(--overview-green) 14%, var(--surface)) !important;
+  color: var(--overview-green) !important;
+}
+
+.app-shell .overview-page .pipeline-node.green .node-icon .el-icon {
+  color: var(--overview-green) !important;
+}
+
+.app-shell .overview-page .pipeline-node.amber .node-icon {
+  border-color: color-mix(in srgb, var(--overview-amber) 34%, var(--border)) !important;
+  background: color-mix(in srgb, var(--overview-amber) 14%, var(--surface)) !important;
+  color: var(--overview-amber) !important;
+}
+
+.app-shell .overview-page .pipeline-node.amber .node-icon .el-icon {
+  color: var(--overview-amber) !important;
+}
+
+.app-shell .overview-page .pipeline-node.violet .node-icon {
+  border-color: color-mix(in srgb, var(--overview-violet) 34%, var(--border)) !important;
+  background: color-mix(in srgb, var(--overview-violet) 14%, var(--surface)) !important;
+  color: var(--overview-violet) !important;
+}
+
+.app-shell .overview-page .pipeline-node.violet .node-icon .el-icon {
+  color: var(--overview-violet) !important;
+}
+
+.app-shell .overview-page .pipeline-node.red .node-icon {
+  border-color: color-mix(in srgb, var(--overview-red) 34%, var(--border)) !important;
+  background: color-mix(in srgb, var(--overview-red) 14%, var(--surface)) !important;
+  color: var(--overview-red) !important;
+}
+
+.app-shell .overview-page .pipeline-node.red .node-icon .el-icon {
+  color: var(--overview-red) !important;
+}
+
+.app-shell .overview-page .healthy,
+.app-shell .overview-page .healthy i {
+  color: var(--overview-green) !important;
+}
+
+.app-shell .overview-page .healthy i {
+  background: var(--overview-green) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--overview-green) 14%, transparent) !important;
+}
+
+.app-shell .overview-page .model-status-dot {
+  background: var(--overview-green) !important;
+  border-color: var(--overview-green) !important;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--overview-green) 16%, transparent) !important;
+}
+
+.app-shell .overview-page .meter i,
+.app-shell .overview-page .health-bar i {
+  background: linear-gradient(90deg, var(--overview-green), var(--overview-blue)) !important;
+}
+
+.app-shell .overview-page .legend .ban,
+.app-shell .overview-page .timeline-track .ban,
+.app-shell .overview-page .timeline-legend .ban {
+  background: var(--overview-red) !important;
+}
+
+.app-shell .overview-page .legend .vote,
+.app-shell .overview-page .timeline-track .vote,
+.app-shell .overview-page .timeline-legend .vote {
+  background: var(--overview-amber) !important;
+}
+
+.app-shell .overview-page .legend .warn,
+.app-shell .overview-page .timeline-track .warn,
+.app-shell .overview-page .timeline-legend .warn {
+  background: var(--overview-blue) !important;
+}
+
+.app-shell .overview-page .event i {
+  background: var(--overview-blue) !important;
+}
+
+.app-shell .overview-page .event i.danger {
+  background: var(--overview-red) !important;
+}
+
+.app-shell .overview-page .event i.warn {
+  background: var(--overview-amber) !important;
+}
+
+.app-shell .overview-page .link-btn {
+  color: var(--overview-blue) !important;
+}
+
+.app-shell .overview-page .service-item > i {
+  background: var(--overview-green) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--overview-green) 14%, transparent) !important;
+}
+
+.app-shell .overview-page .service-item > strong {
+  color: var(--overview-green) !important;
+}
+
+/* Canonical theme contract ------------------------------------------------
+ * The original monochrome layer is kept for its spacing and component
+ * geometry, but its old surface and semantic-color values must not win over
+ * the active theme. These final tokens make light/dark mode deterministic
+ * and keep palette selection effective after a theme toggle or reload.
+ */
+html[data-theme="light"][data-palette],
+body[data-theme="light"][data-palette],
+.app-shell:not(.dark) {
+  --bg: #f3f6fa !important;
+  --surface: #ffffff !important;
+  --surface-2: #f8fafc !important;
+  --border: #e5ebf3 !important;
+  --border-strong: #d8e1ec !important;
+  --text: #172033 !important;
+  --text-2: #58677d !important;
+  --text-3: #94a0b2 !important;
+  --accent: var(--palette-primary) !important;
+  --accent-2: var(--palette-primary-strong) !important;
+  --accent-soft: var(--palette-primary-soft) !important;
+  --green: var(--palette-success) !important;
+  --amber: var(--palette-warning) !important;
+  --red: var(--palette-danger) !important;
+  --shadow: 0 8px 24px rgba(32, 55, 90, .055) !important;
+}
+
+html[data-theme="dark"][data-palette],
+body[data-theme="dark"][data-palette],
+.app-shell.dark {
+  --bg: #0d1422 !important;
+  --surface: #121c2d !important;
+  --surface-2: #172338 !important;
+  --border: #26334a !important;
+  --border-strong: #34435d !important;
+  --text: #e7edf7 !important;
+  --text-2: #a7b4c8 !important;
+  --text-3: #8292aa !important;
+  --accent: var(--palette-primary-strong) !important;
+  --accent-2: var(--palette-primary-light) !important;
+  --accent-soft: var(--palette-primary-soft-dark) !important;
+  --green: var(--palette-success) !important;
+  --amber: var(--palette-warning) !important;
+  --red: var(--palette-danger) !important;
+  --shadow: 0 8px 24px rgba(0, 0, 0, .18) !important;
+}
+
+.app-shell .brand-symbol,
+.app-shell.dark .brand-symbol {
+  background: linear-gradient(145deg, var(--accent), var(--brand-1)) !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent) !important;
+}
+
+.app-shell .brand-symbol span,
+.app-shell.dark .brand-symbol span {
+  background: #fff !important;
+}
+
+/* Restore color on semantic indicators flattened by the old monochrome pass. */
+.app-shell .kpi-top .el-icon,
+.app-shell .connection i,
+.app-shell .side-service > i,
+.app-shell .node-ring,
+.app-shell .summary-pill i,
+.app-shell .sync-state i,
+.app-shell .stat-danger i,
+.app-shell .stat-warning i,
+.app-shell .stat-muted i,
+.app-shell .policy-normal i {
+  filter: none !important;
+}
+
+.app-shell .sync-state {
+  color: var(--green) !important;
+}
+
+.app-shell .sync-state.dirty,
+.app-shell .stat-warning {
+  color: var(--amber) !important;
+}
+
+.app-shell .sync-state.failed,
+.app-shell .stat-danger {
+  color: var(--red) !important;
+}
+
+.app-shell .stat-muted {
+  color: var(--text-3) !important;
+}
+
+/* Mobile reading model ----------------------------------------------------
+ * Narrow screens use stacked cards for dense data. A table or a wide
+ * pipeline remains useful on desktop, but it must never become a required
+ * horizontal gesture on a phone.
+ */
+.mobile-cards,
+.mobile-empty {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  html,
+  body,
+  #app {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .app-shell,
+  .main-col,
+  .content,
+  .content > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .main-col {
+    overflow-x: hidden;
+  }
+
+  .content {
+    padding: 14px 12px 30px;
+  }
+
+  .desktop-table-shell {
+    display: none !important;
+  }
+
+  .mobile-cards {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px 2px;
+  }
+
+  .mobile-empty {
+    display: block;
+  }
+
+  .mobile-data-card {
+    min-width: 0;
+    max-width: 100%;
+    padding: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--ui-radius-sm);
+    background: var(--surface);
+    box-shadow: var(--ui-shadow-sm);
+  }
+
+  .mobile-data-card * {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .mobile-card-head > * {
+    min-width: 0;
+  }
+
+  .mobile-card-head b,
+  .mobile-card-head small {
+    display: block;
+  }
+
+  .mobile-card-head b {
+    color: var(--text);
+    font-size: calc(13px * var(--ui-font-scale, 1));
+    line-height: 1.35;
+  }
+
+  .mobile-card-head small {
+    margin-top: 4px;
+    color: var(--text-3);
+    font-size: calc(10px * var(--ui-font-scale, 1));
+  }
+
+  .mobile-card-index,
+  .mobile-id {
+    color: var(--text-3);
+    font-size: calc(10px * var(--ui-font-scale, 1));
+  }
+
+  .mobile-field {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: calc(11px * var(--ui-font-scale, 1));
+    line-height: 1.45;
+  }
+
+  .mobile-field > span:first-child {
+    flex: 0 0 auto;
+    color: var(--text-3);
+  }
+
+  .mobile-field > small,
+  .mobile-field > b,
+  .mobile-field > .el-tag,
+  .mobile-field > .source-tags {
+    min-width: 0;
+    text-align: right;
+  }
+
+  .mobile-field-column {
+    display: grid;
+    justify-items: stretch;
+    gap: 5px;
+  }
+
+  .mobile-field-column > small,
+  .mobile-field-column > .cmds,
+  .mobile-field-column > .el-input,
+  .mobile-field-column > .el-select,
+  .mobile-field-column > .confidence-cell {
+    text-align: left;
+  }
+
+  .mobile-field:last-child {
+    border-bottom: 0;
+  }
+
+  .mobile-wrap-text {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .mobile-card-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px;
+    margin-top: 12px;
+  }
+
+  .mobile-card-actions > * {
+    min-width: 0;
+  }
+
+  .mobile-card-actions .el-button,
+  .mobile-card-danger {
+    width: 100%;
+    min-height: 36px;
+    margin: 0 !important;
+    justify-content: center;
+  }
+
+  .mobile-data-card .el-input,
+  .mobile-data-card .el-select,
+  .mobile-data-card .el-input-number {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .mobile-data-card .source-tags,
+  .mobile-data-card .cmds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .mobile-data-card .source-tags {
+    justify-content: flex-end;
+  }
+
+  .mobile-data-card .confidence-cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mobile-data-card .confidence-cell > span {
+    min-width: 0;
+  }
+
+  .mobile-data-card .entry-state {
+    justify-content: center;
+  }
+
+  .mobile-data-card .model-id,
+  .mobile-data-card .model-owner {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .mobile-data-card .channel-url {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .el-table {
+    display: none !important;
+  }
+
+  .el-dialog {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    margin: 12px auto !important;
+  }
+
+  .el-dialog__body {
+    max-height: calc(100vh - 180px);
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .el-dialog__footer {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .el-dialog__footer .el-button {
+    width: 100%;
+    margin: 0 !important;
+  }
+
+  .el-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 6px;
+    max-width: 100%;
+  }
+
+  .el-pagination .el-pagination__sizes {
+    display: none;
+  }
+
+  .el-radio-group {
+    max-width: 100%;
+  }
+
+  .el-radio-button__inner {
+    white-space: normal;
+  }
+
+  .app-shell .pipeline-visual {
+    overflow: visible;
+  }
+
+  .app-shell .chat-scroll {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .app-shell .message-content,
+  .app-shell .message-bubble,
+  .app-shell .change-line,
+  .app-shell .plan-card,
+  .app-shell .context-row,
+  .app-shell .recommend-item,
+  .app-shell .guardrail-note {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .app-shell .change-line {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .app-shell .context-row,
+  .app-shell .plan-head,
+  .app-shell .plan-foot,
+  .app-shell .guardrail-note {
+    flex-wrap: wrap;
+  }
+
+  .app-shell .policy-page .group-bar {
+    align-items: stretch;
+  }
+
+  .app-shell .policy-page .group-bar .el-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .app-shell .channel-grid,
+  .app-shell .harness-grid,
+  .app-shell .service-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-shell .channel-title,
+  .app-shell .channel-meta,
+  .app-shell .channel-foot,
+  .app-shell .service-card-head,
+  .app-shell .service-card-foot,
+  .app-shell .service-meta,
+  .app-shell .plan-head,
+  .app-shell .plan-foot {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .app-shell .channel-foot > div,
+  .app-shell .service-card-foot > div {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .app-shell .channel-foot > div .el-button,
+  .app-shell .service-card-foot > div .el-button {
+    flex: 1 1 100%;
+    margin: 0;
+  }
+
+  .app-shell .assistant-markdown pre,
+  .app-shell .md pre,
+  .app-shell .log-pre {
+    overflow-x: hidden;
+    overflow-y: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .app-shell .assistant-markdown table,
+  .app-shell .md table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    overflow: visible;
+  }
+
+  .app-shell .assistant-markdown th,
+  .app-shell .assistant-markdown td,
+  .app-shell .md th,
+  .app-shell .md td {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+/* Futuristic visual theme --------------------------------------------------
+ * This is the final visual contract. Earlier layers retain the dashboard's
+ * spacing and responsive behavior, while this layer gives every route one
+ * coherent, high-contrast visual system without introducing horizontal
+ * scrolling or changing component geometry.
+ */
+:root {
+  --fx-cyan: #39d9ff;
+  --fx-cyan-strong: #1498d5;
+  --fx-violet: #8d7cff;
+  --fx-violet-strong: #6557d8;
+  --fx-mint: #2bd5aa;
+  --fx-amber: #f2b24e;
+  --fx-rose: #f07088;
+}
+
+html[data-theme="light"][data-palette],
+body[data-theme="light"][data-palette],
+.app-shell:not(.dark) {
+  --bg: #edf5fb !important;
+  --surface: #ffffff !important;
+  --surface-2: #f5f9fd !important;
+  --border: #d6e6f1 !important;
+  --border-strong: #b7d3e4 !important;
+  --text: #102238 !important;
+  --text-2: #4b647b !important;
+  --text-3: #8198aa !important;
+  --accent: color-mix(in srgb, var(--palette-primary) 76%, var(--fx-violet) 24%) !important;
+  --accent-2: color-mix(in srgb, var(--palette-primary-strong) 72%, var(--fx-violet-strong) 28%) !important;
+  --accent-soft: color-mix(in srgb, var(--palette-primary-soft) 78%, #f0ecff 22%) !important;
+  --green: var(--palette-success) !important;
+  --amber: var(--palette-warning) !important;
+  --red: var(--palette-danger) !important;
+  --shadow: 0 14px 34px rgba(26, 78, 113, .095) !important;
+  --ui-focus: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent) !important;
+}
+
+html[data-theme="dark"][data-palette],
+body[data-theme="dark"][data-palette],
+.app-shell.dark {
+  --bg: #06121f !important;
+  --surface: #0b1b2c !important;
+  --surface-2: #10273a !important;
+  --border: #1a425a !important;
+  --border-strong: #2a6680 !important;
+  --text: #e8f7ff !important;
+  --text-2: #a8c5d5 !important;
+  --text-3: #6f94a8 !important;
+  --accent: color-mix(in srgb, var(--palette-primary-light) 72%, var(--fx-violet) 28%) !important;
+  --accent-2: color-mix(in srgb, var(--palette-primary-strong) 64%, var(--fx-violet-strong) 36%) !important;
+  --accent-soft: color-mix(in srgb, var(--palette-primary-soft-dark) 74%, #2b2559 26%) !important;
+  --green: var(--palette-success) !important;
+  --amber: var(--palette-warning) !important;
+  --red: var(--palette-danger) !important;
+  --shadow: 0 18px 42px rgba(0, 0, 0, .32) !important;
+  --ui-focus: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent) !important;
+}
+
+/* Ambient canvas and global chrome. */
+.app-shell .main-col {
+  background:
+    radial-gradient(920px 520px at 100% -8%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 62%),
+    radial-gradient(720px 440px at -12% 28%, color-mix(in srgb, var(--fx-violet) 8%, transparent), transparent 66%),
+    var(--bg) !important;
+}
+
+.app-shell .page-header,
+.app-shell .content {
+  background: transparent !important;
+}
+
+.app-shell .global-header {
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--surface) 94%, var(--accent) 6%),
+    color-mix(in srgb, var(--surface) 87%, var(--fx-violet) 13%)
+  ) !important;
+  border-bottom-color: color-mix(in srgb, var(--accent) 38%, var(--border)) !important;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 12%, transparent) !important;
+}
+
+.app-shell .product-brand {
+  border-right-color: color-mix(in srgb, var(--accent) 24%, var(--border)) !important;
+}
+
+.app-shell .product-brand strong {
+  color: var(--text) !important;
+}
+
+.app-shell .product-brand small,
+.app-shell .header-context small {
+  color: var(--text-3) !important;
+}
+
+.app-shell .brand-symbol,
+.app-shell.dark .brand-symbol {
+  background: linear-gradient(145deg, var(--accent), var(--accent-2) 58%, var(--fx-violet)) !important;
+  border: 1px solid color-mix(in srgb, var(--fx-cyan) 48%, transparent) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent), 0 7px 20px color-mix(in srgb, var(--accent) 35%, transparent) !important;
+}
+
+.app-shell .header-context {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border)) !important;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface)) !important;
+  color: var(--text-2) !important;
+  box-shadow: inset 0 0 16px color-mix(in srgb, var(--accent) 5%, transparent) !important;
+}
+
+.app-shell .header-context strong,
+.app-shell .header-context > span:last-child {
+  color: var(--text) !important;
+}
+
+.app-shell .context-dot {
+  background: var(--accent) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 17%, transparent), 0 0 12px color-mix(in srgb, var(--accent) 54%, transparent) !important;
+}
+
+.app-shell .connection {
+  color: var(--text-2) !important;
+  border-right-color: color-mix(in srgb, var(--accent) 24%, var(--border)) !important;
+}
+
+.app-shell .connection i,
+.app-shell .side-service > i {
+  background: var(--green) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 16%, transparent), 0 0 10px color-mix(in srgb, var(--green) 42%, transparent) !important;
+}
+
+.app-shell .side-service > i.down {
+  background: var(--red) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 16%, transparent), 0 0 10px color-mix(in srgb, var(--red) 42%, transparent) !important;
+}
+
+.app-shell .icon-btn {
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--border)) !important;
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface)) !important;
+  color: var(--text-2) !important;
+}
+
+.app-shell .icon-btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 58%, var(--border-strong)) !important;
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface)) !important;
+  color: var(--accent) !important;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 20%, transparent) !important;
+  transform: translateY(-1px);
+}
+
+/* Navigation is a compact command rail rather than a flat list. */
+.app-shell .sidebar {
+  background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 88%, var(--accent) 12%)) !important;
+  border-right-color: color-mix(in srgb, var(--accent) 20%, var(--border)) !important;
+}
+
+.app-shell .side-label {
+  color: color-mix(in srgb, var(--accent) 62%, var(--text-3)) !important;
+}
+
+.app-shell .nav-section + .nav-section,
+.app-shell .side-section {
+  border-top-color: color-mix(in srgb, var(--accent) 20%, var(--border)) !important;
+}
+
+.app-shell .side-nav button {
+  border: 1px solid transparent !important;
+}
+
+.app-shell .side-nav button:hover {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--accent) 18%, transparent) !important;
+}
+
+.app-shell .side-nav button.active {
+  background: linear-gradient(105deg, color-mix(in srgb, var(--accent) 17%, var(--surface)), color-mix(in srgb, var(--fx-violet) 11%, var(--surface))) !important;
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border)) !important;
+  color: var(--text) !important;
+  box-shadow: inset 0 0 22px color-mix(in srgb, var(--accent) 7%, transparent) !important;
+}
+
+.app-shell .side-nav button::before,
+.app-shell .side-nav button.active::before {
+  background: linear-gradient(180deg, var(--fx-cyan), var(--fx-violet)) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 52%, transparent) !important;
+}
+
+.app-shell .side-nav .nav-icon {
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--border)) !important;
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface-2)) !important;
+  color: var(--accent) !important;
+}
+
+.app-shell .side-nav button.active .nav-icon {
+  border-color: transparent !important;
+  background: linear-gradient(145deg, var(--accent), var(--fx-violet)) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 28%, transparent) !important;
+}
+
+.app-shell .side-nav button.active .nav-value,
+.app-shell .side-nav button.active .nav-arrow {
+  color: var(--accent) !important;
+}
+
+.app-shell .node-card {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 10%, var(--surface-2)), var(--surface-2)) !important;
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border)) !important;
+  box-shadow: inset 0 0 18px color-mix(in srgb, var(--accent) 6%, transparent), var(--ui-shadow-sm) !important;
+}
+
+.app-shell .node-ring {
+  border-color: var(--green) !important;
+  color: var(--green) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 12%, transparent), 0 0 14px color-mix(in srgb, var(--green) 38%, transparent) !important;
+}
+
+/* Surfaces use a restrained glass-like gradient; semantic cards are
+ * re-tinted below so policy and risk colors remain meaningful. */
+.app-shell .card,
+.app-shell .panel,
+.app-shell .el-card,
+.app-shell .kpi-card,
+.app-shell .performance-card,
+.app-shell .service-strip,
+.app-shell .service-panel,
+.app-shell .model-hero,
+.app-shell .setup-hero,
+.app-shell .context-card,
+.app-shell .recommendation-card,
+.app-shell .channel-card,
+.app-shell .harness-card,
+.app-shell .service-card,
+.app-shell .form-section,
+.app-shell .number-field,
+.app-shell .flow-card {
+  border-color: color-mix(in srgb, var(--accent) 18%, var(--border)) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 95%, var(--accent) 5%), var(--surface)) !important;
+  box-shadow: 0 13px 30px color-mix(in srgb, var(--accent) 8%, transparent), 0 0 0 1px color-mix(in srgb, var(--accent) 5%, transparent) !important;
+}
+
+.app-shell .module-hero {
+  background:
+    radial-gradient(520px 170px at 100% 0%, color-mix(in srgb, var(--fx-violet) 12%, transparent), transparent 70%),
+    linear-gradient(145deg, color-mix(in srgb, var(--surface) 91%, var(--accent) 9%), var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border)) !important;
+  box-shadow: 0 16px 34px color-mix(in srgb, var(--accent) 11%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 45%, transparent) !important;
+}
+
+.app-shell .module-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 0 58%, color-mix(in srgb, var(--accent) 5%, transparent) 76%, transparent 100%);
+}
+
+.app-shell .module-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.app-shell .module-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.app-shell .module-icon {
+  border-color: transparent !important;
+  background: linear-gradient(145deg, var(--accent), var(--accent-2) 58%, var(--fx-violet)) !important;
+  color: #fff !important;
+  box-shadow: 0 7px 20px color-mix(in srgb, var(--accent) 30%, transparent) !important;
+}
+
+.app-shell .section-icon,
+.app-shell .flow-icon,
+.app-shell .manual-icon,
+.app-shell .table-icon,
+.app-shell .log-icon,
+.app-shell .check-icon,
+.app-shell .model-orb {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--border)) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 16%, var(--surface-2)), color-mix(in srgb, var(--fx-violet) 10%, var(--surface-2))) !important;
+  color: var(--accent) !important;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 12%, transparent) !important;
+}
+
+.app-shell .model-orb {
+  color: #fff !important;
+  background: linear-gradient(135deg, var(--accent), var(--fx-violet)) !important;
+}
+
+.app-shell .module-kicker,
+.app-shell .module-hero .overline,
+.app-shell .panel-kicker,
+.app-shell .overline,
+.app-shell .eyebrow,
+.app-shell .page-breadcrumb > span:first-child,
+.app-shell .page-kicker {
+  color: var(--accent) !important;
+}
+
+.app-shell .page-header {
+  border-bottom-color: color-mix(in srgb, var(--accent) 24%, var(--border)) !important;
+}
+
+.app-shell .page-header h1,
+.app-shell .module-hero h2,
+.app-shell .module-hero-main h2 {
+  color: var(--text) !important;
+  text-shadow: 0 1px 0 color-mix(in srgb, #fff 30%, transparent) !important;
+}
+
+.app-shell .panel-head,
+.app-shell .card-head,
+.app-shell .words-head,
+.app-shell .manual-header,
+.app-shell .table-header,
+.app-shell .logs-header {
+  position: relative;
+  border-bottom-color: color-mix(in srgb, var(--accent) 18%, var(--border)) !important;
+}
+
+.app-shell .panel-head::after,
+.app-shell .card-head::after,
+.app-shell .manual-header::after,
+.app-shell .table-header::after,
+.app-shell .logs-header::after {
+  content: '';
+  position: absolute;
+  left: 20px;
+  bottom: -1px;
+  width: 52px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--fx-cyan), var(--fx-violet));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* Controls carry the same electric accent without sacrificing readability. */
+.app-shell .el-button--primary:not(.is-text):not(.el-button--text) {
+  color: #fff !important;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2) 62%, var(--fx-violet)) !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 25%, transparent) !important;
+}
+
+.app-shell .el-button--primary:not(.is-text):not(.el-button--text):hover {
+  color: #fff !important;
+  background: linear-gradient(135deg, var(--accent-2), var(--fx-violet)) !important;
+  border-color: transparent !important;
+  box-shadow: 0 9px 22px color-mix(in srgb, var(--accent) 36%, transparent) !important;
+  transform: translateY(-1px);
+}
+
+.app-shell .el-button--primary.is-plain,
+.app-shell .el-button--primary.el-button--plain {
+  color: var(--accent) !important;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--border-strong)) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-button.is-text,
+.app-shell .el-button--text,
+.app-shell .page-meta button,
+.app-shell .link-btn {
+  color: var(--accent) !important;
+}
+
+.app-shell .el-button.is-text:hover,
+.app-shell .el-button--text:hover,
+.app-shell .page-meta button:hover,
+.app-shell .link-btn:hover {
+  color: var(--accent-2) !important;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface)) !important;
+}
+
+.app-shell .el-input__wrapper,
+.app-shell .el-select__wrapper,
+.app-shell .el-textarea__inner,
+.app-shell .el-input-number {
+  background: color-mix(in srgb, var(--surface) 90%, var(--accent) 10%) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 18%, var(--border)) inset !important;
+}
+
+.app-shell .el-input__wrapper:hover,
+.app-shell .el-select__wrapper:hover,
+.app-shell .el-input-number:hover {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 48%, var(--border-strong)) inset, 0 0 12px color-mix(in srgb, var(--accent) 10%, transparent) !important;
+}
+
+.app-shell .el-input__wrapper.is-focus,
+.app-shell .el-select__wrapper.is-focused,
+.app-shell .el-textarea__inner:focus,
+.app-shell .el-input-number.is-focus {
+  box-shadow: var(--ui-focus), 0 0 0 1px var(--accent) inset !important;
+}
+
+/* Status chips stay semantic, not decorative gray pills. */
+.app-shell .el-tag--success {
+  --el-tag-bg-color: color-mix(in srgb, var(--green) 13%, var(--surface)) !important;
+  --el-tag-border-color: color-mix(in srgb, var(--green) 38%, var(--border)) !important;
+  --el-tag-text-color: var(--green) !important;
+  color: var(--green) !important;
+}
+
+.app-shell .el-tag--warning {
+  --el-tag-bg-color: color-mix(in srgb, var(--amber) 14%, var(--surface)) !important;
+  --el-tag-border-color: color-mix(in srgb, var(--amber) 42%, var(--border)) !important;
+  --el-tag-text-color: var(--amber) !important;
+  color: var(--amber) !important;
+}
+
+.app-shell .el-tag--danger {
+  --el-tag-bg-color: color-mix(in srgb, var(--red) 13%, var(--surface)) !important;
+  --el-tag-border-color: color-mix(in srgb, var(--red) 40%, var(--border)) !important;
+  --el-tag-text-color: var(--red) !important;
+  color: var(--red) !important;
+}
+
+.app-shell .el-tag--primary,
+.app-shell .el-tag--info {
+  --el-tag-bg-color: color-mix(in srgb, var(--accent) 12%, var(--surface)) !important;
+  --el-tag-border-color: color-mix(in srgb, var(--accent) 38%, var(--border)) !important;
+  --el-tag-text-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+.app-shell .el-switch {
+  --el-switch-on-color: var(--accent) !important;
+  --el-switch-off-color: var(--border-strong) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 12%, transparent) !important;
+}
+
+.app-shell .el-radio-button__inner {
+  color: var(--text-2) !important;
+  background: color-mix(in srgb, var(--surface) 94%, var(--accent) 6%) !important;
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--border-strong)) !important;
+}
+
+.app-shell .el-radio-button.is-active .el-radio-button__inner,
+.app-shell .el-radio-button__inner:hover,
+.app-shell .el-radio-button__original-radio:checked + .el-radio-button__inner {
+  color: #fff !important;
+  background: linear-gradient(135deg, var(--accent), var(--fx-violet)) !important;
+  border-color: transparent !important;
+  box-shadow: -1px 0 0 0 var(--accent), 0 4px 12px color-mix(in srgb, var(--accent) 22%, transparent) !important;
+}
+
+.app-shell .el-tabs__item.is-active {
+  color: var(--accent) !important;
+}
+
+.app-shell .el-tabs__active-bar {
+  background: linear-gradient(90deg, var(--fx-cyan), var(--fx-violet)) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 48%, transparent) !important;
+}
+
+/* Tables and teleported dialogs inherit the same surface contract. */
+.app-shell .el-table {
+  --el-table-bg-color: var(--surface);
+  --el-table-tr-bg-color: var(--surface);
+  --el-table-header-bg-color: var(--surface-2);
+  --el-table-row-hover-bg-color: var(--accent-soft);
+  --el-table-border-color: color-mix(in srgb, var(--accent) 18%, var(--border));
+  color: var(--text-2) !important;
+}
+
+.app-shell .el-table th.el-table__cell {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--surface-2)), var(--surface-2)) !important;
+  color: var(--accent) !important;
+  border-bottom-color: color-mix(in srgb, var(--accent) 22%, var(--border)) !important;
+}
+
+.app-shell .el-table td.el-table__cell {
+  border-bottom-color: color-mix(in srgb, var(--accent) 12%, var(--border)) !important;
+}
+
+.app-shell .el-table .el-table__row:hover > td.el-table__cell {
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface)) !important;
+}
+
+.app-shell .el-dialog,
+.app-shell .el-message-box,
+body[data-theme="light"] .el-dialog,
+body[data-theme="light"] .el-message-box,
+body[data-theme="dark"] .el-dialog,
+body[data-theme="dark"] .el-message-box {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--border)) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 95%, var(--accent) 5%), var(--surface)) !important;
+  box-shadow: 0 22px 54px color-mix(in srgb, var(--accent) 17%, transparent), var(--ui-shadow-md) !important;
+}
+
+.app-shell .el-dialog__header,
+.app-shell .el-dialog__body,
+.app-shell .el-dialog__footer {
+  background: transparent !important;
+}
+
+/* Keep per-module semantic tones visible on top of the shared surface. */
+.app-shell .policy-page .policy-card {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--card-tone) 12%, var(--surface)), var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--card-tone) 34%, var(--border)) !important;
+}
+
+.app-shell .policy-page .policy-icon {
+  background: color-mix(in srgb, var(--card-tone) 16%, var(--surface-2)) !important;
+  border-color: color-mix(in srgb, var(--card-tone) 36%, var(--border)) !important;
+  color: var(--card-tone) !important;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--card-tone) 18%, transparent) !important;
+}
+
+.app-shell .agent-page .plan-card {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--card-tone) 10%, var(--surface)), var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--card-tone) 34%, var(--border)) !important;
+}
+
+.app-shell .security-note,
+.app-shell .guardrail-note {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--surface)), color-mix(in srgb, var(--fx-violet) 8%, var(--surface))) !important;
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border)) !important;
+}
+
+.app-shell .overview-page .pipeline-node .node-icon,
+.app-shell .overview-page .model-status-dot,
+.app-shell .overview-page .healthy i,
+.app-shell .overview-page .meter i,
+.app-shell .overview-page .health-bar i,
+.app-shell .overview-page .donut,
+.app-shell .overview-page .event i,
+.app-shell .overview-page .legend i,
+.app-shell .overview-page .timeline-track i,
+.app-shell .overview-page .timeline-legend i,
+.app-shell .overview-page .service-item > i {
+  filter: none !important;
+}
+
+/* A dark code surface makes logs and agent output easy to scan. */
+.app-shell .assistant-markdown pre,
+.app-shell .md pre,
+.app-shell .log-pre {
+  border: 1px solid color-mix(in srgb, var(--fx-cyan) 22%, #1b3146) !important;
+  background: linear-gradient(145deg, #071523, #0d2034) !important;
+  box-shadow: inset 0 0 24px rgba(57, 217, 255, .06) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .el-button,
+  .app-shell .icon-btn,
+  .app-shell .side-nav button {
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Refined enterprise theme -------------------------------------------------
+ * The previous futuristic layer was too decorative for an operations
+ * console. This final contract follows a neutral-first system: surfaces and
+ * hierarchy do most of the work, one brand blue marks interaction, and
+ * semantic colors are reserved for actual state.
+ */
+html[data-theme="light"][data-palette],
+body[data-theme="light"][data-palette],
+.app-shell:not(.dark) {
+  --bg: #f6f8fb !important;
+  --surface: #ffffff !important;
+  --surface-2: #f0f3f7 !important;
+  --border: #e3e8ef !important;
+  --border-strong: #cbd5e1 !important;
+  --text: #1a2433 !important;
+  --text-2: #536174 !important;
+  --text-3: #8793a3 !important;
+  --accent: var(--palette-primary) !important;
+  --accent-2: var(--palette-primary-strong) !important;
+  --accent-soft: var(--palette-primary-soft) !important;
+  --green: var(--palette-success) !important;
+  --amber: var(--palette-warning) !important;
+  --red: var(--palette-danger) !important;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 20px rgba(16, 24, 40, .04) !important;
+  --ui-focus: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent) !important;
+}
+
+html[data-theme="dark"][data-palette],
+body[data-theme="dark"][data-palette],
+.app-shell.dark {
+  --bg: #101216 !important;
+  --surface: #171a20 !important;
+  --surface-2: #1d222a !important;
+  --border: #2a303a !important;
+  --border-strong: #3a4350 !important;
+  --text: #f1f4f8 !important;
+  --text-2: #b7c0cc !important;
+  --text-3: #8792a1 !important;
+  --accent: var(--palette-primary-light) !important;
+  --accent-2: var(--palette-primary) !important;
+  --accent-soft: var(--palette-primary-soft-dark) !important;
+  --green: var(--palette-success) !important;
+  --amber: var(--palette-warning) !important;
+  --red: var(--palette-danger) !important;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .24), 0 10px 24px rgba(0, 0, 0, .16) !important;
+  --ui-focus: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent) !important;
+}
+
+/* Flat chrome, clear boundaries, and no ambient glow. */
+.app-shell .main-col {
+  background: var(--bg) !important;
+}
+
+.app-shell .page-header,
+.app-shell .content {
+  background: transparent !important;
+}
+
+.app-shell .global-header {
+  background: var(--surface) !important;
+  border-bottom-color: var(--border) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .product-brand {
+  border-right-color: var(--border) !important;
+}
+
+.app-shell .product-brand strong,
+.app-shell .header-context strong,
+.app-shell .header-context > span:last-child {
+  color: var(--text) !important;
+}
+
+.app-shell .product-brand small,
+.app-shell .header-context small,
+.app-shell .connection {
+  color: var(--text-3) !important;
+}
+
+.app-shell .brand-symbol,
+.app-shell.dark .brand-symbol {
+  background: linear-gradient(145deg, var(--palette-primary), var(--palette-primary-strong)) !important;
+  border: 0 !important;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 24%, transparent) !important;
+}
+
+.app-shell .header-context {
+  border-color: var(--border) !important;
+  background: var(--surface-2) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .context-dot {
+  background: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .connection {
+  border-right-color: var(--border) !important;
+}
+
+.app-shell .connection i,
+.app-shell .side-service > i {
+  background: var(--green) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .side-service > i.down {
+  background: var(--red) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .icon-btn {
+  border-color: var(--border) !important;
+  background: transparent !important;
+  color: var(--text-2) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.app-shell .icon-btn:hover {
+  border-color: var(--border-strong) !important;
+  background: var(--surface-2) !important;
+  color: var(--accent) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Navigation uses one quiet selected state instead of a second color system. */
+.app-shell .sidebar {
+  background: var(--surface) !important;
+  border-right-color: var(--border) !important;
+}
+
+.app-shell .side-label {
+  color: var(--text-3) !important;
+}
+
+.app-shell .nav-section + .nav-section,
+.app-shell .side-section {
+  border-top-color: var(--border) !important;
+}
+
+.app-shell .side-nav button {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--text-2) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .side-nav button:hover {
+  border-color: transparent !important;
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+}
+
+.app-shell .side-nav button.active {
+  border-color: transparent !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent-2) !important;
+  box-shadow: inset 2px 0 0 var(--accent) !important;
+}
+
+.app-shell .side-nav button::before,
+.app-shell .side-nav button.active::before {
+  width: 2px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.app-shell .side-nav button.active::before {
+  background: var(--accent) !important;
+}
+
+.app-shell .side-nav .nav-icon,
+.app-shell .side-nav .nav-icon .el-icon {
+  color: var(--text-2) !important;
+  background: var(--surface-2) !important;
+  border-color: var(--border) !important;
+}
+
+.app-shell .side-nav button.active .nav-icon,
+.app-shell .side-nav button.active .nav-icon .el-icon {
+  color: var(--accent) !important;
+  background: var(--surface) !important;
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--border)) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .side-nav button.active .nav-value,
+.app-shell .side-nav button.active .nav-arrow {
+  color: var(--accent) !important;
+}
+
+.app-shell .node-card {
+  background: var(--surface-2) !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .node-ring {
+  border-color: var(--green) !important;
+  color: var(--green) !important;
+  box-shadow: none !important;
+}
+
+/* Surfaces and headings carry hierarchy through spacing and neutral tones. */
+.app-shell .card,
+.app-shell .panel,
+.app-shell .el-card,
+.app-shell .kpi-card,
+.app-shell .performance-card,
+.app-shell .service-strip,
+.app-shell .service-panel,
+.app-shell .model-hero,
+.app-shell .setup-hero,
+.app-shell .context-card,
+.app-shell .recommendation-card,
+.app-shell .channel-card,
+.app-shell .harness-card,
+.app-shell .service-card,
+.app-shell .form-section,
+.app-shell .number-field,
+.app-shell .flow-card {
+  border-color: var(--border) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.app-shell .module-hero {
+  position: relative;
+  overflow: visible !important;
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.app-shell .module-hero::after,
+.app-shell .panel-head::after,
+.app-shell .card-head::after,
+.app-shell .manual-header::after,
+.app-shell .table-header::after,
+.app-shell .logs-header::after {
+  content: none !important;
+  display: none !important;
+}
+
+.app-shell .module-icon,
+.app-shell .section-icon,
+.app-shell .flow-icon,
+.app-shell .manual-icon,
+.app-shell .table-icon,
+.app-shell .log-icon,
+.app-shell .check-icon,
+.app-shell .model-orb {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border)) !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .module-icon,
+.app-shell .model-orb {
+  color: var(--accent) !important;
+}
+
+.app-shell .module-kicker,
+.app-shell .module-hero .overline,
+.app-shell .panel-kicker,
+.app-shell .overline,
+.app-shell .eyebrow,
+.app-shell .page-breadcrumb > span:first-child,
+.app-shell .page-kicker {
+  color: var(--accent) !important;
+}
+
+.app-shell .page-header,
+.app-shell .panel-head,
+.app-shell .card-head,
+.app-shell .words-head,
+.app-shell .manual-header,
+.app-shell .table-header,
+.app-shell .logs-header {
+  border-bottom-color: var(--border) !important;
+}
+
+.app-shell .page-header h1,
+.app-shell .module-hero h2,
+.app-shell .module-hero-main h2 {
+  color: var(--text) !important;
+  text-shadow: none !important;
+}
+
+.app-shell .policy-page .policy-card {
+  background: color-mix(in srgb, var(--card-tone) 6%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--card-tone) 24%, var(--border)) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.app-shell .policy-page .policy-icon {
+  background: color-mix(in srgb, var(--card-tone) 12%, var(--surface-2)) !important;
+  border-color: color-mix(in srgb, var(--card-tone) 26%, var(--border)) !important;
+  color: var(--card-tone) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .agent-page .plan-card {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  border-left-color: var(--card-tone) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.app-shell .security-note,
+.app-shell .guardrail-note {
+  background: var(--accent-soft) !important;
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--border)) !important;
+  box-shadow: none !important;
+}
+
+/* Solid actions and quiet controls are easier to scan than luminous ones. */
+.app-shell .el-button--primary:not(.is-text):not(.el-button--text) {
+  color: #fff !important;
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-button--primary:not(.is-text):not(.el-button--text):hover {
+  color: #fff !important;
+  background: var(--accent-2) !important;
+  border-color: var(--accent-2) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.app-shell .el-button--primary.is-plain,
+.app-shell .el-button--primary.el-button--plain {
+  color: var(--accent) !important;
+  background: var(--surface) !important;
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border-strong)) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-button.is-text,
+.app-shell .el-button--text,
+.app-shell .page-meta button,
+.app-shell .link-btn {
+  color: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-button.is-text:hover,
+.app-shell .el-button--text:hover,
+.app-shell .page-meta button:hover,
+.app-shell .link-btn:hover {
+  color: var(--accent-2) !important;
+  background: var(--accent-soft) !important;
+}
+
+.app-shell .el-input__wrapper,
+.app-shell .el-select__wrapper,
+.app-shell .el-textarea__inner,
+.app-shell .el-input-number {
+  background: var(--surface) !important;
+  box-shadow: 0 0 0 1px var(--border) inset !important;
+}
+
+.app-shell .el-input__wrapper:hover,
+.app-shell .el-select__wrapper:hover,
+.app-shell .el-input-number:hover {
+  box-shadow: 0 0 0 1px var(--border-strong) inset !important;
+}
+
+.app-shell .el-input__wrapper.is-focus,
+.app-shell .el-select__wrapper.is-focused,
+.app-shell .el-textarea__inner:focus,
+.app-shell .el-input-number.is-focus {
+  box-shadow: var(--ui-focus), 0 0 0 1px var(--accent) inset !important;
+}
+
+.app-shell .el-tag--success {
+  --el-tag-bg-color: color-mix(in srgb, var(--green) 11%, var(--surface)) !important;
+  --el-tag-border-color: color-mix(in srgb, var(--green) 32%, var(--border)) !important;
+  --el-tag-text-color: var(--green) !important;
+  color: var(--green) !important;
+}
+
+.app-shell .el-tag--warning {
+  --el-tag-bg-color: color-mix(in srgb, var(--amber) 12%, var(--surface)) !important;
+  --el-tag-border-color: color-mix(in srgb, var(--amber) 34%, var(--border)) !important;
+  --el-tag-text-color: var(--amber) !important;
+  color: var(--amber) !important;
+}
+
+.app-shell .el-tag--danger {
+  --el-tag-bg-color: color-mix(in srgb, var(--red) 11%, var(--surface)) !important;
+  --el-tag-border-color: color-mix(in srgb, var(--red) 34%, var(--border)) !important;
+  --el-tag-text-color: var(--red) !important;
+  color: var(--red) !important;
+}
+
+.app-shell .el-tag--primary,
+.app-shell .el-tag--info {
+  --el-tag-bg-color: color-mix(in srgb, var(--accent) 10%, var(--surface)) !important;
+  --el-tag-border-color: color-mix(in srgb, var(--accent) 32%, var(--border)) !important;
+  --el-tag-text-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+.app-shell .el-switch {
+  --el-switch-on-color: var(--accent) !important;
+  --el-switch-off-color: var(--border-strong) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-radio-button__inner {
+  color: var(--text-2) !important;
+  background: var(--surface) !important;
+  border-color: var(--border-strong) !important;
+}
+
+.app-shell .el-radio-button.is-active .el-radio-button__inner,
+.app-shell .el-radio-button__inner:hover,
+.app-shell .el-radio-button__original-radio:checked + .el-radio-button__inner {
+  color: #fff !important;
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-tabs__item.is-active {
+  color: var(--accent) !important;
+}
+
+.app-shell .el-tabs__active-bar {
+  background: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-table {
+  --el-table-bg-color: var(--surface);
+  --el-table-tr-bg-color: var(--surface);
+  --el-table-header-bg-color: var(--surface-2);
+  --el-table-row-hover-bg-color: var(--accent-soft);
+  --el-table-border-color: var(--border);
+  color: var(--text-2) !important;
+}
+
+.app-shell .el-table th.el-table__cell {
+  background: var(--surface-2) !important;
+  color: var(--text-3) !important;
+  border-bottom-color: var(--border) !important;
+}
+
+.app-shell .el-table td.el-table__cell {
+  border-bottom-color: var(--border) !important;
+}
+
+.app-shell .el-table .el-table__row:hover > td.el-table__cell {
+  background: var(--accent-soft) !important;
+}
+
+.app-shell .el-dialog,
+.app-shell .el-message-box,
+body[data-theme="light"] .el-dialog,
+body[data-theme="light"] .el-message-box,
+body[data-theme="dark"] .el-dialog,
+body[data-theme="dark"] .el-message-box {
+  border-color: var(--border-strong) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.app-shell .el-dialog__header,
+.app-shell .el-dialog__body,
+.app-shell .el-dialog__footer {
+  background: transparent !important;
+}
+
+.app-shell .assistant-markdown pre,
+.app-shell .md pre,
+.app-shell .log-pre {
+  border-color: var(--border) !important;
+  background: #151a22 !important;
+  box-shadow: none !important;
+}
+
+/* Fluent monochrome theme --------------------------------------------------
+ * Microsoft-style hierarchy: monochrome surfaces establish structure, the
+ * product blue identifies a selected or primary action, and status colors are
+ * used only when they carry operational meaning.
+ */
+html[data-theme="light"],
+body[data-theme="light"],
+.app-shell:not(.dark) {
+  --bg: #f5f5f5 !important;
+  --surface: #ffffff !important;
+  --surface-2: #f3f3f3 !important;
+  --border: #e0e0e0 !important;
+  --border-strong: #c8c8c8 !important;
+  --text: #1f1f1f !important;
+  --text-2: #424242 !important;
+  --text-3: #616161 !important;
+  --accent: #0f6cbd !important;
+  --accent-2: #115ea3 !important;
+  --accent-soft: #f3f3f3 !important;
+  --green: #107c10 !important;
+  --amber: #d83b01 !important;
+  --red: #c42b1c !important;
+  --brand-1: var(--accent) !important;
+  --brand-2: var(--red) !important;
+  --brand-3: var(--green) !important;
+  --brand-4: var(--amber) !important;
+  --icon: #424242 !important;
+  --icon-muted: #616161 !important;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 2px 6px rgba(0, 0, 0, .04) !important;
+  --ui-radius-sm: 4px !important;
+  --ui-radius-md: 8px !important;
+  --ui-radius-lg: 12px !important;
+  --ui-focus: 0 0 0 3px rgba(15, 108, 189, .25) !important;
+}
+
+html[data-theme="dark"],
+body[data-theme="dark"],
+.app-shell.dark {
+  --bg: #000000 !important;
+  --surface: #171717 !important;
+  --surface-2: #242424 !important;
+  --border: #383838 !important;
+  --border-strong: #525252 !important;
+  --text: #ffffff !important;
+  --text-2: #d6d6d6 !important;
+  --text-3: #adadad !important;
+  --accent: #479ef5 !important;
+  --accent-2: #62abf5 !important;
+  --accent-soft: #242424 !important;
+  --green: #54b054 !important;
+  --amber: #f2a64a !important;
+  --red: #f1707b !important;
+  --brand-1: var(--accent) !important;
+  --brand-2: var(--red) !important;
+  --brand-3: var(--green) !important;
+  --brand-4: var(--amber) !important;
+  --icon: #d6d6d6 !important;
+  --icon-muted: #adadad !important;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .38), 0 2px 8px rgba(0, 0, 0, .26) !important;
+  --ui-radius-sm: 4px !important;
+  --ui-radius-md: 8px !important;
+  --ui-radius-lg: 12px !important;
+  --ui-focus: 0 0 0 3px rgba(71, 158, 245, .32) !important;
+}
+
+.auth-gate {
+  background: var(--bg) !important;
+}
+
+.auth-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.auth-card .brand-symbol {
+  background: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.auth-card h2 {
+  color: var(--text) !important;
+}
+
+.auth-card p {
+  color: var(--text-3) !important;
+}
+
+/* App chrome stays black, white and gray; blue never becomes a surface. */
+.app-shell,
+.app-shell .main-col {
+  background: var(--bg) !important;
+}
+
+.app-shell .global-header,
+.app-shell .sidebar,
+.app-shell .page-header {
+  background: var(--surface) !important;
+  background-image: none !important;
+}
+
+.app-shell .content {
+  background: var(--bg) !important;
+  background-image: none !important;
+}
+
+.app-shell .global-header,
+.app-shell .page-header {
+  border-bottom-color: var(--border) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .product-brand {
+  border-right-color: var(--border) !important;
+}
+
+.app-shell .brand-symbol,
+.app-shell.dark .brand-symbol {
+  background: var(--accent) !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+.app-shell .product-brand strong,
+.app-shell .header-context strong,
+.app-shell .header-context > span:last-child {
+  color: var(--text) !important;
+}
+
+.app-shell .product-brand small,
+.app-shell .header-context small,
+.app-shell .connection {
+  color: var(--text-3) !important;
+}
+
+.app-shell .header-context {
+  min-height: 0;
+  margin-left: 20px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.app-shell .context-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .connection {
+  border-right-color: var(--border) !important;
+}
+
+.app-shell .connection i,
+.app-shell .side-service > i {
+  background: var(--green) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .side-service > i.down {
+  background: var(--red) !important;
+}
+
+.app-shell .icon-btn {
+  width: 32px;
+  height: 32px;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: var(--icon) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.app-shell .icon-btn .fluent-icon,
+.app-shell .page-meta button .fluent-icon {
+  color: currentColor;
+}
+
+.app-shell .icon-btn:hover {
+  border: 0 !important;
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Fluent navigation: regular icon at rest, filled icon on the current page. */
+.app-shell .sidebar {
+  border-right-color: var(--border) !important;
+}
+
+.app-shell .side-label {
+  color: var(--text-3) !important;
+}
+
+.app-shell .nav-section + .nav-section,
+.app-shell .side-section {
+  border-top-color: var(--border) !important;
+}
+
+.app-shell .side-nav button {
+  min-height: 44px;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: var(--text-2) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .side-nav button:hover {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+}
+
+.app-shell .side-nav button.active {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  box-shadow: inset 2px 0 0 var(--accent) !important;
+}
+
+.app-shell .side-nav button::before,
+.app-shell .side-nav button.active::before {
+  width: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.app-shell .nav-icon,
+.app-shell .side-nav .nav-icon,
+.app-shell .side-nav .nav-icon .fluent-icon,
+.app-shell .side-nav button.active .nav-icon,
+.app-shell .side-nav button.active .nav-icon .fluent-icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.app-shell .side-nav .nav-icon,
+.app-shell .side-nav .nav-icon .fluent-icon {
+  color: var(--icon-muted) !important;
+}
+
+.app-shell .side-nav button.active .nav-icon,
+.app-shell .side-nav button.active .nav-icon .fluent-icon,
+.app-shell .side-nav button.active .nav-value,
+.app-shell .side-nav button.active .nav-arrow {
+  color: var(--accent) !important;
+}
+
+.app-shell .nav-copy {
+  margin-left: 10px;
+}
+
+.app-shell .nav-arrow {
+  margin-left: auto;
+  color: var(--text-3) !important;
+}
+
+.app-shell .node-card {
+  background: var(--surface-2) !important;
+  border-color: var(--border) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+.app-shell .node-ring {
+  border-color: var(--green) !important;
+  color: var(--green) !important;
+  box-shadow: none !important;
+}
+
+/* Content hierarchy relies on flat, separated surfaces rather than color blocks. */
+.app-shell .card,
+.app-shell .panel,
+.app-shell .el-card,
+.app-shell .kpi-card,
+.app-shell .performance-card,
+.app-shell .service-strip,
+.app-shell .service-panel,
+.app-shell .model-hero,
+.app-shell .setup-hero,
+.app-shell .context-card,
+.app-shell .recommendation-card,
+.app-shell .channel-card,
+.app-shell .harness-card,
+.app-shell .service-card,
+.app-shell .form-section,
+.app-shell .number-field,
+.app-shell .flow-card {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.app-shell .module-hero {
+  position: relative;
+  overflow: visible !important;
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.app-shell .module-hero::after,
+.app-shell .panel-head::after,
+.app-shell .card-head::after,
+.app-shell .manual-header::after,
+.app-shell .table-header::after,
+.app-shell .logs-header::after {
+  content: none !important;
+  display: none !important;
+}
+
+.app-shell .module-icon,
+.app-shell .section-icon,
+.app-shell .flow-icon,
+.app-shell .manual-icon,
+.app-shell .table-icon,
+.app-shell .log-icon,
+.app-shell .check-icon,
+.app-shell .model-orb {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.app-shell .module-icon,
+.app-shell .model-orb {
+  color: var(--accent) !important;
+}
+
+.app-shell .section-icon,
+.app-shell .flow-icon,
+.app-shell .manual-icon,
+.app-shell .table-icon,
+.app-shell .log-icon {
+  color: var(--icon) !important;
+}
+
+.app-shell .check-icon {
+  color: var(--amber) !important;
+}
+
+.app-shell .check-icon.ok {
+  color: var(--green) !important;
+}
+
+.app-shell .policy-page .policy-card {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.app-shell .policy-page .policy-icon {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--icon) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .policy-page .policy-card.red .policy-icon { color: var(--red) !important; }
+.app-shell .policy-page .policy-card.green .policy-icon { color: var(--green) !important; }
+.app-shell .policy-page .policy-card.amber .policy-icon { color: var(--amber) !important; }
+.app-shell .policy-page .policy-card.blue .policy-icon,
+.app-shell .policy-page .policy-card.violet .policy-icon { color: var(--accent) !important; }
+
+.app-shell .agent-page .plan-card {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  border-left-color: var(--card-tone) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .security-note,
+.app-shell .guardrail-note {
+  background: var(--surface-2) !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .module-kicker,
+.app-shell .module-hero .overline,
+.app-shell .panel-kicker,
+.app-shell .overline,
+.app-shell .eyebrow,
+.app-shell .page-breadcrumb > span:first-child,
+.app-shell .page-kicker {
+  color: var(--accent) !important;
+}
+
+.app-shell .page-header h1,
+.app-shell .module-hero h2,
+.app-shell .module-hero-main h2 {
+  color: var(--text) !important;
+  text-shadow: none !important;
+}
+
+.app-shell .kpi-top .el-icon {
+  color: var(--icon) !important;
+  filter: none !important;
+}
+
+.app-shell .overview-page .pipeline-node .node-icon {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Controls use the single product blue only for direct action and selection. */
+.app-shell .el-button,
+.app-shell .page-meta button {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-button--primary:not(.is-text):not(.el-button--text) {
+  color: #ffffff !important;
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-button--primary:not(.is-text):not(.el-button--text):hover {
+  color: #ffffff !important;
+  background: var(--accent-2) !important;
+  border-color: var(--accent-2) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.app-shell .el-button--primary.is-plain,
+.app-shell .el-button--primary.el-button--plain {
+  color: var(--accent) !important;
+  background: transparent !important;
+  border-color: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-button.is-text,
+.app-shell .el-button--text,
+.app-shell .page-meta button,
+.app-shell .link-btn {
+  color: var(--accent) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-button.is-text:hover,
+.app-shell .el-button--text:hover,
+.app-shell .page-meta button:hover,
+.app-shell .link-btn:hover {
+  color: var(--accent-2) !important;
+  background: var(--surface-2) !important;
+}
+
+.app-shell .page-meta button > .fluent-icon {
+  margin-right: 5px;
+}
+
+.app-shell .el-input__wrapper,
+.app-shell .el-select__wrapper,
+.app-shell .el-textarea__inner,
+.app-shell .el-input-number {
+  background: var(--surface) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 0 0 1px var(--border) inset !important;
+}
+
+.app-shell .el-input__wrapper:hover,
+.app-shell .el-select__wrapper:hover,
+.app-shell .el-input-number:hover {
+  box-shadow: 0 0 0 1px var(--border-strong) inset !important;
+}
+
+.app-shell .el-input__wrapper.is-focus,
+.app-shell .el-select__wrapper.is-focused,
+.app-shell .el-textarea__inner:focus,
+.app-shell .el-input-number.is-focus {
+  box-shadow: var(--ui-focus), 0 0 0 1px var(--accent) inset !important;
+}
+
+.app-shell .el-tag--success,
+.app-shell .el-tag--warning,
+.app-shell .el-tag--danger,
+.app-shell .el-tag--primary,
+.app-shell .el-tag--info {
+  --el-tag-bg-color: transparent !important;
+  background: transparent !important;
+}
+
+.app-shell .el-tag--success {
+  --el-tag-border-color: var(--green) !important;
+  --el-tag-text-color: var(--green) !important;
+  color: var(--green) !important;
+}
+
+.app-shell .el-tag--warning {
+  --el-tag-border-color: var(--amber) !important;
+  --el-tag-text-color: var(--amber) !important;
+  color: var(--amber) !important;
+}
+
+.app-shell .el-tag--danger {
+  --el-tag-border-color: var(--red) !important;
+  --el-tag-text-color: var(--red) !important;
+  color: var(--red) !important;
+}
+
+.app-shell .el-tag--primary,
+.app-shell .el-tag--info {
+  --el-tag-border-color: var(--accent) !important;
+  --el-tag-text-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+.app-shell .el-switch {
+  --el-switch-on-color: var(--accent) !important;
+  --el-switch-off-color: var(--border-strong) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-radio-button__inner {
+  color: var(--text-2) !important;
+  background: var(--surface) !important;
+  border-color: var(--border-strong) !important;
+}
+
+.app-shell .el-radio-button.is-active .el-radio-button__inner,
+.app-shell .el-radio-button__inner:hover,
+.app-shell .el-radio-button__original-radio:checked + .el-radio-button__inner {
+  color: #ffffff !important;
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-tabs__item.is-active {
+  color: var(--accent) !important;
+}
+
+.app-shell .el-tabs__active-bar {
+  background: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .el-table {
+  --el-table-bg-color: var(--surface);
+  --el-table-tr-bg-color: var(--surface);
+  --el-table-header-bg-color: var(--surface-2);
+  --el-table-row-hover-bg-color: var(--surface-2);
+  --el-table-border-color: var(--border);
+  color: var(--text-2) !important;
+}
+
+.app-shell .el-table th.el-table__cell {
+  background: var(--surface-2) !important;
+  color: var(--text-3) !important;
+  border-bottom-color: var(--border) !important;
+}
+
+.app-shell .el-table td.el-table__cell {
+  border-bottom-color: var(--border) !important;
+}
+
+.app-shell .el-table .el-table__row:hover > td.el-table__cell {
+  background: var(--surface-2) !important;
+}
+
+.app-shell .el-dialog,
+.app-shell .el-message-box,
+body[data-theme="light"] .el-dialog,
+body[data-theme="light"] .el-message-box,
+body[data-theme="dark"] .el-dialog,
+body[data-theme="dark"] .el-message-box {
+  border-color: var(--border-strong) !important;
+  border-radius: 8px !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.app-shell .assistant-markdown pre,
+.app-shell .md pre,
+.app-shell .log-pre {
+  border-color: var(--border) !important;
+  background: #0f0f0f !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 800px) {
+  .app-shell .nav-icon,
+  .app-shell .side-nav .nav-icon {
+    flex-basis: 20px;
+  }
+}
+
+/* Fluent icon geometry ----------------------------------------------------
+ * View chunks previously gave their child Element Plus icons their own white
+ * color and font size.  That wins after an async route stylesheet loads, so
+ * use the application root as the final authority for both themes.
+ */
+#app .app-shell .module-icon,
+#app .app-shell .model-orb,
+#app .app-shell .log-icon,
+#app .app-shell .section-icon,
+#app .app-shell .flow-icon,
+#app .app-shell .policy-icon,
+#app .app-shell .manual-icon,
+#app .app-shell .table-icon,
+#app .app-shell .node-icon,
+#app .app-shell .check-icon {
+  display: inline-grid !important;
+  place-items: center !important;
+  line-height: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Hero and module marks: one 40 / 24px tier on every route. */
+#app .app-shell .module-icon,
+#app .app-shell .model-orb,
+#app .app-shell .log-icon {
+  --console-icon-glyph: 24px;
+  flex: 0 0 40px !important;
+  inline-size: 40px !important;
+  block-size: 40px !important;
+  color: var(--accent) !important;
+}
+
+/* Card headings and management affordances: one 32 / 18px tier. */
+#app .app-shell .section-icon,
+#app .app-shell .flow-icon,
+#app .app-shell .policy-icon,
+#app .app-shell .manual-icon,
+#app .app-shell .table-icon {
+  --console-icon-glyph: 18px;
+  flex: 0 0 32px !important;
+  inline-size: 32px !important;
+  block-size: 32px !important;
+  color: var(--icon) !important;
+}
+
+/* Operational icons retain their semantic meaning while using fixed geometry. */
+#app .app-shell .node-icon {
+  --console-icon-glyph: 20px;
+  flex: 0 0 32px !important;
+  inline-size: 32px !important;
+  block-size: 32px !important;
+}
+
+#app .app-shell .check-icon {
+  --console-icon-glyph: 18px;
+  flex: 0 0 28px !important;
+  inline-size: 28px !important;
+  block-size: 28px !important;
+  color: var(--amber) !important;
+}
+
+#app .app-shell .check-icon.ok {
+  color: var(--green) !important;
+}
+
+/* Do not let a route stylesheet turn the actual SVG white or resize it. */
+#app .app-shell .module-icon > .el-icon,
+#app .app-shell .model-orb > .el-icon,
+#app .app-shell .log-icon > .el-icon,
+#app .app-shell .section-icon > .el-icon,
+#app .app-shell .flow-icon > .el-icon,
+#app .app-shell .policy-icon > .el-icon,
+#app .app-shell .manual-icon > .el-icon,
+#app .app-shell .table-icon > .el-icon,
+#app .app-shell .node-icon > .el-icon,
+#app .app-shell .check-icon > .el-icon {
+  inline-size: var(--console-icon-glyph) !important;
+  block-size: var(--console-icon-glyph) !important;
+  font-size: var(--console-icon-glyph) !important;
+  color: inherit !important;
+}
+
+#app .app-shell .module-icon > .el-icon > svg,
+#app .app-shell .model-orb > .el-icon > svg,
+#app .app-shell .log-icon > .el-icon > svg,
+#app .app-shell .section-icon > .el-icon > svg,
+#app .app-shell .flow-icon > .el-icon > svg,
+#app .app-shell .policy-icon > .el-icon > svg,
+#app .app-shell .manual-icon > .el-icon > svg,
+#app .app-shell .table-icon > .el-icon > svg,
+#app .app-shell .node-icon > .el-icon > svg,
+#app .app-shell .check-icon > .el-icon > svg {
+  inline-size: 100% !important;
+  block-size: 100% !important;
+}
+
+/* KPI and command icons do not define a separate visual scale. */
+#app .app-shell .overview-page .kpi-top > .el-icon,
+#app .app-shell .el-button > .el-icon,
+#app .app-shell .el-tag > .el-icon,
+#app .app-shell .link-btn > .el-icon {
+  inline-size: 16px !important;
+  block-size: 16px !important;
+  font-size: 16px !important;
+  color: inherit !important;
+}
+
+#app .app-shell .overview-page .kpi-top > .el-icon {
+  flex: 0 0 16px !important;
+  color: var(--icon) !important;
+}
+
+/* Strict neutral overview surfaces ----------------------------------------
+ * The overview owns several historical local effects (pastel tracks, status
+ * halos and a blue/green meter).  In the white theme these must not become
+ * decorative surfaces: keep white/gray for structure and reserve color for
+ * the data marks themselves.
+ */
+html[data-theme="light"],
+body[data-theme="light"],
+#app .app-shell:not(.dark) {
+  --bg: #ffffff !important;
+  --surface: #ffffff !important;
+  --surface-2: #f4f4f4 !important;
+}
+
+#app .app-shell .overview-page .overview-intro,
+#app .app-shell .overview-page .kpi-card,
+#app .app-shell .overview-page .performance-card,
+#app .app-shell .overview-page .panel,
+#app .app-shell .overview-page .service-strip,
+#app .app-shell .overview-page .model-main,
+#app .app-shell .overview-page .model-lines,
+#app .app-shell .overview-page .engine-footer,
+#app .app-shell .overview-page .history-timeline {
+  background-color: var(--surface) !important;
+  background-image: none !important;
+}
+
+#app .app-shell .overview-page .meter,
+#app .app-shell .overview-page .health-bar,
+#app .app-shell .overview-page .timeline-track {
+  background-color: var(--surface-2) !important;
+  background-image: none !important;
+}
+
+#app .app-shell .overview-page .meter > i {
+  background: var(--accent) !important;
+  background-image: none !important;
+}
+
+#app .app-shell .overview-page .pipeline-node .node-icon {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+#app .app-shell .overview-page .model-status-dot,
+#app .app-shell .overview-page .service-item > i {
+  box-shadow: none !important;
+}
+
+#app .app-shell .overview-page .donut::after {
+  background: var(--surface) !important;
+}
+
+#app .app-shell .overview-page .el-select {
+  --el-border-color: var(--border) !important;
+  --el-border-color-hover: var(--border-strong) !important;
 }

@@ -2,7 +2,7 @@
   <section class="whitelist-page">
     <section class="card intro-card module-hero">
       <div class="module-hero-main">
-        <span class="module-icon"><el-icon><CircleCheck /></el-icon></span>
+        <span class="module-icon"><FluentIcon name="whitelist" :size="24" /></span>
         <div>
           <span class="module-kicker">GLOBAL EXEMPTION</span>
           <h2>白名单用户完全旁路</h2>
@@ -26,33 +26,33 @@
       </div>
 
       <div class="manual-body">
-        <div class="manual-primary">
-          <label class="field-label" for="whitelist-user-id">Telegram 用户 ID <span>必填</span></label>
-          <el-input id="whitelist-user-id" v-model="form.userId" class="id-input" size="large" placeholder="例如 12345" clearable @keyup.enter="add">
-            <template #prefix><span class="input-prefix">ID</span></template>
-          </el-input>
-          <p class="field-help">可在 Telegram 用户信息或 /id 命令中查看。</p>
-        </div>
+        <div class="manual-fields fluent-control-row fluent-control-row--large">
+          <div class="manual-primary form-field">
+            <label class="field-label" for="whitelist-user-id">Telegram 用户 ID <span>必填</span></label>
+            <el-input id="whitelist-user-id" v-model="form.userId" class="id-input" size="large" placeholder="例如 123456789" clearable @keyup.enter="add">
+              <template #prefix><span class="input-prefix">ID</span></template>
+            </el-input>
+            <p class="field-help">可在 Telegram 用户信息或 /id 命令中查看。</p>
+          </div>
 
-        <div class="manual-optional">
-          <div class="optional-head"><span>可选资料</span><small>仅用于后台识别，不影响白名单判定</small></div>
-          <div class="optional-grid">
-            <div class="form-field">
-              <label class="field-label" for="whitelist-name">姓名</label>
-              <el-input id="whitelist-name" v-model="form.name" placeholder="例如 张三" clearable @keyup.enter="add" />
-            </div>
-            <div class="form-field">
-              <label class="field-label" for="whitelist-username">用户名</label>
-              <el-input id="whitelist-username" v-model="form.username" placeholder="不含 @" clearable @keyup.enter="add">
-                <template #prefix><span class="username-prefix">@</span></template>
-              </el-input>
-            </div>
+          <div class="form-field">
+            <label class="field-label" for="whitelist-name">姓名 <small>可选</small></label>
+            <el-input id="whitelist-name" v-model="form.name" size="large" placeholder="例如 张三" clearable @keyup.enter="add" />
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="whitelist-username">用户名 <small>可选</small></label>
+            <el-input id="whitelist-username" v-model="form.username" size="large" placeholder="不含 @" clearable @keyup.enter="add">
+              <template #prefix><span class="username-prefix">@</span></template>
+            </el-input>
+          </div>
+
+          <div class="form-field manual-action-field">
+            <span class="field-label" aria-hidden="true">操作</span>
+            <el-button class="add-button" type="primary" size="large" :loading="saving" @click="add"><el-icon><Plus /></el-icon>加入白名单</el-button>
           </div>
         </div>
-
-        <div class="manual-actions">
-          <el-button class="add-button" type="primary" size="large" :loading="saving" @click="add"><el-icon><Plus /></el-icon>加入白名单</el-button>
-        </div>
+        <p class="manual-optional-note">姓名和用户名仅用于后台识别，不影响白名单判定。</p>
       </div>
 
       <div class="manual-note"><el-icon><InfoFilled /></el-icon><span>管理员自动条目由每周扫描维护；手工条目可在列表中移除。</span></div>
@@ -77,7 +77,7 @@
           <el-button class="table-refresh" text @click="load"><el-icon><Refresh /></el-icon>刷新</el-button>
         </div>
       </div>
-      <div class="table-scroll">
+      <div class="table-scroll desktop-table-shell">
         <el-table v-loading="loading" class="entries-table" :data="entries" size="small" stripe>
           <el-table-column prop="userId" label="用户 ID" width="150" />
           <el-table-column label="身份" min-width="190">
@@ -106,6 +106,22 @@
           <template #empty><div class="empty">暂无白名单条目；下一次管理员扫描后会自动出现。</div></template>
         </el-table>
       </div>
+      <div v-if="entries.length" class="mobile-cards whitelist-mobile-list">
+        <article v-for="entry in entries" :key="entry.userId" class="mobile-data-card whitelist-mobile-card">
+          <div class="mobile-card-head">
+            <div class="identity"><b>{{ entry.name || '未命名用户' }}</b><small v-if="entry.username">@{{ entry.username }}</small></div>
+            <span class="mobile-id">{{ entry.userId }}</span>
+          </div>
+          <div class="mobile-field"><span>来源</span><div class="source-tags"><el-tag v-if="entry.manual" size="small" type="warning">手工</el-tag><el-tag v-if="entry.adminGroups?.length" size="small" type="success">群管理员 {{ entry.adminGroups.length }} 群</el-tag></div></div>
+          <div class="mobile-field mobile-field-column"><span>管理员群组</span><small class="muted mobile-wrap-text">{{ entry.adminGroups?.length ? entry.adminGroups.join('、') : '—' }}</small></div>
+          <div class="mobile-field"><span>更新于</span><small class="muted">{{ formatTime(entry.updatedAt) }}</small></div>
+          <div class="mobile-card-actions whitelist-mobile-actions">
+            <span v-if="!entry.manual" class="entry-state auto-state"><el-icon><Refresh /></el-icon>自动维护</span>
+            <template v-else><span class="entry-state manual-state"><el-icon><EditPen /></el-icon>手工条目</span><el-button class="entry-remove" text type="danger" :loading="saving" @click="remove(entry.userId)"><el-icon><Delete /></el-icon>移除手工白名单</el-button></template>
+          </div>
+        </article>
+      </div>
+      <el-empty v-else class="mobile-empty" description="暂无白名单条目" :image-size="56" />
     </section>
   </section>
 </template>
@@ -114,6 +130,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { api } from '../api'
+import FluentIcon from '../components/FluentIcon.vue'
 
 const entries = ref([]), loading = ref(false), saving = ref(false)
 const form = ref({ userId: '', name: '', username: '' })
@@ -151,20 +168,20 @@ onMounted(load)
 .manual-title p{font-size:calc(11px * var(--ui-font-scale, 1));line-height:1.4;color:var(--text-3);margin:0}
 .manual-badge{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;color:var(--accent)!important;background:var(--accent-soft)!important;border-color:var(--border-strong)!important}
 .manual-badge .el-icon{font-size:calc(13px * var(--ui-font-scale, 1))}
-.manual-body{display:grid;grid-template-columns:minmax(220px,.82fr) minmax(360px,1.55fr) auto;gap:22px;align-items:end;padding:20px}
-.field-label{display:flex;align-items:center;gap:7px;margin:0 0 8px;color:var(--text-2);font-size:calc(11px * var(--ui-font-scale, 1));font-weight:650;line-height:1.2}
+.manual-body{display:grid;gap:10px;padding:20px}
+.manual-fields{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.84fr) minmax(0,.92fr) minmax(136px,auto);gap:14px}
+.form-field{min-width:0}
+.field-label{display:flex;align-items:center;min-height:var(--lineHeightBase200);gap:7px;margin:0 0 8px;color:var(--text-2);font-size:calc(11px * var(--ui-font-scale, 1));font-weight:650;line-height:1.2}
 .field-label span{color:var(--red);font-size:calc(10px * var(--ui-font-scale, 1));font-weight:500}
-.id-input :deep(.el-input__wrapper){min-height:42px;background:var(--accent-soft)!important;box-shadow:0 0 0 1px var(--accent) inset!important}
+.field-label small{color:var(--text-3);font-size:calc(10px * var(--ui-font-scale, 1));font-weight:500}
+.id-input :deep(.el-input__wrapper){min-height:var(--el-component-size-large);background:var(--accent-soft)!important;box-shadow:0 0 0 1px var(--accent) inset!important}
 .input-prefix{color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:calc(10px * var(--ui-font-scale, 1));font-weight:800;letter-spacing:.3px}
 .field-help{margin:7px 0 0;color:var(--text-3);font-size:calc(10px * var(--ui-font-scale, 1));line-height:1.4}
-.optional-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}
-.optional-head span{color:var(--text-2);font-size:calc(11px * var(--ui-font-scale, 1));font-weight:650}
-.optional-head small{color:var(--text-3);font-size:calc(10px * var(--ui-font-scale, 1))}
-.optional-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form-field .field-label{font-weight:500}
 .username-prefix{color:var(--text-3);font-size:calc(13px * var(--ui-font-scale, 1))}
-.manual-actions{display:flex;justify-content:flex-end}
-.add-button{min-width:136px;min-height:42px;box-shadow:0 7px 16px color-mix(in srgb,var(--accent) 18%,transparent)}
+.manual-action-field .field-label{color:var(--text-3)}
+.add-button{width:100%;min-width:136px;min-height:var(--el-component-size-large);box-shadow:0 7px 16px color-mix(in srgb,var(--accent) 18%,transparent)}
+.manual-optional-note{margin:0;color:var(--text-3);font-size:calc(10px * var(--ui-font-scale, 1));line-height:1.4}
 .manual-note{display:flex;align-items:center;gap:8px;padding:11px 20px;background:var(--surface-2);border-top:1px solid var(--border);color:var(--text-3);font-size:calc(10px * var(--ui-font-scale, 1));line-height:1.4}
 .manual-note .el-icon{flex:0 0 auto;color:var(--accent);font-size:calc(14px * var(--ui-font-scale, 1))}
 .table-card{overflow:hidden}
@@ -200,8 +217,8 @@ onMounted(load)
 .entry-remove .el-icon{font-size:calc(12px * var(--ui-font-scale, 1))}
 .muted{font-size:calc(11px * var(--ui-font-scale, 1));color:var(--text-3)}
 .empty{padding:28px;color:var(--text-3);font-size:calc(12px * var(--ui-font-scale, 1))}
-@media(max-width:1050px){.manual-body{grid-template-columns:1fr 1fr}.manual-actions{grid-column:1/-1;justify-content:flex-end}}
+@media(max-width:1050px){.manual-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.manual-action-field{justify-self:end}.manual-action-field .add-button{width:auto}}
 @media(max-width:900px){.intro-card{display:block}.intro-card .el-tag{margin-top:14px}}
 @media(max-width:900px){.table-header{align-items:flex-start;flex-direction:column}.table-tools{width:100%;justify-content:space-between}}
-@media(max-width:600px){.manual-header{align-items:flex-start;padding:16px}.manual-badge{margin-top:2px}.manual-body{grid-template-columns:1fr;gap:17px;padding:17px 16px}.manual-actions{grid-column:auto}.add-button{width:100%}.manual-note{align-items:flex-start;padding:11px 16px}.optional-head{display:block}.optional-head small{display:block;margin-top:4px}.optional-grid{grid-template-columns:1fr}.table-header{padding:16px}.table-title{align-items:flex-start}.table-title p{max-width:260px}.table-tools{gap:9px}.entry-summary{gap:7px}.table-scroll{margin:0 0 0}.entries-table{min-width:1120px}}
+@media(max-width:600px){.manual-header{align-items:flex-start;flex-direction:column;gap:10px;padding:16px}.manual-badge{margin-top:0}.manual-body{gap:14px;padding:17px 16px}.manual-fields{grid-template-columns:1fr;gap:14px}.manual-action-field{justify-self:stretch}.manual-action-field .add-button{width:100%}.manual-note{align-items:flex-start;padding:11px 16px}.table-header{padding:16px}.table-title{align-items:flex-start}.table-title p{max-width:260px}.table-tools{gap:9px}.entry-summary{gap:7px}.table-scroll{margin:0 0 0}.entries-table{min-width:1120px}}
 </style>

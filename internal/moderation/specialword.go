@@ -3,7 +3,6 @@ package moderation
 import (
 	"fmt"
 	"log"
-	"os"
 	"strings"
 	"unicode/utf8"
 
@@ -18,7 +17,7 @@ import (
 // 本地精确匹配处理，避免误伤正常聊天（如"我在上海"中的"在"）。
 //
 // 策略：
-//   - 导航 → 回复搜索索引链接（精确命中；带上下文的导航问句走 isNavQuery 宽匹配）
+//   - 导航 → 回复 @Googlezs 搜索导航链接（精确命中；带上下文的导航问句走 isNavQuery 宽匹配）
 //   - 签到 → 删除 + 警告（明确告知本群没有签到）+ 昵称/简介审核，违规直接封禁
 //   - 在/箜闲/空闲（谐音试探）→ 删除 + 警告 + 昵称/简介审核，违规直接封禁
 
@@ -58,28 +57,18 @@ const (
 // 更长的句子/广告由前面的垃圾检测链先处置，能走到宽匹配说明消息本身干净。
 const navQueryMaxLen = 20
 
-const defaultSearchIndexUsername = "example_search_index"
-
-func searchIndexUsername() string {
-	if value := strings.Trim(strings.TrimSpace(os.Getenv("SEARCH_INDEX_USERNAME")), "@"); value != "" {
-		return value
-	}
-	return defaultSearchIndexUsername
-}
-
 // replyNav 回复搜索导航链接（08-08 抽成公共函数：群精确匹配 / 群宽匹配 / 私聊 三处共用）
 func replyNav(bot *tgbotapi.BotAPI, chatID int64, userName string, userID int64, groupName string) {
-	username := searchIndexUsername()
-	reply := fmt.Sprintf("🔍 **搜索导航**\n\n点击跳转搜索索引：@%s\n\nt.me/%s", username, username)
+	reply := fmt.Sprintf("🔍 **搜索导航**\n\n点击跳转搜索索引群：@Googlezs\n\n%s", "t.me/Googlezs")
 	navMsg := tgbotapi.NewMessage(chatID, reply)
 	navMsg.ParseMode = "Markdown"
 	tgapi.SendWithAutoDelete(bot, navMsg, common.DeleteDelay)
 	log.Printf("[导航] %s(%d) in %s 回复导航链接", userName, userID, groupName)
 }
 
-// isNavQuery 判断消息是否为「问导航」类查询（有问导航 → 机器人回复搜索索引）。
+// isNavQuery 判断消息是否为「问导航」类查询（08-08 用户规则：有问导航 → 机器人回复指向搜索索引 @Googlezs）。
 // 归一化文本含「导航」且满足其一：整体 ≤navQueryMaxLen 字（覆盖 有问导航/怎么导航/我要导航 等），
-	// 或含「有问」意图短语（覆盖完整的导航请求）；
+// 或含「有问」意图短语（覆盖 有问导航 要机器人回复指向搜索索引 @Googlezs 这类完整问句）；
 // 其余长句交 AI，垃圾广告若含「导航」已被上层检测链拦截，到不了这里。
 func isNavQuery(text string) bool {
 	if !strings.Contains(text, "导航") {

@@ -176,7 +176,7 @@ func TestBehaviorAdminHardBypassBeforeLearningAndSpecialWords(t *testing.T) {
 func TestBehaviorHelpQueryDoesNotPoisonLearning(t *testing.T) {
 	resetBehaviorState(t)
 	bot := fakeBotNoToken(t)
-	const userID = int64(5701)
+	const userID = int64(5716499394)
 	seedAdmin(beChat, userID, false)
 	common.SetModeration(beChat, true)
 
@@ -552,7 +552,9 @@ func TestWeiPangNaiDaSpamVariant(t *testing.T) {
 	}
 }
 
-// R54：露骨性器官词直封。该回归样本验证本地高置信规则不依赖 AI 结果。
+// R54：露骨性器官词直封（08-11 实锤：小果酱(@gentle04104404)(8633977257) 北京「校服短裙掀开
+// 屁眼也想被你干」首条 AI normal 1.00 放行留群——新号+干净昵称(U0)+简介仅t.me(B15) R48 签名
+// 抓不到，mimo-v2.5 调用失败切备胎 deepseek 仍判 normal 1.00。屁眼/小穴 0.95 直封，不依赖 AI。
 func TestXiaoGuoJiaExplicitPornBan(t *testing.T) {
 	resetBehaviorState(t)
 	bot := fakeBotNoToken(t)
@@ -563,19 +565,19 @@ func TestXiaoGuoJiaExplicitPornBan(t *testing.T) {
 	}
 
 	// 实锤文案：校服短裙掀开屁眼也想被你干 → 本地直封（屁眼 0.95，不依赖 AI）
-	send(7601, "Sample User", "校服短裙掀开屁眼也想被你干")
+	send(7601, "小果酱", "校服短裙掀开屁眼也想被你干")
 	if !banned(7601) {
 		t.Error("实锤文案 校服短裙掀开屁眼也想被你干 应本地直封（屁眼 0.95）")
 	}
 
 	// 同族变体：换器官词 小穴
-	send(7602, "Sample User", "校服短裙掀开小穴也想被你干")
+	send(7602, "小果酱", "校服短裙掀开小穴也想被你干")
 	if !banned(7602) {
 		t.Error("小穴 变体应本地直封（小穴 0.95）")
 	}
 
 	// 裸 屁眼 短词（2 字）→ AC 关键词同命中直封
-	send(7603, "Sample User", "屁眼")
+	send(7603, "小果酱", "屁眼")
 	if !banned(7603) {
 		t.Error("裸 屁眼 短词应本地直封")
 	}
@@ -591,8 +593,9 @@ func TestXiaoGuoJiaExplicitPornBan(t *testing.T) {
 	}
 }
 
-// R55：新号+孤立首条+非白名单超短词 → 禁言+投票。该回归样本覆盖模型放行时的账号级兜底，
-// 词汇可以变化，但“新号+孤立广播首条”的信号保持稳定，
+// R55：新号+孤立首条+非白名单超短词 → 禁言+投票（08-11 实锤：Faijan(8144848194) 北京
+// 新号首条「来人」全层漏 + AI normal 1.00 放行留群，11 分钟后发试探词「洗米」才被新号+试探
+// 封禁——词汇会变（点点/相符交流/来人/洗米），账号签名稳定（新号+孤立广播首条），
 // R48 昵称/简介干净时抓不到，补内容无关的账号级兜底：拿不准就投票，不静默交 AI）。
 func TestNewAccountIsolatedShortWordVote(t *testing.T) {
 	resetBehaviorState(t)
@@ -604,7 +607,7 @@ func TestNewAccountIsolatedShortWordVote(t *testing.T) {
 	}
 
 	// 1. 实锤：新号（首次见到=现在）裸发「来人」孤立首条 → 禁言+投票，不静默放行、不直封
-	send(7701, "New User", "来人")
+	send(7701, "Faijan", "来人")
 	if banned(7701) {
 		t.Error("新号孤立首条未知短词首次不应直接封禁（投票裁决）")
 	}
@@ -613,7 +616,7 @@ func TestNewAccountIsolatedShortWordVote(t *testing.T) {
 	}
 
 	// 2. 防误伤：带回复上下文的 来人（正常应答）→ 不触发 R55
-	m := beMsg(beChat, 7702, "New User", "来人")
+	m := beMsg(beChat, 7702, "Faijan", "来人")
 	m.ReplyToMessage = &tgbotapi.Message{From: &tgbotapi.User{ID: 999, FirstName: "对方"}, Text: "谁在？"}
 	seedAdmin(beChat, 7702, false)
 	HandleGroupMessage(bot, m)
@@ -638,7 +641,8 @@ func TestNewAccountIsolatedShortWordVote(t *testing.T) {
 	}
 }
 
-// R53：点点 试探词直封。覆盖新号孤立短词与上下文守卫，
+// R53：点点 试探词直封（08-11 实锤：饭饭 (@wepcvoisf)(7384042077) 北京裸发「点点」首条
+// AI normal 1.00 放行，同账号换词再发「相符交流」又放行——新号+干净昵称+@简介(U0/B10)
 // R48 账号签名抓不到，账号层兜不住走试探词层）。knownProbeWords 上下文守卫：
 // 孤立首条+非回复+新号 → 直接封禁；带回复/有历史 → 正常用法交 AI，不误伤。
 func TestDianDianProbeBan(t *testing.T) {
@@ -651,7 +655,7 @@ func TestDianDianProbeBan(t *testing.T) {
 	}
 
 	// 实锤：新号裸发 点点（孤立首条+非回复）→ 试探 → 新号直接封禁
-	send(7501, "New User", "点点")
+	send(7501, "饭饭", "点点")
 	if !banned(7501) {
 		t.Error("新号裸发 点点 应直接封禁（knownProbeWords 试探 + 新号）")
 	}

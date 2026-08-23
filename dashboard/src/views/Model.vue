@@ -1,7 +1,7 @@
 <template>
   <div class="model-page">
     <section class="model-hero card module-hero">
-      <div class="hero-copy module-hero-main"><div class="model-orb module-icon"><el-icon><Cpu /></el-icon></div><div><span class="module-kicker">UNIFIED MODEL CENTER</span><h2>统一模型配置</h2><p>渠道、模型目录和凭据由机器人统一持有；Agent 只引用模型，不接触 Token。</p></div></div>
+      <div class="hero-copy module-hero-main"><div class="model-orb module-icon"><FluentIcon name="model" :size="24" /></div><div><span class="module-kicker">UNIFIED MODEL CENTER</span><h2>统一模型配置</h2><p>渠道、模型目录和凭据由机器人统一持有；Agent 只引用模型，不接触 Token。</p></div></div>
       <div class="hero-stats"><div><b>{{ channels.length }}</b><small>渠道</small></div><div><b>{{ catalog.length }}</b><small>已发现模型</small></div><div><b>{{ enabledChannels.length }}</b><small>运行中</small></div><el-button size="small" :loading="loading" @click="loadModels"><el-icon><Refresh /></el-icon>刷新目录</el-button></div>
     </section>
 
@@ -33,13 +33,23 @@
 
     <section class="catalog-panel card">
       <div class="panel-head catalog-head"><div class="section-heading"><span class="section-icon"><el-icon><List /></el-icon></span><div><span class="panel-kicker">DISCOVERED CATALOG</span><b>自动获取的模型</b><small>目录由服务端定时刷新，也可以按渠道手动刷新；模型 ID 不包含任何凭据。</small></div></div><el-tag size="small" effect="plain">每 15 分钟自动刷新</el-tag></div>
-      <el-table :data="catalog" size="small" stripe>
-        <el-table-column prop="id" label="模型" min-width="230"><template #default="scope"><b class="model-id">{{ scope.row.id }}</b><small class="model-owner">{{ scope.row.ownedBy || '未声明提供方' }}</small></template></el-table-column>
-        <el-table-column label="渠道" min-width="150"><template #default="scope">{{ channelName(scope.row.channelId) }}</template></el-table-column>
-        <el-table-column label="能力" min-width="180"><template #default="scope"><span v-if="scope.row.capabilities?.length">{{ scope.row.capabilities.join(' · ') }}</span><span v-else class="muted">未声明</span></template></el-table-column>
-        <el-table-column label="上下文" width="110"><template #default="scope">{{ scope.row.contextWindow ? `${scope.row.contextWindow.toLocaleString()} tokens` : '—' }}</template></el-table-column>
-        <el-table-column label="最近发现" width="170"><template #default="scope">{{ formatTime(scope.row.lastSeenAt) }}</template></el-table-column>
-      </el-table>
+      <div class="desktop-table-shell">
+        <el-table :data="catalog" size="small" stripe>
+          <el-table-column prop="id" label="模型" min-width="230"><template #default="scope"><b class="model-id">{{ scope.row.id }}</b><small class="model-owner">{{ scope.row.ownedBy || '未声明提供方' }}</small></template></el-table-column>
+          <el-table-column label="渠道" min-width="150"><template #default="scope">{{ channelName(scope.row.channelId) }}</template></el-table-column>
+          <el-table-column label="能力" min-width="180"><template #default="scope"><span v-if="scope.row.capabilities?.length">{{ scope.row.capabilities.join(' · ') }}</span><span v-else class="muted">未声明</span></template></el-table-column>
+          <el-table-column label="上下文" width="110"><template #default="scope">{{ scope.row.contextWindow ? `${scope.row.contextWindow.toLocaleString()} tokens` : '—' }}</template></el-table-column>
+          <el-table-column label="最近发现" width="170"><template #default="scope">{{ formatTime(scope.row.lastSeenAt) }}</template></el-table-column>
+        </el-table>
+      </div>
+      <div v-if="catalog.length" class="mobile-cards model-catalog-mobile-list">
+        <article v-for="item in catalog" :key="`${item.channelId}-${item.id}`" class="mobile-data-card model-catalog-mobile-card">
+          <div class="mobile-card-head"><div><b class="model-id">{{ item.id }}</b><small class="model-owner">{{ item.ownedBy || '未声明提供方' }}</small></div><el-tag size="small" effect="plain">{{ channelName(item.channelId) }}</el-tag></div>
+          <div class="mobile-field mobile-field-column"><span>能力</span><small class="mobile-wrap-text">{{ item.capabilities?.length ? item.capabilities.join(' · ') : '未声明' }}</small></div>
+          <div class="mobile-field"><span>上下文</span><small>{{ item.contextWindow ? `${item.contextWindow.toLocaleString()} tokens` : '—' }}</small></div>
+          <div class="mobile-field"><span>最近发现</span><small>{{ formatTime(item.lastSeenAt) }}</small></div>
+        </article>
+      </div>
       <el-empty v-if="!catalog.length" description="请先添加渠道并获取模型目录" :image-size="48" />
     </section>
 
@@ -81,6 +91,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { api } from '../api'
+import FluentIcon from '../components/FluentIcon.vue'
 
 const loading = ref(false), saving = ref(false), dialog = ref(false), editingId = ref(''), discovering = ref(''), testing = ref(''), advancedChannelSections = ref([])
 const harnessDialog = ref(false), harnessSaving = ref(false), harnessEditingId = ref(''), harnessSections = ref([]), harnessToolsText = ref('')

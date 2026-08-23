@@ -355,8 +355,8 @@ func TestWendingProbeContext(t *testing.T) {
 	}
 }
 
-// 回归：点点 试探词 + 上下文守卫（合成新号样本：裸发点点后更换词语，
-// 账号级特征稳定但内容词汇变化）。
+// 回归：点点 试探词 + 上下文守卫（08-11 R53 用户实锤：饭饭 (@wepcvoisf) 北京裸发「点点」
+// 首条 AI normal 1.00 放行，同账号换词再发「相符交流」又放行——新号+干净昵称+@简介(U0/B10)
 // R48 账号签名抓不到，走试探词层；点点 单独正常（一点点/帮我点点），靠守卫区分孤立首条）
 func TestDianDianProbeContext(t *testing.T) {
 	// 1. 点点 判为试探候选 + 计入轮换统计
@@ -507,7 +507,9 @@ func TestNaiDaHomophoneVariant(t *testing.T) {
 	}
 }
 
-// 回归：高风险文案不能依赖 AI 才命中。屁眼/小穴 = 直白性器官词（母狗/约炮 同档），
+// 回归：08-11 R54 实锤漏网文案「校服短裙掀开屁眼也想被你干」——小果酱(@gentle04104404)
+// 北京首条被 AI 判 normal 1.00 放行留群（新号+U0+B15 t.me链接 R48 签名抓不到；mimo-v2.5
+// 调用失败切备胎 deepseek 仍判 normal 1.00）。屁眼/小穴 = 直白性器官词（母狗/约炮 同档），
 // 关键词层必须命中；校服短裙掀开X想被你干 家族由器官词锚定（词汇会变、器官词稳定）。
 func TestPiYanXiaoXueExplicitPorn(t *testing.T) {
 	// 1. 实锤文案精确命中（≥0.85 直封档）

@@ -3,7 +3,7 @@
     <section class="card words-card">
       <div class="words-head module-hero module-hero--compact">
         <div class="words-title module-hero-main">
-          <span class="words-icon module-icon"><el-icon><Collection /></el-icon></span>
+          <span class="words-icon module-icon"><FluentIcon name="words" :size="24" /></span>
           <div>
             <span class="module-kicker">RULE STRATEGY</span>
             <h2>审核词表</h2>
@@ -79,9 +79,9 @@
                   </el-button>
                 </div>
               </div>
-              <div class="table-hint"><el-icon><InfoFilled /></el-icon><span>窄屏可左右滑动表格，查看分类、置信度和操作。</span></div>
+              <div class="table-hint"><el-icon><InfoFilled /></el-icon><span>窄屏已切换为卡片布局，向下浏览即可编辑。</span></div>
 
-              <div v-if="filtered.length" class="keyword-table-wrap">
+              <div v-if="filtered.length" class="keyword-table-wrap desktop-table-shell">
                 <el-table v-loading="loading" class="keyword-table" :data="pagedKeywords" size="small" stripe>
                   <el-table-column label="关键词 / 模式" min-width="240">
                     <template #default="{ row }">
@@ -119,6 +119,19 @@
                 </el-table>
               </div>
 
+              <div v-if="filtered.length" class="mobile-cards keyword-mobile-list">
+                <article v-for="row in pagedKeywords" :key="row.pattern" class="mobile-data-card keyword-mobile-card">
+                  <div class="mobile-card-head">
+                    <span class="mobile-card-index">关键词规则</span>
+                    <el-tag :type="tierType(row.confidence)" size="small" effect="light">{{ tierLabel(row.confidence) }}</el-tag>
+                  </div>
+                  <label class="mobile-field mobile-field-column"><span>关键词 / 模式</span><el-input v-model="row.pattern" class="pattern-input" placeholder="输入关键词或匹配模式" @blur="trimPattern(row)" /></label>
+                  <label class="mobile-field mobile-field-column"><span>分类</span><el-select v-model="row.category" class="category-input"><el-option label="广告 / 引流" value="ad" /><el-option label="色情 / 招嫖" value="porn" /></el-select></label>
+                  <label class="mobile-field mobile-field-column"><span>置信度</span><div class="confidence-cell"><el-input-number v-model="row.confidence" :min="0" :max="1" :step="0.05" :precision="2" controls-position="right" /><span>{{ toPercent(row.confidence) }}</span></div></label>
+                  <el-button class="mobile-card-danger" size="small" type="danger" text @click="remove(row)"><el-icon><Delete /></el-icon>删除这条规则</el-button>
+                </article>
+              </div>
+
               <el-empty v-else-if="!loading" class="table-empty" description="没有匹配的关键词" :image-size="72">
                 <el-button v-if="hasFilters" size="small" @click="clearFilters">清空筛选</el-button>
                 <el-button v-else type="primary" size="small" plain @click="add">新增第一条关键词</el-button>
@@ -131,7 +144,7 @@
                   v-model:page-size="pageSize"
                   :page-sizes="[15, 30, 50]"
                   :total="filtered.length"
-                  layout="sizes, prev, pager, next"
+                  layout="total, prev, pager, next"
                   background
                   small
                 />
@@ -208,6 +221,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { api } from '../api'
 import TagEditor from '../components/TagEditor.vue'
+import FluentIcon from '../components/FluentIcon.vue'
 
 const tab = ref('kw')
 const kws = ref([])
@@ -458,7 +472,7 @@ onUnmounted(() => window.removeEventListener('dashboard-refresh', load))
   .rule-stats { justify-content: flex-start; }
   .editor-grid { grid-template-columns: 1fr; }
   .table-hint { display: flex; }
-  .keyword-table-wrap { overflow-x: auto; }
+  .keyword-table-wrap { overflow: visible; }
   .keyword-table { min-width: 770px; }
   .table-footer { align-items: flex-start; flex-direction: column; }
   .table-footer :deep(.el-pagination) { margin-left: 0; }

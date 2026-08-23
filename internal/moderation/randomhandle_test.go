@@ -26,7 +26,7 @@ func TestUsernameScoreRandomHandle(t *testing.T) {
 		{"下划线拼音", "小美 (@xiao_ming_88)", 0},
 		{"短handle", "阿强 (@ab12)", 0}, // <8 位
 		{"无handle", "老王", 0},
-		{"纯数字handle", "小刚 (@1234567)", 0}, // 全数字不判随机（isAllDigits 另计）
+		{"纯数字handle", "小刚 (@123456789)", 0}, // 全数字不判随机（isAllDigits 另计）
 	}
 	for _, c := range cases {
 		u, reasons := usernameScore(c.userName)
@@ -75,7 +75,7 @@ func TestIsRandomHandle(t *testing.T) {
 			t.Errorf("%q 应判随机", h)
 		}
 	}
-	normal := []string{"zhangming", "zhangming2024", "happy88", "xiao_ming_88", "ab12", "wang123456", "testuser1", "1234567"}
+	normal := []string{"zhangming", "zhangming2024", "happy88", "xiao_ming_88", "ab12", "wang123456", "testuser1", "123456789"}
 	for _, h := range normal {
 		if isRandomHandle(h) {
 			t.Errorf("%q 不应判随机（防误杀）", h)

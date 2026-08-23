@@ -57,6 +57,26 @@ func TestAdminCacheNonAdminCap(t *testing.T) {
 	}
 }
 
+func TestAdminCachePrunesUnmanagedGroups(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "admin_cache.json")
+	t.Setenv("ADMIN_CACHE_PATH", path)
+	adminCacheInst.mu.Lock()
+	adminCacheInst.byChat = map[int64]map[int64]bool{
+		100: {1: true},
+		200: {2: true},
+	}
+	adminCacheInst.mu.Unlock()
+
+	adminCacheInst.pruneGroups(map[int64]struct{}{100: {}})
+	adminCacheInst.mu.RLock()
+	_, kept := adminCacheInst.byChat[100]
+	_, removed := adminCacheInst.byChat[200]
+	adminCacheInst.mu.RUnlock()
+	if !kept || removed {
+		t.Fatalf("cache should retain only managed groups: kept=%v removed=%v", kept, removed)
+	}
+}
+
 func TestAdminCacheRefreshMerge(t *testing.T) {
 	adminCacheInst.mu.Lock()
 	adminCacheInst.byChat = map[int64]map[int64]bool{}

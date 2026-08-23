@@ -291,6 +291,27 @@ func (c *adminCache) refreshChat(bot *tgbotapi.BotAPI, chatID int64) {
 	}
 }
 
+// pruneGroups removes cache entries for groups that are no longer managed.
+// A failed Telegram refresh retains the current group's cache; this method
+// only removes groups excluded by the authoritative local config snapshot.
+func (c *adminCache) pruneGroups(keep map[int64]struct{}) {
+	c.mu.Lock()
+	removed := false
+	for chatID := range c.byChat {
+		if _, ok := keep[chatID]; ok {
+			continue
+		}
+		delete(c.byChat, chatID)
+		removed = true
+	}
+	c.mu.Unlock()
+	if removed {
+		if err := c.persist(); err != nil {
+			log.Printf("[管理员缓存] 清理非托管群快照失败: %v", err)
+		}
+	}
+}
+
 func adminCacheRuntimeSnapshot() AdminCacheRuntime {
 	adminCacheInst.mu.RLock()
 	groups := len(adminCacheInst.byChat)
@@ -312,10 +333,22 @@ func formatAdminCacheTime(unix int64) string {
 // RefreshAdminCacheOnce 立即扫描所有托管群的管理员并持久化缓存。
 // 除启动和每周定时任务外，管理端/测试也可显式触发一次，避免重复实现扫描逻辑。
 func RefreshAdminCacheOnce(bot *tgbotapi.BotAPI) {
-	if bot == nil || common.GetConfig() == nil {
+	if bot == nil {
 		return
 	}
-	groups := common.GetConfig().ManagedGroups
+	cfg := common.GetConfig()
+	if cfg == nil {
+		return
+	}
+	groups := cfg.ManagedGroups
+	keep := make(map[int64]struct{}, len(groups))
+	for _, group := range groups {
+		keep[group.ID] = struct{}{}
+	}
+	adminCacheInst.pruneGroups(keep)
+	if err := whitelist.PruneAdminGroups(keep); err != nil {
+		log.Printf("[白名单] 清理非托管群自动来源失败: %v", err)
+	}
 	for _, g := range groups {
 		adminCacheInst.refreshChat(bot, g.ID)
 	}

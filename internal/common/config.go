@@ -28,8 +28,8 @@ type Config struct {
 	// AIFallbackModels 备用 AI 模型列表（AI_MODEL_FALLBACK 环境变量，逗号分隔，08-07）：
 	// 主模型调用失败（网络错误/HTTP 非 2xx/超时/响应解析失败）时按顺序回退重试。
 	AIFallbackModels []string `json:"-"`
-	// OwnerID 机器人主人 Telegram ID（08-06）：配置后机器人只在其主人也在的群里运行，
-	// 拉进主人不在的群立即退出（配合 ManagedGroups 白名单双重校验）。0 = 仅白名单校验。
+	// OwnerID 机器人主人 Telegram ID：配置后机器人只在主人仍在且为 creator/administrator 的群里运行，
+	// 主人降权、离群或不满足管理员条件时退出（配合 ManagedGroups 白名单双重校验）。0 = 仅白名单校验。
 	OwnerID int64 `json:"owner_id"`
 }
 

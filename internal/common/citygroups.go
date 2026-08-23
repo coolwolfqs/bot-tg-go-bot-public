@@ -13,9 +13,23 @@ type CityGroup struct {
 	Icon     string
 }
 
-// CityGroups 城市群 @用户名清单（欢迎词跳转用）。
-// 公开版本不内置任何运营方的群组用户名；部署者可在自己的配置层注入清单。
-var CityGroups = []CityGroup{}
+// CityGroups 城市群 @用户名清单（欢迎词跳转用），图标按地区特色
+// 北京有两个群：正常群组(@beijingz) + 话题群(@beijingv)，分别列出
+var CityGroups = []CityGroup{
+	{"搜索索引", "Googlezs", "🔍"},
+	{"中国", "cnchinese", "🇨🇳"},
+	{"北京", "beijingz", "🏛️"},
+	{"北京话题", "beijingv", "🗨️"},
+	{"上海", "shanghaiz", "🏙️"},
+	{"广州", "guangzhouz", "🌺"},
+	{"深圳", "shenzhenz", "🚀"},
+	{"武汉", "wuhanz", "🌉"},
+	{"杭州", "hangzhouz", "🍵"},
+	{"重庆", "chongqingz", "🌶️"},
+	{"郑州", "zhengzhouz", "🚂"},
+	{"天津", "tianjinz", "🎡"},
+	{"成都", "chengduzz", "🐼"},
+}
 
 // RenderCityGroupLinks 生成表格形式城市群链接
 // 等宽代码块 + 按显示宽度对齐（中文/全角算 2 宽度），链接可点击跳转

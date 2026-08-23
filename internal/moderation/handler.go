@@ -195,7 +195,7 @@ func markCrossUserDup(chatID int64, userID int64, text string) bool {
 		}
 	}
 
-	return len(e.users) >= common.GetEffectiveSettings(chatID).Behavior.CrossUserBanCount
+	return len(e.users) >= common.GetEffectivePolicy(chatID).Behavior.CrossUserBanCount
 }
 
 // ── 跨群同文案协同检测（08-11 R56 实锤：有号做演员涞 5 账号 4 群 25 分钟轮发）──
@@ -265,7 +265,7 @@ func markCrossGroupCampaign(userID, chatID int64, text string) (int, int, int) {
 	}
 
 	users, chats := len(e.users), len(e.chats)
-	if users >= common.GetEffectiveSettings(chatID).Behavior.CrossUserBanCount && chats >= 2 {
+	if users >= common.GetEffectivePolicy(chatID).Behavior.CrossUserBanCount && chats >= 2 {
 		return 2, users, chats
 	}
 	if users >= campaignVoteUsers && chats >= 2 {
@@ -367,7 +367,7 @@ func HandleGroupMessage(bot *tgbotapi.BotAPI, msg *tgbotapi.Message) bool {
 	if !common.IsModerationEnabled(chatID) {
 		return false
 	}
-	settings := common.GetEffectiveSettings(chatID)
+	settings := common.GetEffectivePolicy(chatID)
 	incStats(&statsMessages)
 	startedAt := time.Now()
 	defer func() { observeHandlerDuration(time.Since(startedAt)) }()
@@ -766,7 +766,7 @@ func HandleGroupMessage(bot *tgbotapi.BotAPI, msg *tgbotapi.Message) bool {
 			return true
 		}
 		// 08-11 R55：新号 + 孤立首条 + 非白名单超短词 → 禁言+投票（不静默交 AI）。
-		// 历史样本：新号首条短词可能被模型放行，需要账号级兜底。
+		// 实锤：Faijan(8144848194) 北京新号首条「来人」全层漏 + AI(mimo挂→备胎) normal 1.00
 		// 放行留群，11 分钟后发试探词「洗米」才被新号+试探封禁——词汇会变（点点/相符交流/
 		// 来人/洗米 换着发），账号签名稳定（新号+孤立广播首条）；R48 简介/昵称干净时抓不到，
 		// 需要内容无关的账号级兜底。已知试探词走上方直封；此处仅新号+孤立首条才投票
@@ -897,7 +897,7 @@ func HandleGroupMessage(bot *tgbotapi.BotAPI, msg *tgbotapi.Message) bool {
 		bumpProbe(userID)
 	}
 
-	// ── 导航问句宽匹配（有问导航 → 机器人回复搜索索引）──
+	// ── 导航问句宽匹配（08-08 用户规则：有问导航 → 机器人回复指向搜索索引 @Googlezs）──
 	// 走到这里 = 本地规则全部放行（消息干净）；含「导航」的短问句 → 回复导航链接，不再交 AI。
 	// 广告内容若含「导航」已被上方垃圾检测链拦截，到不了这里。
 	if isNavQuery(text) {
@@ -1129,7 +1129,7 @@ func handleSpam(bot *tgbotapi.BotAPI, msg *tgbotapi.Message, chatID int64, userI
 	tgapi.EnqueueText(bot, chatID, warnTxt, "HTML", common.DeleteDelay, tgapi.DeleteReasonBotMessage)
 
 	// 4. 跨群同步封禁（不封禁群跳过——从该群触发的违规不向其他群同步封禁）
-	if !noBan && common.GetEffectiveSettings(chatID).Punishment.CrossGroupBan && (category == "ad" || category == "porn") {
+	if !noBan && common.GetEffectivePolicy(chatID).Punishment.CrossGroupBan && (category == "ad" || category == "porn") {
 		go punish.SyncBan(bot, userID, chatID, reason)
 	}
 

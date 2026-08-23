@@ -35,14 +35,14 @@ func TestConfigSnapshotIsolation(t *testing.T) {
 
 func TestOwnerIDRoundTrip(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
-	if err := os.WriteFile(path, []byte(`{"managed_groups":[],"owner_id":42}`), 0600); err != nil {
+	if err := os.WriteFile(path, []byte(`{"managed_groups":[],"owner_id":123456789}`), 0600); err != nil {
 		t.Fatal(err)
 	}
 	cfg, err := LoadJSONConfig(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.OwnerID != 42 {
+	if cfg.OwnerID != 123456789 {
 		t.Fatalf("LoadJSONConfig 丢失 owner_id: %d", cfg.OwnerID)
 	}
 	SetConfig(cfg)
@@ -53,7 +53,7 @@ func TestOwnerIDRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if reloaded.OwnerID != 42 {
+	if reloaded.OwnerID != 123456789 {
 		t.Fatalf("SaveConfig 丢失 owner_id: %d", reloaded.OwnerID)
 	}
 }

@@ -145,13 +145,13 @@ test('8099 is an authenticated BFF and legacy writes become bot ChangeSets', asy
 
   const whitelist = await (await fetch(`${base}/api/whitelist`, { headers })).json()
   assert.deepEqual(whitelist.entries, [])
-  const whitelistWrite = await fetch(`${base}/api/whitelist`, { method: 'PUT', headers, body: JSON.stringify({ add: [{ userId: 12345, name: 'Example Admin' }], note: '测试白名单' }) })
+  const whitelistWrite = await fetch(`${base}/api/whitelist`, { method: 'PUT', headers, body: JSON.stringify({ add: [{ userId: 123456789, name: '值班管理员' }], note: '测试白名单' }) })
   assert.equal(whitelistWrite.status, 200)
   const whitelistCreate = calls.find(call => call.url === '/control/v1/change-sets' && call.body?.patch?.whitelist)
   assert.equal(whitelistCreate.body.scope, 'system')
   assert.equal(whitelistCreate.body.resource, 'whitelist')
   assert.equal(whitelistCreate.body.expectedVersion, 4)
-  assert.equal(whitelistCreate.body.patch.whitelist.add[0].userId, 12345)
+  assert.equal(whitelistCreate.body.patch.whitelist.add[0].userId, 123456789)
 
   const controls = await (await fetch(`${base}/api/groups/controls-summary`, { headers })).json()
   assert.equal(controls.groups['-1001'].captcha, true)

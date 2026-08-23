@@ -35,7 +35,7 @@ func newcomerWindow() time.Duration {
 	return time.Duration(common.GetBotSettings().Behavior.NewcomerDays) * 24 * time.Hour
 }
 func newcomerWindowForChat(chatID int64) time.Duration {
-	return time.Duration(common.GetEffectiveSettings(chatID).Behavior.NewcomerDays) * 24 * time.Hour
+	return time.Duration(common.GetEffectivePolicy(chatID).Behavior.NewcomerDays) * 24 * time.Hour
 }
 
 // probeEntry 单账号试探状态

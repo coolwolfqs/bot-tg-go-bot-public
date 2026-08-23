@@ -7,6 +7,7 @@ import * as Icons from '@element-plus/icons-vue'
 import App from './App.vue'
 import router from './router'
 import './styles/console-ui.css'
+import './styles/fluent2.css'
 
 const app = createApp(App)
 app.use(createPinia())
