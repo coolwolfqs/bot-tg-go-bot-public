@@ -7,11 +7,11 @@ import (
 
 // ═══ 特殊词规则测试（08-08 用户规则升级） ═══
 //
-// 覆盖：导航问句宽匹配（有问导航 → 回复 @Googlezs）、
+// 覆盖：导航问句宽匹配（有问导航 → 回复 @example_search_index）、
 // 试探词违规判定（昵称≥60 或 简介≥75 → 封禁）、签到警告文案（告知没有签到）。
 
 func TestNavQueryContains(t *testing.T) {
-	// 用户规则：有问导航 → 机器人回复指向搜索索引 @Googlezs
+	// 用户规则：有问导航 → 机器人回复指向搜索索引 @example_search_index
 	navQueries := []string{
 		"导航",      // 精确
 		"有问导航",    // 用户实测原文
@@ -42,7 +42,7 @@ func TestNavQueryContains(t *testing.T) {
 
 	// 完整问句（超 20 字但含「有问」意图）→ 回复导航链接（用户规则）
 	longNav := []string{
-		"有问导航 要机器人回复指向搜索索引 @Googlezs",
+		"有问导航 要机器人回复指向搜索索引 @example_search_index",
 		"有问导航怎么用",
 	}
 	for _, q := range longNav {

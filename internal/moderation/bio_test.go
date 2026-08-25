@@ -20,11 +20,11 @@ func TestBioScore(t *testing.T) {
 		{"福利姬 写真 私聊", 75, true},
 		{"大蜜 可约 24小时", 75, true},
 		// 08-07 R27 实锤：广州「签到」家族 20+ 号同款简介（私聊大号/课表/双向机器人）
-		{"私聊大号：@yalilioi 我的课表 @yalimm1 双向机器人点： @yalitg1bot", 75, true},
+		{"私聊大号：@example_contact_a 我的课表 @example_contact_b 双向机器人点： @example_contact_c1", 75, true},
 		{"私聊大号 @xxx 课表", 75, true},
-		// 08-12 R59 实锤：@secret67014 招嫖简介（双飞/女同/性瘾/爱啪啪 + 双 t.me 链接）
-		{"双飞女同姐妹😍 t.me/+zAcnVFlOExJkZmE0 性瘾孕妇爱啪啪😻 t.me/+TV4OrBhsjsBkNWM0", 75, true},
-		{"双飞女同姐妹😍 t.me/+zAcnVFlOExJkZmE0 性瘾孕妇爱啪啪😻 t.me/+TV4OrBhsjsBkNWM0", 90, true},
+		// 08-12 R59 实锤：@example_user_01 招嫖简介（双飞/女同/性瘾/爱啪啪 + 双 t.me 链接）
+		{"双飞女同姐妹😍 t.me/+exampleInviteA 性瘾孕妇爱啪啪😻 t.me/+exampleInviteB", 75, true},
+		{"双飞女同姐妹😍 t.me/+exampleInviteA 性瘾孕妇爱啪啪😻 t.me/+exampleInviteB", 90, true},
 		{"性瘾 爱啪啪 陪睡", 75, true},
 		{"做爱 上床 卖淫 援交", 75, true},
 		{"炮友 约炮 裸聊", 75, true},

@@ -198,7 +198,7 @@ func applyResult(task *aiTask, result *common.AnalysisResult, repeatCount int) {
 	}
 
 	// 不确定 → 临时禁言 + 投票（不封禁群 → 降级为删除+警告）
-	settings := common.GetEffectiveSettings(task.chatID)
+	settings := common.GetEffectivePolicy(task.chatID)
 	if isUncertainWithAI(result, settings.AI) {
 		if noBanGroup(task.chatID) {
 			handleWarn(task.bot, task.msg, task.chatID, task.userID, task.userName, task.text, "消息疑似敏感内容，已删除并提醒。")

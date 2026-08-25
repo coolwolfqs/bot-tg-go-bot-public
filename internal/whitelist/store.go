@@ -72,6 +72,10 @@ type store struct {
 	entries         map[int64]Entry
 	initialized     bool
 	resourceVersion int64
+	// dirty retains a failed write intent. Pruning removes automatic sources
+	// from memory first; without this marker a later idempotent prune would see
+	// no delta and never repair stale disk state after a transient write error.
+	dirty bool
 }
 
 var global = &store{entries: map[int64]Entry{}, resourceVersion: 1}
@@ -152,6 +156,7 @@ func Load() error {
 	} else if global.resourceVersion <= 0 {
 		global.resourceVersion = 1
 	}
+	global.dirty = false
 	global.mu.Unlock()
 	return nil
 }
@@ -299,6 +304,7 @@ func ResetForTest() {
 	global.initialized = false
 	global.entries = map[int64]Entry{}
 	global.resourceVersion = 1
+	global.dirty = false
 	global.mu.Unlock()
 	bypasses.Store(0)
 }
@@ -521,8 +527,9 @@ func PruneAdminGroups(keep map[int64]struct{}) error {
 			global.entries[id] = entry
 		}
 	}
+	needsPersist := changed || global.dirty
 	global.mu.Unlock()
-	if !changed {
+	if !needsPersist {
 		return nil
 	}
 	return persist()
@@ -662,9 +669,11 @@ func persist() error {
 	}
 	version++
 	if err := persistSnapshot(global.path, global.initialized, global.entries, version); err != nil {
+		global.dirty = true
 		return err
 	}
 	global.resourceVersion = version
+	global.dirty = false
 	return nil
 }
 

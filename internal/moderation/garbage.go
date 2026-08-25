@@ -116,7 +116,7 @@ func handleGarbage(bot *tgbotapi.BotAPI, msg *tgbotapi.Message, chatID, userID i
 
 var shortSensitiveWords = []string{
 	"学生", "在开", "约吗", "上门", "私聊", "空降", "同城", "面付",
-	// 面附 = 面付 同音变体（08-08 用户实锤：允@masur346 广州首条「面附」AI 判 normal 1.00 放行；
+	// 面附 = 面付 同音变体（08-08 用户实锤：允@example_user_c 广州首条「面附」AI 判 normal 1.00 放行；
 	// 允儿 北京第二条仅靠上下文命中禁言+投票且投票无人处理。附=常见字（附近/附件）不可全局映射，精确词兜底）
 	"面附",
 	"约", "妹", "秒回", "有空", "滴滴", "私我", "加微", "接单",
@@ -133,7 +133,7 @@ var shortSensitiveWords = []string{
 	"苛月", "苛约",
 	// 頭珂 = 头珂（08-07 用户反馈：繁體 頭 + 珂 组合试探；頭→头 已入变体映射兜底全家族，此处兜底原始形态）
 	"頭珂", "头珂",
-	// 头课（08-08 用户实锤：香妃@xfmm1 北京被上下文逮住，深圳孤立首条 AI normal 1.00 放行留群；
+	// 头课（08-08 用户实锤：香妃@example_user_d 北京被上下文逮住，深圳孤立首条 AI normal 1.00 放行留群；
 	// 课=常见字（上课/课程）不可全局映射，且 头课 是招嫖长文案「388全套--头课可约」的独立短词形，
 	// 与 开课/试课/约课 同族，此处精确词兜底）
 	"头课",
@@ -150,7 +150,7 @@ var shortSensitiveWords = []string{
 	// 上們/上们（們=门 同音异字，日常"我们/他们"的们不可全局映射，仅精确词）
 	"上們", "上们",
 	// 瘾大（08-08 用户实锤：栗子家族 6 马甲轮换发「瘾大」，5 个靠 handle 随机串信号 U35 逮住，
-	// 纯字母 handle @xqrhpbybifn 躲过检测 U=0 → 孤立首条全层漏 + AI normal 1.00 放行留群。
+	// 纯字母 handle @k5r2m8x4 躲过检测 U=0 → 孤立首条全层漏 + AI normal 1.00 放行留群。
 	// 瘾/大 均常见字不可全局映射（上瘾/毒瘾/大小），家族共享信号精确词兜底）
 	"瘾大",
 }
@@ -188,7 +188,7 @@ func handleWarn(bot *tgbotapi.BotAPI, msg *tgbotapi.Message, chatID, userID int6
 	// 08-09 P10：周期统计
 	incStats(&statsWarns)
 	// 08-06 升级封禁：72h 内自动警告 ≥3 次 → 反复违规，升级为封禁（不封禁群内仍只删除）
-	threshold := common.GetEffectiveSettings(chatID).Punishment.WarnBanThreshold
+	threshold := common.GetEffectivePolicy(chatID).Punishment.WarnBanThreshold
 	if punish.BumpWarnCount(userID) >= threshold {
 		log.Printf("[警告升级] %s(%d) in %s 自动警告累计%d次 -> 升级封禁 | %s",
 			userName, userID, common.GetGroupName(chatID), threshold, truncate(text, 30))

@@ -503,7 +503,7 @@ func cmdSetTitle(bot *tgbotapi.BotAPI, msg *tgbotapi.Message, parts []string, ch
 
 func cmdFeedback(bot *tgbotapi.BotAPI, msg *tgbotapi.Message, chatID int64) bool {
 	if !msg.Chat.IsPrivate() {
-		sendThenDel(bot, chatID, "请私聊我发送反馈：@Telechinanbot")
+		sendThenDel(bot, chatID, "请私聊我发送反馈：@example_bot")
 		return true
 	}
 

@@ -144,6 +144,50 @@ func TestPublishManagedGroupsUsesIndependentVersion(t *testing.T) {
 	}
 }
 
+func TestPublishManagedGroupsNotifiesSubscribersAfterSnapshotIsVisible(t *testing.T) {
+	previous := GetConfig()
+	previousPath := GetConfigPath()
+	t.Cleanup(func() {
+		SetConfig(previous)
+		SetConfigPath(previousPath)
+	})
+
+	path := filepath.Join(t.TempDir(), "config.json")
+	SetConfigPath(path)
+	SetConfig(&Config{Version: 7, ManagedGroups: []GroupEntry{{ID: -1001, Name: "基础群"}}})
+
+	var received []*Config
+	unsubscribe := SubscribeManagedGroupChanges(func(snapshot *Config) {
+		// A subscriber must be able to read the newly published snapshot without
+		// deadlocking on config locks, and must not receive the internal pointer.
+		current := GetConfig()
+		if current == nil || current.Version != snapshot.Version {
+			t.Fatalf("订阅回调未看到已发布快照: current=%+v event=%+v", current, snapshot)
+		}
+		received = append(received, snapshot)
+	})
+	t.Cleanup(unsubscribe)
+
+	published, err := PublishManagedGroups(7, []GroupEntry{{ID: -1001, Name: "基础群"}, {ID: -1002, Name: "新增群"}}, 0, "subscriber test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(received) != 1 || received[0].Version != published.Version {
+		t.Fatalf("unexpected managed-group notifications: %+v", received)
+	}
+	received[0].ManagedGroups[0].Name = "订阅者修改"
+	if current := GetConfig(); current.ManagedGroups[0].Name != "基础群" {
+		t.Fatalf("订阅者获得了内部配置引用: %+v", current)
+	}
+
+	if _, err := PublishManagedGroups(7, published.ManagedGroups, 0, "stale notification test"); err == nil {
+		t.Fatal("stale publish should fail")
+	}
+	if len(received) != 1 {
+		t.Fatalf("failed publish must not notify subscribers: %+v", received)
+	}
+}
+
 func TestValidateManagedGroupsRejectsDuplicateOrEmptyEntries(t *testing.T) {
 	if err := ValidateManagedGroups([]GroupEntry{{ID: -1001, Name: "群"}, {ID: -1001, Name: "重复"}}); err == nil {
 		t.Fatal("duplicate group IDs should be rejected")

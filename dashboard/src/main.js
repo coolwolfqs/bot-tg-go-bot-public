@@ -8,6 +8,7 @@ import App from './App.vue'
 import router from './router'
 import './styles/console-ui.css'
 import './styles/fluent2.css'
+import './styles/inference-inspired.css'
 
 const app = createApp(App)
 app.use(createPinia())

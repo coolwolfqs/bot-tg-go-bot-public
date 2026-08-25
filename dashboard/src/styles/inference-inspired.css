@@ -1,0 +1,865 @@
+/*
+ * 8081-inspired console surface
+ *
+ * This layer is deliberately visual-only.  It keeps the existing Vue
+ * components, routes, API contracts, and Fluent theme writer intact while
+ * bringing the 8099 shell closer to the inference console's compact,
+ * source-oriented visual language.
+ */
+
+:root {
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-2: #f8f9fc;
+  --border: #e4e7ec;
+  --border-strong: #d0d5dd;
+  --text: #182033;
+  --text-2: #697386;
+  --text-3: #98a2b3;
+  --accent: #3867ef;
+  --accent-2: #2752ce;
+  --accent-soft: #eef3ff;
+  --green: #168a5b;
+  --green-soft: #eaf8f2;
+  --amber: #c37a13;
+  --amber-soft: #fff5e5;
+  --red: #d64747;
+  --red-soft: #fff0f0;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 12px rgba(16, 24, 40, .03);
+  --ui-radius-sm: 8px;
+  --ui-radius-md: 10px;
+  --ui-radius-lg: 12px;
+  --ui-shadow-sm: var(--shadow);
+  --ui-shadow-md: 0 12px 28px rgba(16, 24, 40, .08);
+}
+
+html[data-theme='dark'],
+body[data-theme='dark'] {
+  --bg: #10131a;
+  --surface: #171b24;
+  --surface-2: #1d222d;
+  --border: #2a303c;
+  --border-strong: #3a4252;
+  --text: #e9edf5;
+  --text-2: #a2aabc;
+  --text-3: #778095;
+  --accent: #7295ff;
+  --accent-2: #90aaff;
+  --accent-soft: #202d52;
+  --green: #4cd29a;
+  --green-soft: #16382e;
+  --amber: #f1b957;
+  --amber-soft: #3a3020;
+  --red: #ff7c7c;
+  --red-soft: #412526;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .16);
+  --ui-shadow-sm: var(--shadow);
+  --ui-shadow-md: 0 16px 38px rgba(0, 0, 0, .24);
+}
+
+html,
+body,
+#app {
+  min-block-size: 100%;
+}
+
+body {
+  min-width: 320px;
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  font-size: calc(14px * var(--ui-font-scale, 1)) !important;
+}
+
+/* The shell owns the reference palette so old per-view declarations cannot
+ * accidentally change the page chrome. */
+.app-shell {
+  --bg: #f4f6fa !important;
+  --surface: #ffffff !important;
+  --surface-2: #f8f9fc !important;
+  --border: #e4e7ec !important;
+  --border-strong: #d0d5dd !important;
+  --text: #182033 !important;
+  --text-2: #697386 !important;
+  --text-3: #98a2b3 !important;
+  --accent: #3867ef !important;
+  --accent-2: #2752ce !important;
+  --accent-soft: #eef3ff !important;
+  --green: #168a5b !important;
+  --green-soft: #eaf8f2 !important;
+  --amber: #c37a13 !important;
+  --amber-soft: #fff5e5 !important;
+  --red: #d64747 !important;
+  --red-soft: #fff0f0 !important;
+  --shadow: var(--ui-shadow-sm) !important;
+  grid-template-columns: 240px minmax(0, 1fr) !important;
+  grid-template-rows: 64px minmax(0, 1fr) !important;
+  background: var(--bg) !important;
+}
+
+.app-shell.dark {
+  --bg: #10131a !important;
+  --surface: #171b24 !important;
+  --surface-2: #1d222d !important;
+  --border: #2a303c !important;
+  --border-strong: #3a4252 !important;
+  --text: #e9edf5 !important;
+  --text-2: #a2aabc !important;
+  --text-3: #778095 !important;
+  --accent: #7295ff !important;
+  --accent-2: #90aaff !important;
+  --accent-soft: #202d52 !important;
+  --green: #4cd29a !important;
+  --green-soft: #16382e !important;
+  --amber: #f1b957 !important;
+  --amber-soft: #3a3020 !important;
+  --red: #ff7c7c !important;
+  --red-soft: #412526 !important;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .16) !important;
+}
+
+/* Header */
+.app-shell .global-header {
+  background: color-mix(in srgb, var(--surface) 94%, transparent) !important;
+  color: var(--text) !important;
+  border-bottom: 1px solid var(--border) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.app-shell .product-brand {
+  width: 240px;
+  padding: 0 22px;
+  border-right: 1px solid var(--border) !important;
+}
+
+.app-shell .product-brand strong {
+  color: var(--text) !important;
+  font-size: calc(15px * var(--ui-font-scale, 1));
+  letter-spacing: -.02em;
+}
+
+.app-shell .product-brand small {
+  color: var(--text-3) !important;
+  font-size: calc(9px * var(--ui-font-scale, 1));
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.app-shell .brand-symbol {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3867ef, #764fdb);
+  box-shadow: 0 5px 14px rgba(56, 103, 239, .24);
+}
+
+.app-shell .header-context {
+  color: var(--text-2) !important;
+}
+
+.app-shell .header-context small {
+  color: var(--text-3) !important;
+}
+
+.app-shell .header-context strong,
+.app-shell .header-context > span:last-child {
+  color: var(--text) !important;
+}
+
+.app-shell .header-context > .el-icon,
+.app-shell .header-context .fluent-icon {
+  color: var(--text-3) !important;
+}
+
+.app-shell .context-dot {
+  background: var(--accent) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent) !important;
+}
+
+.app-shell .header-actions {
+  gap: 7px;
+  padding-right: 22px;
+}
+
+.app-shell .connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: 4px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text-2) !important;
+  font-size: calc(11px * var(--ui-font-scale, 1));
+}
+
+.app-shell .connection i {
+  margin-right: 0;
+  background: var(--green) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 12%, transparent) !important;
+}
+
+.app-shell .icon-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px;
+  background: transparent !important;
+  color: var(--text-2) !important;
+}
+
+.app-shell .icon-btn:hover {
+  border-color: var(--border-strong) !important;
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+}
+
+/* Sidebar */
+.app-shell .sidebar {
+  padding: 20px 14px;
+  background: var(--surface) !important;
+  border-right: 1px solid var(--border) !important;
+}
+
+.app-shell .side-nav {
+  gap: 0;
+}
+
+.app-shell .side-label {
+  padding: 0 10px;
+  margin-bottom: 8px;
+  color: var(--text-3) !important;
+  font-size: calc(10px * var(--ui-font-scale, 1));
+  letter-spacing: .09em;
+}
+
+.app-shell .nav-section + .nav-section {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border) !important;
+}
+
+.app-shell .side-nav button {
+  min-height: 38px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--text-2) !important;
+}
+
+.app-shell .side-nav button::before {
+  display: none !important;
+}
+
+.app-shell .side-nav button:hover {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+}
+
+.app-shell .side-nav button.active {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .nav-icon,
+.app-shell .side-nav button.active .nav-icon {
+  width: 24px;
+  height: 24px;
+  border: 0 !important;
+  border-radius: 7px;
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.app-shell .nav-copy {
+  margin-left: 8px;
+}
+
+.app-shell .nav-copy b {
+  color: inherit !important;
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  font-weight: 600;
+}
+
+.app-shell .nav-copy small,
+.app-shell .nav-value,
+.app-shell .nav-arrow {
+  color: var(--text-3) !important;
+}
+
+.app-shell .side-nav button.active .nav-value,
+.app-shell .side-nav button.active .nav-arrow {
+  color: var(--accent) !important;
+}
+
+.app-shell .side-section {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border) !important;
+}
+
+.app-shell .side-service {
+  min-height: 32px;
+  padding: 6px 10px;
+  color: var(--text-2);
+}
+
+.app-shell .side-service b {
+  color: var(--text-2) !important;
+  font-size: calc(10px * var(--ui-font-scale, 1));
+}
+
+.app-shell .side-service small,
+.app-shell .side-service em {
+  color: var(--text-3) !important;
+}
+
+.app-shell .side-service > i {
+  width: 6px;
+  height: 6px;
+  background: var(--green) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .node-card {
+  margin: 22px 2px 0;
+  padding: 12px;
+  border: 1px solid var(--border) !important;
+  border-radius: 9px;
+  background: var(--surface-2) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .node-card strong {
+  color: var(--text) !important;
+  font-size: calc(10px * var(--ui-font-scale, 1));
+}
+
+.app-shell .node-card span {
+  color: var(--text-3) !important;
+}
+
+.app-shell .node-ring {
+  border-color: var(--green) !important;
+}
+
+/* Main rhythm: heading and content share the same flat canvas as 8081. */
+.app-shell .main-col {
+  background: var(--bg) !important;
+}
+
+.app-shell .page-header {
+  min-height: 112px;
+  height: auto;
+  padding: 30px 30px 20px;
+  align-items: flex-end;
+  gap: 24px;
+  background: transparent !important;
+  border-bottom: 0 !important;
+}
+
+.app-shell .page-breadcrumb {
+  color: var(--text-3) !important;
+}
+
+.app-shell .page-breadcrumb > span:first-child,
+.app-shell .page-kicker {
+  color: var(--accent) !important;
+}
+
+.app-shell .page-header h1 {
+  margin: 6px 0 4px;
+  color: var(--text) !important;
+  font-size: calc(27px * var(--ui-font-scale, 1));
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+
+.app-shell .page-header p,
+.app-shell .page-meta {
+  color: var(--text-3) !important;
+}
+
+.app-shell .page-meta button {
+  height: 34px;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 8px;
+  background: var(--surface) !important;
+  color: var(--accent-2) !important;
+}
+
+.app-shell .page-meta button:hover {
+  background: var(--surface-2) !important;
+}
+
+.app-shell .content {
+  padding: 0 28px 42px;
+  max-width: 1540px;
+}
+
+/* Shared surfaces use the restrained panel treatment from the reference. */
+.app-shell :is(
+  .card,
+  .panel,
+  .kpi-card,
+  .performance-card,
+  .service-strip,
+  .service-panel,
+  .model-hero,
+  .setup-hero,
+  .context-card,
+  .recommendation-card,
+  .groups-card,
+  .chat-panel,
+  .policy-hero,
+  .keyword-workspace,
+  .whitelist-card,
+  .log-card,
+  .docs-page > .card,
+  .flow-card,
+  .usage,
+  .policy-card,
+  .mobile-data-card,
+  .el-card
+) {
+  background: var(--surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--ui-radius-md) !important;
+  box-shadow: var(--ui-shadow-sm) !important;
+  color: var(--text) !important;
+}
+
+.app-shell :is(.card-head, .panel-head, .groups-header, .words-header, .line-control, .group-bar, .agent-policy-bar, .service-card, .channel-card, .harness-card, .form-section, .number-field, .quick-help, .publish-bar, .advanced-pane, .collapse-note, .dialog-lead, .plan-head, .change-line, .history-timeline, .model-lines, .groups-foot, .mobile-card-head, .mobile-field, .rules) {
+  background: var(--surface-2) !important;
+  background-image: none !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+
+.app-shell :is(.module-icon, .model-orb, .log-icon, .groups-icon, .words-icon) {
+  background: var(--accent-soft) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border)) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  color: var(--accent) !important;
+}
+
+.app-shell :is(.section-icon, .flow-icon, .policy-icon, .manual-icon, .table-icon) {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  color: var(--text-2) !important;
+}
+
+.app-shell :is(.module-kicker, .panel-kicker, .overline, .eyebrow) {
+  color: var(--accent) !important;
+}
+
+/* Controls, tables, tags, and overlays */
+.app-shell .el-button,
+body .el-dialog .el-button,
+body .el-message-box .el-button {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+
+.app-shell .el-button--primary:not(.is-text):not(.el-button--text),
+body .el-dialog .el-button--primary:not(.is-text):not(.el-button--text),
+body .el-message-box .el-button--primary:not(.is-text):not(.el-button--text) {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #fff !important;
+}
+
+.app-shell .el-button--primary:not(.is-text):not(.el-button--text):hover,
+body .el-dialog .el-button--primary:not(.is-text):not(.el-button--text):hover,
+body .el-message-box .el-button--primary:not(.is-text):not(.el-button--text):hover {
+  background: var(--accent-2) !important;
+  border-color: var(--accent-2) !important;
+}
+
+.app-shell :is(.el-button.is-text, .el-button--text, .el-button--primary.is-plain, .el-button--primary.el-button--plain, .link-btn) {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--accent-2) !important;
+}
+
+.app-shell :is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner, .el-input-number) {
+  background: var(--surface) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 0 0 1px var(--border-strong) inset !important;
+  color: var(--text) !important;
+}
+
+.app-shell :is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner, .el-input-number):hover {
+  box-shadow: 0 0 0 1px var(--accent) inset !important;
+}
+
+.app-shell :is(.el-input__wrapper.is-focus, .el-select__wrapper.is-focused, .el-textarea__inner:focus, .el-input-number.is-focus) {
+  box-shadow: 0 0 0 1px var(--accent) inset, 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent) !important;
+}
+
+.app-shell :is(.el-input__inner, .el-textarea__inner, .el-select__selected-item, .el-input-number__decrease, .el-input-number__increase),
+body[data-theme='dark'] :is(.el-input__inner, .el-textarea__inner) {
+  color: var(--text) !important;
+}
+
+.app-shell :is(.el-input__inner, .el-textarea__inner)::placeholder {
+  color: var(--text-3) !important;
+}
+
+.app-shell .el-tabs__nav-wrap::after {
+  background: var(--border) !important;
+}
+
+.app-shell .el-tabs__item {
+  color: var(--text-2) !important;
+}
+
+.app-shell .el-tabs__item.is-active,
+.app-shell .el-tabs__item:hover {
+  color: var(--accent) !important;
+}
+
+.app-shell .el-tabs__active-bar {
+  background: var(--accent) !important;
+}
+
+.app-shell .el-table {
+  --el-table-bg-color: var(--surface);
+  --el-table-tr-bg-color: var(--surface);
+  --el-table-header-bg-color: var(--surface-2);
+  --el-table-row-hover-bg-color: var(--accent-soft);
+  --el-table-border-color: var(--border);
+  --el-table-text-color: var(--text-2);
+  --el-table-header-text-color: var(--text-3);
+  background: var(--surface) !important;
+  color: var(--text-2) !important;
+}
+
+.app-shell .el-table :is(th.el-table__cell, td.el-table__cell) {
+  border-bottom-color: var(--border) !important;
+}
+
+.app-shell .el-table th.el-table__cell {
+  background: var(--surface-2) !important;
+  color: var(--text-3) !important;
+}
+
+.app-shell .el-table .el-table__row:hover > td.el-table__cell {
+  background: var(--accent-soft) !important;
+}
+
+.app-shell :is(.el-tag--primary, .el-tag--info) {
+  --el-tag-bg-color: var(--accent-soft);
+  --el-tag-border-color: color-mix(in srgb, var(--accent) 24%, var(--border));
+  --el-tag-text-color: var(--accent-2);
+}
+
+html[data-theme='dark'] body,
+body[data-theme='dark'] {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+body :is(.el-popper, .el-dialog, .el-message-box, .el-dropdown-menu, .el-select-dropdown, .el-picker-panel) {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+  box-shadow: var(--ui-shadow-md) !important;
+}
+
+body :is(.el-dialog__header, .el-dialog__body, .el-dialog__footer, .el-message-box__header, .el-message-box__content, .el-message-box__btns) {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
+
+body :is(.el-dialog__title, .el-message-box__title, .el-form-item__label, .el-checkbox__label, .el-radio__label, .el-select-dropdown__item, .el-dropdown-menu__item) {
+  color: var(--text) !important;
+}
+
+body :is(.el-select-dropdown__item.hover, .el-select-dropdown__item.is-hovering, .el-select-dropdown__item.is-selected, .el-select-dropdown__item:hover, .el-dropdown-menu__item:hover) {
+  background: var(--surface-2) !important;
+}
+
+body .el-popper__arrow::before {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+
+/* Keep the gate inside the same product surface as the authenticated shell. */
+.auth-gate {
+  background: var(--bg) !important;
+}
+
+.auth-card {
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  background: var(--surface) !important;
+  box-shadow: var(--ui-shadow-md) !important;
+  color: var(--text) !important;
+}
+
+.auth-card h2 {
+  color: var(--text) !important;
+}
+
+.auth-card p {
+  color: var(--text-2) !important;
+}
+
+@media (max-width: 950px) {
+  .app-shell {
+    grid-template-columns: 224px minmax(0, 1fr) !important;
+  }
+
+  .app-shell .product-brand {
+    width: 224px;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell {
+    display: block !important;
+  }
+
+  .app-shell .global-header {
+    height: 64px;
+    position: sticky;
+    top: 0;
+  }
+
+  .app-shell .product-brand {
+    width: auto;
+    flex: 1;
+    border-right: 0 !important;
+    padding: 0 16px;
+  }
+
+  .app-shell .header-context {
+    display: none !important;
+  }
+
+  .app-shell .header-actions {
+    padding-right: 12px;
+  }
+
+  .app-shell .connection {
+    padding: 6px 8px;
+    font-size: 0;
+  }
+
+  .app-shell .connection i {
+    margin: 0;
+  }
+
+  .app-shell .menu-btn {
+    display: grid !important;
+  }
+
+  .app-shell .sidebar {
+    top: 64px;
+    width: min(280px, 84vw);
+    padding: 20px 14px;
+  }
+
+  .app-shell .main-col {
+    height: calc(100vh - 64px);
+    overflow: auto;
+  }
+
+  .app-shell .page-header {
+    min-height: 120px;
+    padding: 24px 20px 18px;
+    align-items: flex-start;
+  }
+
+  .app-shell .page-header h1 {
+    font-size: calc(23px * var(--ui-font-scale, 1));
+  }
+
+  .app-shell .page-meta {
+    margin-left: auto;
+  }
+
+  .app-shell .page-meta span {
+    display: none;
+  }
+
+  .app-shell .content {
+    padding: 0 16px 32px;
+  }
+}
+
+@media (max-width: 460px) {
+  .app-shell .product-brand strong {
+    font-size: 14px;
+  }
+
+  .app-shell .brand-symbol {
+    width: 32px;
+    height: 32px;
+  }
+
+  .app-shell .icon-btn:not(.menu-btn) {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .app-shell :focus-visible,
+  .auth-card :focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* Fluent's compatibility layer intentionally uses high-specificity token
+ * aliases.  Keep its runtime theme writer, but scope the reference palette to
+ * this shell so the 8081 visual language wins without changing theme logic. */
+body {
+  --bg: #f4f6fa !important;
+  --surface: #ffffff !important;
+  --surface-2: #f8f9fc !important;
+  --border: #e4e7ec !important;
+  --border-strong: #d0d5dd !important;
+  --text: #182033 !important;
+  --text-2: #697386 !important;
+  --text-3: #98a2b3 !important;
+  --accent: #3867ef !important;
+  --accent-2: #2752ce !important;
+  --accent-soft: #eef3ff !important;
+  --green: #168a5b !important;
+  --amber: #c37a13 !important;
+  --red: #d64747 !important;
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+body[data-theme='dark'] {
+  --bg: #10131a !important;
+  --surface: #171b24 !important;
+  --surface-2: #1d222d !important;
+  --border: #2a303c !important;
+  --border-strong: #3a4252 !important;
+  --text: #e9edf5 !important;
+  --text-2: #a2aabc !important;
+  --text-3: #778095 !important;
+  --accent: #7295ff !important;
+  --accent-2: #90aaff !important;
+  --accent-soft: #202d52 !important;
+  --green: #4cd29a !important;
+  --amber: #f1b957 !important;
+  --red: #ff7c7c !important;
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+#app .app-shell,
+#app .app-shell:not(.dark) {
+  --bg: #f4f6fa !important;
+  --surface: #ffffff !important;
+  --surface-2: #f8f9fc !important;
+  --border: #e4e7ec !important;
+  --border-strong: #d0d5dd !important;
+  --text: #182033 !important;
+  --text-2: #697386 !important;
+  --text-3: #98a2b3 !important;
+  --accent: #3867ef !important;
+  --accent-2: #2752ce !important;
+  --accent-soft: #eef3ff !important;
+  --green: #168a5b !important;
+  --amber: #c37a13 !important;
+  --red: #d64747 !important;
+  --colorNeutralBackground1: #ffffff !important;
+  --colorNeutralBackground1Hover: #f8f9fc !important;
+  --colorNeutralBackground1Selected: #eef3ff !important;
+  --colorNeutralBackground2: #f4f6fa !important;
+  --colorNeutralBackground3: #f8f9fc !important;
+  --colorNeutralBackground4: #eef1f6 !important;
+  --colorNeutralForeground1: #182033 !important;
+  --colorNeutralForeground2: #697386 !important;
+  --colorNeutralForeground3: #98a2b3 !important;
+  --colorNeutralForeground4: #b0b8c5 !important;
+  --colorNeutralStroke1: #d0d5dd !important;
+  --colorNeutralStroke2: #e4e7ec !important;
+  --colorNeutralStrokeAccessible: #697386 !important;
+  --colorBrandBackground: #3867ef !important;
+  --colorBrandBackgroundHover: #2752ce !important;
+  --colorBrandBackgroundPressed: #1f43ac !important;
+  --colorBrandBackground2: #eef3ff !important;
+  --colorBrandStroke2: #c9d6ff !important;
+  --colorBrandForeground1: #3867ef !important;
+  --colorBrandForegroundLink: #2752ce !important;
+  --colorNeutralForegroundOnBrand: #ffffff !important;
+  --colorSubtleBackgroundHover: #f8f9fc !important;
+  --colorTransparentBackground: transparent !important;
+  --colorTransparentStroke: transparent !important;
+  --colorStatusSuccessBackground1: #eaf8f2 !important;
+  --colorStatusSuccessForeground1: #168a5b !important;
+  --colorStatusSuccessBorder1: #a8dfc7 !important;
+  --colorStatusWarningBackground1: #fff5e5 !important;
+  --colorStatusWarningForeground1: #c37a13 !important;
+  --colorStatusWarningBorder1: #f3d29a !important;
+  --colorStatusDangerBackground1: #fff0f0 !important;
+  --colorStatusDangerForeground1: #d64747 !important;
+  --colorStatusDangerBorder1: #f0b5b5 !important;
+  --borderRadiusSmall: 6px !important;
+  --borderRadiusMedium: 8px !important;
+  --borderRadiusLarge: 10px !important;
+  --borderRadiusXLarge: 12px !important;
+}
+
+#app .app-shell.dark {
+  --bg: #10131a !important;
+  --surface: #171b24 !important;
+  --surface-2: #1d222d !important;
+  --border: #2a303c !important;
+  --border-strong: #3a4252 !important;
+  --text: #e9edf5 !important;
+  --text-2: #a2aabc !important;
+  --text-3: #778095 !important;
+  --accent: #7295ff !important;
+  --accent-2: #90aaff !important;
+  --accent-soft: #202d52 !important;
+  --green: #4cd29a !important;
+  --amber: #f1b957 !important;
+  --red: #ff7c7c !important;
+  --colorNeutralBackground1: #171b24 !important;
+  --colorNeutralBackground1Hover: #1d222d !important;
+  --colorNeutralBackground1Selected: #202d52 !important;
+  --colorNeutralBackground2: #10131a !important;
+  --colorNeutralBackground3: #1d222d !important;
+  --colorNeutralBackground4: #0c0f15 !important;
+  --colorNeutralForeground1: #e9edf5 !important;
+  --colorNeutralForeground2: #a2aabc !important;
+  --colorNeutralForeground3: #778095 !important;
+  --colorNeutralForeground4: #5e687b !important;
+  --colorNeutralStroke1: #3a4252 !important;
+  --colorNeutralStroke2: #2a303c !important;
+  --colorNeutralStrokeAccessible: #a2aabc !important;
+  --colorBrandBackground: #7295ff !important;
+  --colorBrandBackgroundHover: #90aaff !important;
+  --colorBrandBackgroundPressed: #5d7fea !important;
+  --colorBrandBackground2: #202d52 !important;
+  --colorBrandStroke2: #40558f !important;
+  --colorBrandForeground1: #90aaff !important;
+  --colorBrandForegroundLink: #90aaff !important;
+  --colorNeutralForegroundOnBrand: #10131a !important;
+  --colorSubtleBackgroundHover: #1d222d !important;
+  --colorTransparentBackground: transparent !important;
+  --colorTransparentStroke: transparent !important;
+  --colorStatusSuccessBackground1: #16382e !important;
+  --colorStatusSuccessForeground1: #4cd29a !important;
+  --colorStatusSuccessBorder1: #276b52 !important;
+  --colorStatusWarningBackground1: #3a3020 !important;
+  --colorStatusWarningForeground1: #f1b957 !important;
+  --colorStatusWarningBorder1: #806229 !important;
+  --colorStatusDangerBackground1: #412526 !important;
+  --colorStatusDangerForeground1: #ff7c7c !important;
+  --colorStatusDangerBorder1: #8a4646 !important;
+}

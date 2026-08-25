@@ -1,6 +1,6 @@
 #!/bin/bash
 # 清理已漏判消息（R41b：R34 已修未来消息自动删，本脚本清理历史残留）
-# 用法（在 61 服务器上）:
+# 用法（在部署环境上）:
 #   ./cleanup_message.sh <chat_id> <message_id> [message_id...]
 #   ./cleanup_message.sh <消息链接>          # 自动解析 t.me/c/…/msg 或 t.me/群名/msg
 # chat_id = 群 ID（负值），message_id = 消息 ID（群里右键→复制消息链接可见）

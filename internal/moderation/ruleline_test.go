@@ -225,7 +225,7 @@ func TestRuleLineJointDecide(t *testing.T) {
 
 // 实锤组合：人设昵称 + 招嫖内容 → 关键词层直拦（五层修复后不依赖 AI）
 func TestRuleLineJointSpamFamily(t *testing.T) {
-	userName := "极品大蜜形 (@n527yiqx43sq)"
+	userName := "极品大蜜形 (@q7m3k9x1)"
 	text := "极品甜妹 xiong大会叫" // 08-07 实锤文案
 	// 昵称人设词命中（甜妹/极品甜妹/大蜜 → 20+）
 	uScore, _ := usernameScore(userName)
@@ -284,7 +284,7 @@ func TestRuleLineBioTiers(t *testing.T) {
 		tier string // "ban" 实锤档≥75 / "warn" 警告档50-74 / "normal" 正常<50
 	}{
 		// 实锤档（≥75 → 禁言+投票）
-		{"私聊大号：@yalilioi 我的课表 @yalimm1 双向机器人点： @yalitg1bot", "ban"}, // 08-07 R27 签到家族
+		{"私聊大号：@example_contact_a 我的课表 @example_contact_b 双向机器人点： @example_contact_c1", "ban"}, // 08-07 R27 签到家族
 		{"可约 上门 24小时 加V", "ban"},
 		{"福利姬 写真 私聊", "ban"},
 		{"极品甜妹 看主页有惊喜", "ban"},

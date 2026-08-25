@@ -62,7 +62,7 @@ func TestR60BioFriendCircle(t *testing.T) {
 		minScore int
 		wantHit  bool
 	}{
-		{"个人朋友圈 https://t.me/+i0LnJSZnuEc1NjFl", 35, true},
+		{"个人朋友圈 https://t.me/+exampleInviteC", 35, true},
 		{"朋友圈 私聊 t.me/xxx", 35, true},
 		{"朋友圈", 50, false},
 		{"欢迎加我朋友圈看照片", 50, false},

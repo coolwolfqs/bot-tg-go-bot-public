@@ -49,6 +49,11 @@ type adminCache struct {
 	lastVoteRefresh map[int64]time.Time
 	voteRefreshWait map[int64]chan struct{}
 	byChat          map[int64]map[int64]bool // chatID -> userID -> isAdmin
+	// generation/dirty make a failed atomic write retryable.  Without them a
+	// prune can remove an entry from memory, fail to persist, and then look like
+	// a no-op on the next reconciliation while stale disk state survives restart.
+	generation uint64
+	dirty      bool
 }
 
 var adminCacheInst = &adminCache{byChat: map[int64]map[int64]bool{}}
@@ -90,6 +95,8 @@ func (c *adminCache) loadPersisted() {
 	}
 	c.mu.Lock()
 	c.byChat = snapshot.ByChat
+	c.generation++
+	c.dirty = false
 	c.mu.Unlock()
 	log.Printf("[管理员缓存] 已加载本地快照: %d 个群", len(snapshot.ByChat))
 }
@@ -100,6 +107,7 @@ func (c *adminCache) persist() error {
 	defer c.persistMu.Unlock()
 
 	c.mu.RLock()
+	generation := c.generation
 	byChat := make(map[int64]map[int64]bool, len(c.byChat))
 	for chatID, users := range c.byChat {
 		copyUsers := make(map[int64]bool, len(users))
@@ -111,26 +119,36 @@ func (c *adminCache) persist() error {
 	c.mu.RUnlock()
 
 	path := adminCachePath()
+	var writeErr error
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
+		writeErr = err
 	}
 	raw, err := json.MarshalIndent(adminCacheSnapshot{
 		Version:     1,
 		GeneratedAt: time.Now().UTC().Format(time.RFC3339),
 		ByChat:      byChat,
 	}, "", "  ")
-	if err != nil {
-		return err
+	if writeErr == nil && err != nil {
+		writeErr = err
 	}
-	tmp := filepath.Join(filepath.Dir(path), "."+filepath.Base(path)+".tmp")
-	if err := os.WriteFile(tmp, raw, 0o600); err != nil {
-		return err
+	if writeErr == nil {
+		tmp := filepath.Join(filepath.Dir(path), "."+filepath.Base(path)+".tmp")
+		if err := os.WriteFile(tmp, raw, 0o600); err != nil {
+			writeErr = err
+		} else if err := os.Rename(tmp, path); err != nil {
+			_ = os.Remove(tmp)
+			writeErr = err
+		}
 	}
-	if err := os.Rename(tmp, path); err != nil {
-		_ = os.Remove(tmp)
-		return err
+
+	c.mu.Lock()
+	if writeErr != nil {
+		c.dirty = true
+	} else if c.generation == generation {
+		c.dirty = false
 	}
-	return nil
+	c.mu.Unlock()
+	return writeErr
 }
 
 // isAdmin 查询缓存：(known=false) 表示本地没有该用户的身份记录。
@@ -231,7 +249,12 @@ func (c *adminCache) setUser(chatID, userID int64, isAdmin bool) {
 	if !isAdmin && len(users) >= adminCacheMaxNonAdmin && !users[userID] {
 		return // 非管理员缓存达上限：跳过新增（管理员不受限）
 	}
+	if existing, ok := users[userID]; ok && existing == isAdmin {
+		return
+	}
 	users[userID] = isAdmin
+	c.generation++
+	c.dirty = true
 }
 
 // refreshChat 全量刷新某群管理员（GetChatAdministrators，1 次网络调用/群/周期）。
@@ -272,6 +295,8 @@ func (c *adminCache) refreshChat(bot *tgbotapi.BotAPI, chatID int64) {
 		}
 	}
 	c.byChat[chatID] = newSet
+	c.generation++
+	c.dirty = true
 	c.mu.Unlock()
 	if err := c.persist(); err != nil {
 		log.Printf("[管理员缓存] 快照保存失败: %v", err)
@@ -294,7 +319,7 @@ func (c *adminCache) refreshChat(bot *tgbotapi.BotAPI, chatID int64) {
 // pruneGroups removes cache entries for groups that are no longer managed.
 // A failed Telegram refresh retains the current group's cache; this method
 // only removes groups excluded by the authoritative local config snapshot.
-func (c *adminCache) pruneGroups(keep map[int64]struct{}) {
+func (c *adminCache) pruneGroups(keep map[int64]struct{}) error {
 	c.mu.Lock()
 	removed := false
 	for chatID := range c.byChat {
@@ -304,12 +329,16 @@ func (c *adminCache) pruneGroups(keep map[int64]struct{}) {
 		delete(c.byChat, chatID)
 		removed = true
 	}
-	c.mu.Unlock()
 	if removed {
-		if err := c.persist(); err != nil {
-			log.Printf("[管理员缓存] 清理非托管群快照失败: %v", err)
-		}
+		c.generation++
+		c.dirty = true
 	}
+	needsPersist := c.dirty
+	c.mu.Unlock()
+	if !needsPersist {
+		return nil
+	}
+	return c.persist()
 }
 
 func adminCacheRuntimeSnapshot() AdminCacheRuntime {
@@ -345,12 +374,20 @@ func RefreshAdminCacheOnce(bot *tgbotapi.BotAPI) {
 	for _, group := range groups {
 		keep[group.ID] = struct{}{}
 	}
-	adminCacheInst.pruneGroups(keep)
+	if err := adminCacheInst.pruneGroups(keep); err != nil {
+		log.Printf("[管理员缓存] 清理非托管群快照失败: %v", err)
+	}
 	if err := whitelist.PruneAdminGroups(keep); err != nil {
 		log.Printf("[白名单] 清理非托管群自动来源失败: %v", err)
 	}
 	for _, g := range groups {
 		adminCacheInst.refreshChat(bot, g.ID)
+	}
+	// A full scan can overlap a managed_groups publication. Reconcile once more
+	// after network calls so an old snapshot cannot reintroduce cache or
+	// automatic-whitelist state for a group removed during this scan.
+	if err := ReconcileManagedGroupDerivedState(); err != nil {
+		log.Printf("[管理员缓存] 扫描后托管群收敛失败: %v", err)
 	}
 	snapshot := adminCacheRuntimeSnapshot()
 	log.Printf("[管理员缓存] 扫描完成: groups=%d refreshes=%d failures=%d stale=%v", len(groups), snapshot.Refreshes, snapshot.Failures, snapshot.Stale)

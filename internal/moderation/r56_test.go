@@ -24,11 +24,11 @@ func TestCrossGroupCampaignYanYuan(t *testing.T) {
 		uid int64
 		ch  int64
 	}{
-		{8950479805, guangzhou},
-		{8750047227, shanghai1},
-		{8968026616, shanghai2},
-		{8891540382, beijing},
-		{8784022061, zhengzhou},
+		{900000111, guangzhou},
+		{900000112, shanghai1},
+		{900000113, shanghai2},
+		{900000114, beijing},
+		{900000115, zhengzhou},
 	}
 	want := []int{0, 1, 2, 2, 2}
 	for i, u := range users {

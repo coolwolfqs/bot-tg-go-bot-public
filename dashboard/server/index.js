@@ -16,7 +16,7 @@ import { parseServiceEnvironment } from './service-env.js'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = process.env.PORT || 8099
 const DATA_DIR = process.env.BOT_DATA_DIR || path.join(__dirname, '..', 'data')
-const BOT_HOST = process.env.BOT_HOST || '' // ssh 别名/主机，如 61
+const BOT_HOST = process.env.BOT_HOST || '' // 可选 SSH 别名/主机
 const SERVICE = process.env.BOT_SERVICE || 'tg-bot-go'
 const SSH_MAX_BUFFER = 16 * 1024 * 1024
 function readReleaseVersion() {

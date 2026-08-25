@@ -256,7 +256,7 @@ func TestBBBanCommand(t *testing.T) {
 func TestBBPMNavPriority(t *testing.T) {
 	h := newHarness(t)
 	h.sendPM(999001, "用户", "导航")
-	if !h.waitFor("私聊导航", 2*time.Second, func() bool { return h.anySendContains("Googlezs") }) {
+	if !h.waitFor("私聊导航", 2*time.Second, func() bool { return h.anySendContains("example_search_index") }) {
 		t.Fatal("私聊导航应回复导航链接")
 	}
 	// 不应出现 appeal 的 /start 引导文案
@@ -276,10 +276,10 @@ func TestBBPMForwardedNavUserOrigin(t *testing.T) {
 	msg.Chat.Type = "private"
 	msg.Text = "导航"
 	// 用户私聊来源：只带 ForwardFrom（原发送者），不带 ForwardFromChat（原群）
-	msg.ForwardFrom = &tgbotapi.User{ID: 5745792096, FirstName: "鲨鱼辣椒"}
+	msg.ForwardFrom = &tgbotapi.User{ID: 900000105, FirstName: "ExampleForwardUser"}
 	msg.ForwardFromMessageID = 12345
 	h.dispatch(updateWithMessage(msg))
-	if !h.waitFor("转发私聊导航", 2*time.Second, func() bool { return h.anySendContains("Googlezs") }) {
+	if !h.waitFor("转发私聊导航", 2*time.Second, func() bool { return h.anySendContains("example_search_index") }) {
 		t.Fatal("私聊转发「导航」（用户私聊来源）应回复导航链接")
 	}
 	if h.mock.called("deleteMessage") {
@@ -294,7 +294,7 @@ func TestBBPMForwardedNavGroupOrigin(t *testing.T) {
 	msg := baseMsg(999102, 999103, "转发者")
 	msg.Chat.Type = "private"
 	msg.Text = "导航"
-	msg.ForwardFrom = &tgbotapi.User{ID: 5745792096, FirstName: "鲨鱼辣椒"}
+	msg.ForwardFrom = &tgbotapi.User{ID: 900000105, FirstName: "ExampleForwardUser"}
 	msg.ForwardFromChat = &tgbotapi.Chat{ID: -1001234567890, Type: "supergroup", Title: "北京"}
 	msg.ForwardFromMessageID = 424242
 	h.dispatch(updateWithMessage(msg))
@@ -305,7 +305,7 @@ func TestBBPMForwardedNavGroupOrigin(t *testing.T) {
 		t.Fatal("转发即删成功应回复确认")
 	}
 	// 不应再回复导航链接（转发即删优先）
-	if h.anySendContains("Googlezs") {
+	if h.anySendContains("example_search_index") {
 		t.Fatal("群来源转发即删优先，不应再回导航链接")
 	}
 }

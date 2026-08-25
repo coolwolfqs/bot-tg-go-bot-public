@@ -1,6 +1,7 @@
 package whitelist
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -85,6 +86,54 @@ func TestPruneAdminGroupsKeepsManualSource(t *testing.T) {
 	}
 }
 
+func TestPruneAdminGroupsRetriesPersistenceAfterWriteFailure(t *testing.T) {
+	ResetForTest()
+	t.Cleanup(ResetForTest)
+	dir := t.TempDir()
+	blockedPath := filepath.Join(dir, "blocked-whitelist")
+	if err := os.Mkdir(blockedPath, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := Configure(blockedPath); err != nil {
+		t.Fatal(err)
+	}
+
+	global.mu.Lock()
+	global.entries = map[int64]Entry{
+		101: {UserID: 101, Name: "手工", Manual: true, AdminGroups: []int64{100, 200}},
+		202: {UserID: 202, Name: "自动", AdminGroups: []int64{200}},
+	}
+	global.resourceVersion = 1
+	global.dirty = false
+	global.mu.Unlock()
+
+	if err := PruneAdminGroups(map[int64]struct{}{100: {}}); err == nil {
+		t.Fatal("persisting to a directory must fail")
+	}
+	entries := Snapshot()
+	if len(entries) != 1 || entries[0].UserID != 101 || !entries[0].Manual || len(entries[0].AdminGroups) != 1 || entries[0].AdminGroups[0] != 100 {
+		t.Fatalf("memory pruning should still preserve only the manual valid source: %+v", entries)
+	}
+
+	validPath := filepath.Join(dir, "whitelist.json")
+	if err := Configure(validPath); err != nil {
+		t.Fatal(err)
+	}
+	if err := PruneAdminGroups(map[int64]struct{}{100: {}}); err != nil {
+		t.Fatalf("dirty whitelist should retry persistence after path recovery: %v", err)
+	}
+	if _, err := os.Stat(validPath); err != nil {
+		t.Fatalf("retry did not write whitelist snapshot: %v", err)
+	}
+	if err := Load(); err != nil {
+		t.Fatal(err)
+	}
+	entries = Snapshot()
+	if len(entries) != 1 || entries[0].UserID != 101 || !entries[0].Manual || len(entries[0].AdminGroups) != 1 || entries[0].AdminGroups[0] != 100 {
+		t.Fatalf("retry persisted wrong whitelist snapshot: %+v", entries)
+	}
+}
+
 func TestShouldBypassExtractsActorsAcrossOperations(t *testing.T) {
 	ResetForTest()
 	t.Cleanup(ResetForTest)
@@ -144,7 +193,7 @@ func TestPrivateControlPlaneReachesWhitelistedUsers(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for _, command := range []string{"/start", "/start payload", "/start@Telechinanbot", "/help", "/cancel"} {
+	for _, command := range []string{"/start", "/start payload", "/start@example_bot", "/help", "/cancel"} {
 		update := tgbotapi.Update{Message: &tgbotapi.Message{
 			Chat: &tgbotapi.Chat{ID: 404, Type: "private"},
 			From: &tgbotapi.User{ID: 404},

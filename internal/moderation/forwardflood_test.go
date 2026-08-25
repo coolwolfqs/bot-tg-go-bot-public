@@ -143,7 +143,7 @@ func TestGlobalTotalThreshold(t *testing.T) {
 
 func TestSameTextMultiAccountBan(t *testing.T) {
 	resetFwd()
-	// 广告号轮换：不同账号在不同群转发同一广告文本（如 @SSKJJTLC 案例）→ 第 3 个账号直接封禁
+	// 广告号轮换：不同账号在不同群转发同一广告文本（如 @example_campaign 案例）→ 第 3 个账号直接封禁
 	action, _, _, _ := recordForward(700, 101, 0, "广告联系 @abc123")
 	if action != fwdActPass {
 		t.Fatalf("第1个账号不应触发, action=%d", action)

@@ -8,13 +8,13 @@ import (
 
 // SimHash: 近似文本指纹相似，不同文本指纹远离
 func TestSimHashSimilarity(t *testing.T) {
-	base := "本群停用，来这里搜索想要的资源🔞👉 @souqun37"
+	base := "本群停用，来这里搜索想要的资源🔞👉 @example_search_group"
 	variants := []string{
-		"本群停用，来这里搜索想要的资源🔞👉 @souqun37", // 精确
-		"本群停用 来这里搜索想要的资源 @souqun37",   // 去 emoji/箭头
-		"本群已停用，来这里搜索想要的资源👉 @souqun37", // 改一字
-		"本群停用，想要资源来这里搜索 @souqun37",    // 调序
-		"🔞本群停用，来搜索想要资源 @souqun37",     // 前缀 emoji
+		"本群停用，来这里搜索想要的资源🔞👉 @example_search_group", // 精确
+		"本群停用 来这里搜索想要的资源 @example_search_group",   // 去 emoji/箭头
+		"本群已停用，来这里搜索想要的资源👉 @example_search_group", // 改一字
+		"本群停用，想要资源来这里搜索 @example_search_group",    // 调序
+		"🔞本群停用，来搜索想要资源 @example_search_group",     // 前缀 emoji
 	}
 	different := "今天天气不错，适合出去走走，大家周末愉快"
 
@@ -68,7 +68,7 @@ func TestVerdictCache(t *testing.T) {
 
 // SimHash 性能: 1000 次哈希 + 匹配
 func TestSimHashPerf(t *testing.T) {
-	text := "本群停用，来这里搜索想要的资源🔞👉 @souqun37，快来加入吧"
+	text := "本群停用，来这里搜索想要的资源🔞👉 @example_search_group，快来加入吧"
 	start := time.Now()
 	for i := 0; i < 1000; i++ {
 		simhash(text + string(rune('a'+i%26)))
@@ -83,10 +83,10 @@ func TestSimHashPerf(t *testing.T) {
 // 联合测试: 变体拦截链路（指纹库 → 命中）
 func TestVariantBlockChain(t *testing.T) {
 	// 模拟：第一条垃圾入库，变体后续命中
-	base := "本群停用，来这里搜索想要的资源🔞👉 @souqun37"
+	base := "本群停用，来这里搜索想要的资源🔞👉 @example_search_group"
 	addSpamFingerprint(base)
 
-	variant := "本群停用了，想要资源来这里搜索👉 @souqun37"
+	variant := "本群停用了，想要资源来这里搜索👉 @example_search_group"
 	if !isSimilarToKnownSpam(variant) {
 		t.Errorf("变体「%s」应命中垃圾指纹库", variant)
 	}

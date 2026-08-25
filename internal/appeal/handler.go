@@ -410,7 +410,7 @@ func handleConfirm(bot *tgbotapi.BotAPI, cq *tgbotapi.CallbackQuery, chatID int6
 	if action == "unmute" {
 		actionLabel = "解除禁言"
 	}
-	appealPolicy := common.GetEffectiveSettings(targetCID).Appeal
+	appealPolicy := common.GetEffectivePolicy(targetCID).Appeal
 	if (action == "unban" && !appealPolicy.AutoUnban) || (action == "unmute" && !appealPolicy.AutoUnmute) {
 		tgapi.SafeSend(bot, tgbotapi.NewMessage(chatID, "❌ 该群已关闭此类自动处理，请联系群管理员人工处理。"))
 		return

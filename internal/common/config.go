@@ -181,7 +181,64 @@ var (
 	cfg          *Config
 	configPath   string
 	configSaveMu sync.Mutex
+
+	managedGroupSubscriberMu   sync.RWMutex
+	managedGroupSubscribers    = map[uint64]ManagedGroupChangeSubscriber{}
+	managedGroupSubscriberNext uint64
 )
+
+// ManagedGroupChangeSubscriber observes a successfully published managed-group
+// snapshot.  Subscribers are invoked only after config.json and the in-memory
+// snapshot agree, and outside the config locks; consumers therefore cannot
+// accidentally turn a derived-state failure into a failed configuration write.
+//
+// The callback is a composition-root seam, not a dependency edge: common does
+// not import moderation, whitelist, or platform merely to notify their owners.
+type ManagedGroupChangeSubscriber func(*Config)
+
+// SubscribeManagedGroupChanges registers a best-effort observer and returns
+// an idempotent unsubscribe function.  A subscriber panic is isolated so a
+// published configuration remains authoritative even if a derived-state worker
+// has a defect.
+func SubscribeManagedGroupChanges(subscriber ManagedGroupChangeSubscriber) func() {
+	if subscriber == nil {
+		return func() {}
+	}
+	managedGroupSubscriberMu.Lock()
+	managedGroupSubscriberNext++
+	id := managedGroupSubscriberNext
+	managedGroupSubscribers[id] = subscriber
+	managedGroupSubscriberMu.Unlock()
+
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			managedGroupSubscriberMu.Lock()
+			delete(managedGroupSubscribers, id)
+			managedGroupSubscriberMu.Unlock()
+		})
+	}
+}
+
+func notifyManagedGroupChange(snapshot *Config) {
+	managedGroupSubscriberMu.RLock()
+	subscribers := make([]ManagedGroupChangeSubscriber, 0, len(managedGroupSubscribers))
+	for _, subscriber := range managedGroupSubscribers {
+		subscribers = append(subscribers, subscriber)
+	}
+	managedGroupSubscriberMu.RUnlock()
+
+	for _, subscriber := range subscribers {
+		func() {
+			defer func() {
+				if recovered := recover(); recovered != nil {
+					log.Printf("[托管群] 派生状态订阅者 panic 已隔离: %v", recovered)
+				}
+			}()
+			subscriber(cloneConfig(snapshot))
+		}()
+	}
+}
 
 // cloneConfig 返回配置的深拷贝。
 //
@@ -366,10 +423,10 @@ func PublishManagedGroups(expectedVersion int64, groups []GroupEntry, ownerID in
 		return GetConfig(), err
 	}
 	configSaveMu.Lock()
-	defer configSaveMu.Unlock()
 	cfgMu.Lock()
-	defer cfgMu.Unlock()
 	if cfg == nil {
+		cfgMu.Unlock()
+		configSaveMu.Unlock()
 		return nil, fmt.Errorf("配置尚未初始化")
 	}
 	currentVersion := cfg.Version
@@ -377,22 +434,36 @@ func PublishManagedGroups(expectedVersion int64, groups []GroupEntry, ownerID in
 		currentVersion = 1
 	}
 	if currentVersion != expectedVersion {
-		return cloneConfig(cfg), fmt.Errorf("resource version conflict: current=%d expected=%d", currentVersion, expectedVersion)
+		current := cloneConfig(cfg)
+		cfgMu.Unlock()
+		configSaveMu.Unlock()
+		return current, fmt.Errorf("resource version conflict: current=%d expected=%d", currentVersion, expectedVersion)
 	}
 	path := configPath
 	if path == "" {
-		return cloneConfig(cfg), fmt.Errorf("配置路径为空")
+		current := cloneConfig(cfg)
+		cfgMu.Unlock()
+		configSaveMu.Unlock()
+		return current, fmt.Errorf("配置路径为空")
 	}
 	next := cloneConfig(cfg)
 	next.Version = currentVersion + 1
 	next.ManagedGroups = normalizedGroups
 	next.OwnerID = ownerID
 	if err := saveConfigSnapshot(path, next); err != nil {
-		return cloneConfig(cfg), err
+		current := cloneConfig(cfg)
+		cfgMu.Unlock()
+		configSaveMu.Unlock()
+		return current, err
 	}
 	cfg = cloneConfig(next)
+	published := cloneConfig(next)
+	cfgMu.Unlock()
 	writeConfigAudit(path, next.Version, note)
-	return cloneConfig(next), nil
+	configSaveMu.Unlock()
+
+	notifyManagedGroupChange(published)
+	return published, nil
 }
 
 // AddManagedGroup publishes one group mutation through the same versioned,
@@ -460,7 +531,9 @@ func ReloadConfig(path string) (*Config, error) {
 	next.ManagedGroups = groups
 	SetConfigPath(path)
 	SetConfig(next)
-	return GetConfig(), nil
+	published := GetConfig()
+	notifyManagedGroupChange(published)
+	return published, nil
 }
 
 func writeConfigAudit(path string, version int64, note string) {

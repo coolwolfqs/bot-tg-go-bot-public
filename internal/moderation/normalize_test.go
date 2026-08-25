@@ -36,7 +36,7 @@ func TestNormalizeForDetection(t *testing.T) {
 
 // 回归：混淆变体文本经归一化后必须命中对应关键词（免.税 → 免税集团）
 func TestConfusedVariantHitsKeyword(t *testing.T) {
-	ad := "免.税集.团7.折出水.果..机 🔥 17·p·m.ax入手只4k 🔥 💋全新未激活🔥渠道正品 💋 当.日.下.单·现.货.秒.发 拿货联系 @kf741"
+	ad := "免.税集.团7.折出水.果..机 🔥 17·p·m.ax入手只4k 🔥 💋全新未激活🔥渠道正品 💋 当.日.下.单·现.货.秒.发 拿货联系 @example_contact_d"
 	norm := normalizeForDetection(ad)
 	kw := localKeywordMatch(norm)
 	if kw == nil || kw.Confidence < 0.85 {
@@ -154,7 +154,7 @@ func TestKekeYueHomophone(t *testing.T) {
 }
 
 // 回归：面附 = 面付 同音变体（08-08 用户实锤「面附」漏网）
-// 允@masur346 广州发「面附」孤立首条：本地各层全漏 + AI 判 normal 1.00 → 放行留群；
+// 允@example_user_c 广州发「面附」孤立首条：本地各层全漏 + AI 判 normal 1.00 → 放行留群；
 // 允儿 北京再发同词仅靠上下文（重复1）命中禁言+投票。面付 已在短词表，面附 必须独立命中——
 // 附=常见字（附近/附件）不能全局映射 附→付，只能精确词兜底（上們/上们 同先例）
 func TestMianFuHomophone(t *testing.T) {
@@ -180,7 +180,7 @@ func TestMianFuHomophone(t *testing.T) {
 
 // 回归：瘾大（08-08 用户实锤：栗子家族 6 马甲轮换发「瘾大」漏网）
 // 5 个栗子账号靠 @handle 随机串信号（U35）被短词+上下文路径逮住，
-// @xqrhpbybifn 纯字母 handle 躲过 isRandomHandle（U=0）→ 孤立首条全层漏 + AI normal 1.00 放行。
+// @k5r2m8x4 纯字母 handle 躲过 isRandomHandle（U=0）→ 孤立首条全层漏 + AI normal 1.00 放行。
 // 瘾大 是家族共享信号，必须独立命中——瘾/大 均常见字不可全局映射，精确词兜底
 func TestYinDaProbe(t *testing.T) {
 	// 1. 裸词必须命中短词规则（家族共享试探词）
@@ -207,7 +207,7 @@ func TestYinDaProbe(t *testing.T) {
 	}
 }
 
-// 回归：头课（08-08 用户实锤：香妃@xfmm1 深圳「头课」孤立首条漏网）
+// 回归：头课（08-08 用户实锤：香妃@example_user_d 深圳「头课」孤立首条漏网）
 // 同账号北京被短词+上下文逮住（投票），深圳零上下文 → 本地全漏 + AI normal 1.00 放行。
 // 头课 是招嫖文案「388全套--头课可约」的独立短词形，与 开课/试课/约课 同族——精确词兜底
 // （注：TestTouKeProbe 为 08-07 頭珂/头珂 同名测试，本测试覆盖 头课，刻意区分）
@@ -355,7 +355,7 @@ func TestWendingProbeContext(t *testing.T) {
 	}
 }
 
-// 回归：点点 试探词 + 上下文守卫（08-11 R53 用户实锤：饭饭 (@wepcvoisf) 北京裸发「点点」
+// 回归：点点 试探词 + 上下文守卫（08-11 R53 用户实锤：ExampleUserB (@example_user_b) 北京裸发「点点」
 // 首条 AI normal 1.00 放行，同账号换词再发「相符交流」又放行——新号+干净昵称+@简介(U0/B10)
 // R48 账号签名抓不到，走试探词层；点点 单独正常（一点点/帮我点点），靠守卫区分孤立首条）
 func TestDianDianProbeContext(t *testing.T) {
@@ -507,7 +507,7 @@ func TestNaiDaHomophoneVariant(t *testing.T) {
 	}
 }
 
-// 回归：08-11 R54 实锤漏网文案「校服短裙掀开屁眼也想被你干」——小果酱(@gentle04104404)
+// 回归：08-11 R54 实锤漏网文案「校服短裙掀开屁眼也想被你干」——ExampleUserA(@example_user_a)
 // 北京首条被 AI 判 normal 1.00 放行留群（新号+U0+B15 t.me链接 R48 签名抓不到；mimo-v2.5
 // 调用失败切备胎 deepseek 仍判 normal 1.00）。屁眼/小穴 = 直白性器官词（母狗/约炮 同档），
 // 关键词层必须命中；校服短裙掀开X想被你干 家族由器官词锚定（词汇会变、器官词稳定）。

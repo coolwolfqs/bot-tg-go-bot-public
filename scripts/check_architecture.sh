@@ -2,7 +2,7 @@
 # 架构约束检查（R81 固化：低耦合 + 分层无环 + 统一模型中心/Harness）
 # 用法: ./scripts/check_architecture.sh
 # 失败时退出码非 0。校验规则 = 只允许「白名单依赖边」，其余一律禁止：
-#  - 门面(admin/appeal/platform) 不得依赖 moderation 引擎（R38 已消除）
+#  - appeal/platform 不得依赖 moderation 引擎；admin 仅允许只读管理员缓存边
 #  - 业务模块不得互相纠缠（唯一合法边：platform → appeal 命令门面）
 #  - punish（领域包）只依赖 common/tgapi
 #  - 基础设施(common/tgapi/registry) 零内部依赖
@@ -51,7 +51,7 @@ check platform  appeal common registry tgapi
 check agent     common model registry tgapi
 check controlapi admin agent common model telemetry whitelist
 
-# 显式禁止门面依赖引擎（防回退到重构前）
+# 显式禁止未获豁免的门面依赖引擎（防回退到重构前）
 for f in appeal platform; do
   if deps "$f" | grep -qx moderation; then
     echo "❌ 门面 $f 重新依赖了 moderation 引擎（R38 违反）"
@@ -67,7 +67,7 @@ LIST_OUTPUT=$(go list ./... 2>&1) || {
 }
 
 if [ "$FAIL" = "0" ]; then
-  echo "✅ 架构约束全部通过（无环、分层单向、门面不依赖引擎、数据所有权边界清晰）"
+  echo "✅ 架构约束全部通过（无环、分层单向、受限门面依赖和数据所有权边界清晰）"
 else
   exit 1
 fi

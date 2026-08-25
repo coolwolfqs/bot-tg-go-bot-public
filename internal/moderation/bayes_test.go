@@ -56,7 +56,7 @@ func TestBayesIncremental(t *testing.T) {
 // 贝叶斯性能：1000 次判定
 func TestBayesPerf(t *testing.T) {
 	BayesInit()
-	text := "本群停用，来这里搜索想要的资源🔞👉 @souqun37"
+	text := "本群停用，来这里搜索想要的资源🔞👉 @example_search_group"
 	start := time.Now()
 	for i := 0; i < 1000; i++ {
 		bayes.Score(text)

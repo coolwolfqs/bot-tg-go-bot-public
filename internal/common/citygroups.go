@@ -14,21 +14,21 @@ type CityGroup struct {
 }
 
 // CityGroups 城市群 @用户名清单（欢迎词跳转用），图标按地区特色
-// 北京有两个群：正常群组(@beijingz) + 话题群(@beijingv)，分别列出
+// 北京有两个群：正常群组(@example_beijing) + 话题群(@example_beijing_topic)，分别列出
 var CityGroups = []CityGroup{
-	{"搜索索引", "Googlezs", "🔍"},
-	{"中国", "cnchinese", "🇨🇳"},
-	{"北京", "beijingz", "🏛️"},
-	{"北京话题", "beijingv", "🗨️"},
-	{"上海", "shanghaiz", "🏙️"},
-	{"广州", "guangzhouz", "🌺"},
-	{"深圳", "shenzhenz", "🚀"},
-	{"武汉", "wuhanz", "🌉"},
-	{"杭州", "hangzhouz", "🍵"},
-	{"重庆", "chongqingz", "🌶️"},
-	{"郑州", "zhengzhouz", "🚂"},
-	{"天津", "tianjinz", "🎡"},
-	{"成都", "chengduzz", "🐼"},
+	{"搜索索引", "example_search_index", "🔍"},
+	{"中国", "example_china", "🇨🇳"},
+	{"北京", "example_beijing", "🏛️"},
+	{"北京话题", "example_beijing_topic", "🗨️"},
+	{"上海", "example_shanghai", "🏙️"},
+	{"广州", "example_guangzhou", "🌺"},
+	{"深圳", "example_shenzhen", "🚀"},
+	{"武汉", "example_wuhan", "🌉"},
+	{"杭州", "example_hangzhou", "🍵"},
+	{"重庆", "example_chongqing", "🌶️"},
+	{"郑州", "example_zhengzhou", "🚂"},
+	{"天津", "example_tianjin", "🎡"},
+	{"成都", "example_chengdu", "🐼"},
 }
 
 // RenderCityGroupLinks 生成表格形式城市群链接

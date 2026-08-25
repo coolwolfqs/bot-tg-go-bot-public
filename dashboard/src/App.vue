@@ -42,7 +42,7 @@
 
       <div class="node-card">
         <div class="node-ring">{{ healthScore }}</div>
-        <div><strong>tg-go-bot</strong><span>本地部署 · {{ version || '—' }}</span></div>
+        <div><strong>tg-go-bot</strong><span>localhost · {{ version || '—' }}</span></div>
       </div>
     </aside>
 

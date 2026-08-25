@@ -129,7 +129,7 @@ func TestBBSpecialNav(t *testing.T) {
 	h := newHarness(t)
 	h.sendGroup(h.chat, 6001, "用户", "导航")
 	ok := h.waitFor("导航回复", 2*time.Second, func() bool {
-		return contains(h.lastSendText(), "Googlezs")
+		return contains(h.lastSendText(), "example_search_index")
 	})
 	if !ok {
 		t.Fatal("导航应回复搜索索引链接")

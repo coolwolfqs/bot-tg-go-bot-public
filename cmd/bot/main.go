@@ -293,6 +293,10 @@ func main() {
 	// ChatMember 事件即时更新，群消息热路径不再同步访问 GetChatMember。
 	moderation.BayesInitContext(runCtx)
 	moderation.StartAdminCacheRefreshContext(runCtx, bot)
+	// 管理员缓存和自动白名单均由 managed_groups 派生。配置发布后立即
+	// 收敛；若进程在中间退出或磁盘短暂失败，启动及定时补偿会重放。
+	// group_state 和手工白名单不是派生状态，刻意不参与此流程。
+	moderation.StartManagedGroupDerivedStateReconcilerContext(runCtx)
 	controlapi.SetComponentHealth("admin-cache", "starting", "管理员缓存正在预热")
 
 	// 08-09 P5：AI 降级/恢复告警走 R29 断连告警同通道（ALERT_CHAT_ID）

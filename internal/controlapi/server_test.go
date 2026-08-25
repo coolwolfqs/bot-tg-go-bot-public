@@ -606,11 +606,11 @@ func TestGlobalAgentScenariosReferenceModelHarnesses(t *testing.T) {
 }
 
 func TestProfilesExposeNoBanGroupsFromTheSameSource(t *testing.T) {
-	common.SetConfig(&common.Config{ManagedGroups: []common.GroupEntry{{ID: -1001223210400, Name: "中国群"}}})
-	common.InitForAllGroups([]common.GroupEntry{{ID: -1001223210400, Name: "中国群"}})
-	common.SetModeration(-1001223210400, true)
+	common.SetConfig(&common.Config{ManagedGroups: []common.GroupEntry{{ID: -1009900001, Name: "示例群"}}})
+	common.InitForAllGroups([]common.GroupEntry{{ID: -1009900001, Name: "示例群"}})
+	common.SetModeration(-1009900001, true)
 	s := New("127.0.0.1:0", "test-token")
-	profile := request(t, s, http.MethodGet, "/control/v1/groups/-1001223210400/profile", nil)
+	profile := request(t, s, http.MethodGet, "/control/v1/groups/-1009900001/profile", nil)
 	if profile.Code != 200 {
 		t.Fatalf("profile=%d %s", profile.Code, profile.Body.String())
 	}
@@ -626,7 +626,7 @@ func TestProfilesExposeNoBanGroupsFromTheSameSource(t *testing.T) {
 	var sp map[string]any
 	_ = json.Unmarshal(system.Body.Bytes(), &sp)
 	groups := sp["data"].(map[string]any)["noBanGroups"].([]any)
-	if len(groups) != 1 || groups[0].(float64) != -1001223210400 {
+	if len(groups) != 1 || groups[0].(float64) != -1009900001 {
 		t.Fatalf("system profile noBanGroups mismatch: %s", system.Body.String())
 	}
 }

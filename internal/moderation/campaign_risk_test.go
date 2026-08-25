@@ -12,7 +12,7 @@ func TestCampaignRiskText(t *testing.T) {
 		text string
 		want bool
 	}{
-		{name: "economic recruitment", text: "来做洗钱一天争8千 @iioisl", want: true},
+		{name: "economic recruitment", text: "来做洗钱一天争8千 @example_handle_7", want: true},
 		{name: "high risk contact", text: "跑分项目联系我 @account", want: true},
 		{name: "advertising dispatch slogan", text: "广告代发｜正规稳定｜什么都能发｜欢迎老板带量来谈 @account", want: true},
 		{name: "ground promotion recruitment", text: "新地推来几个能吃苦的兄弟", want: true},
@@ -38,7 +38,7 @@ func TestCampaignRiskText(t *testing.T) {
 
 func TestCampaignRiskBlocksLocalAllow(t *testing.T) {
 	msg := &tgbotapi.Message{}
-	if localClearlyNormal(msg, "来做洗钱一天争8千 @iioisl", nil, 0, 0, false, 0, false, false, true) {
+	if localClearlyNormal(msg, "来做洗钱一天争8千 @example_handle_7", nil, 0, 0, false, 0, false, false, true) {
 		t.Fatal("campaign risk message must not take the local allow path")
 	}
 	if !localClearlyNormal(msg, "今天晚上吃什么", nil, 0, 0, false, 0, false, false, false) {

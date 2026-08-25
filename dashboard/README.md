@@ -41,7 +41,7 @@ npm run dev          # vite 开发服务器 :5188（/api 代理到 :8099）
 node server/index.js # API 服务器 :8099（读 ./data 快照）
 ```
 
-## 生产部署（61 上直连 bot 数据目录）
+## 生产部署（部署环境上直连 bot 数据目录）
 
 ```bash
 npm run build
@@ -60,10 +60,4 @@ BOT_DATA_DIR=/var/lib/tg-go-bot BOT_HOST=<ssh-host> PORT=8099 node server/index.
 ```ini
 Environment=DASHBOARD_AUTH_TOKEN=替换为高强度随机令牌
 Environment=CONTROL_API_TOKEN=与 tg-bot-go 的 CONTROL_API_TOKEN 相同
-```
-
-## 数据快照同步
-
-```bash
-bash scripts/sync-data.sh   # 从 61 拉取最新 config/wordlists/state 到 ./data
 ```

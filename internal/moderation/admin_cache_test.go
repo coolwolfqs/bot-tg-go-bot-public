@@ -1,12 +1,15 @@
 package moderation
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	tgbotapi "github.com/go-telegram-bot-api/telegram-bot-api/v5"
+	"tg-go-bot/internal/common"
+	"tg-go-bot/internal/whitelist"
 )
 
 // ── 管理员缓存（08-05 性能优化） ──
@@ -67,7 +70,9 @@ func TestAdminCachePrunesUnmanagedGroups(t *testing.T) {
 	}
 	adminCacheInst.mu.Unlock()
 
-	adminCacheInst.pruneGroups(map[int64]struct{}{100: {}})
+	if err := adminCacheInst.pruneGroups(map[int64]struct{}{100: {}}); err != nil {
+		t.Fatal(err)
+	}
 	adminCacheInst.mu.RLock()
 	_, kept := adminCacheInst.byChat[100]
 	_, removed := adminCacheInst.byChat[200]
@@ -75,6 +80,121 @@ func TestAdminCachePrunesUnmanagedGroups(t *testing.T) {
 	if !kept || removed {
 		t.Fatalf("cache should retain only managed groups: kept=%v removed=%v", kept, removed)
 	}
+}
+
+func TestAdminCachePruneRetriesPersistenceAfterWriteFailure(t *testing.T) {
+	dir := t.TempDir()
+	blockedPath := filepath.Join(dir, "blocked-cache")
+	if err := os.Mkdir(blockedPath, 0700); err != nil {
+		t.Fatal(err)
+	}
+	validPath := filepath.Join(dir, "admin_cache.json")
+
+	adminCacheInst.mu.Lock()
+	previous := cloneAdminCacheEntries(adminCacheInst.byChat)
+	previousGeneration, previousDirty := adminCacheInst.generation, adminCacheInst.dirty
+	adminCacheInst.byChat = map[int64]map[int64]bool{
+		100: {1: true},
+		200: {2: true},
+	}
+	adminCacheInst.generation = 1
+	adminCacheInst.dirty = false
+	adminCacheInst.mu.Unlock()
+	t.Cleanup(func() {
+		adminCacheInst.mu.Lock()
+		adminCacheInst.byChat = previous
+		adminCacheInst.generation = previousGeneration
+		adminCacheInst.dirty = previousDirty
+		adminCacheInst.mu.Unlock()
+	})
+
+	t.Setenv("ADMIN_CACHE_PATH", blockedPath)
+	if err := adminCacheInst.pruneGroups(map[int64]struct{}{100: {}}); err == nil {
+		t.Fatal("persisting to a directory must fail")
+	}
+	if known, _ := adminCacheInst.isAdmin(200, 2); known {
+		t.Fatal("unmanaged group should be removed from memory even before retry")
+	}
+
+	t.Setenv("ADMIN_CACHE_PATH", validPath)
+	if err := adminCacheInst.pruneGroups(map[int64]struct{}{100: {}}); err != nil {
+		t.Fatalf("dirty cache should retry persistence after path recovery: %v", err)
+	}
+	raw, err := os.ReadFile(validPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var persisted adminCacheSnapshot
+	if err := json.Unmarshal(raw, &persisted); err != nil {
+		t.Fatal(err)
+	}
+	if len(persisted.ByChat) != 1 || persisted.ByChat[100][1] != true {
+		t.Fatalf("retry persisted the wrong cache snapshot: %+v", persisted.ByChat)
+	}
+}
+
+func TestReconcileManagedGroupDerivedStatePrunesOnlyDerivedSources(t *testing.T) {
+	previousConfig := common.GetConfig()
+	t.Cleanup(func() { common.SetConfig(previousConfig) })
+	common.SetConfig(&common.Config{ManagedGroups: []common.GroupEntry{{ID: 100, Name: "保留群"}}})
+
+	cachePath := filepath.Join(t.TempDir(), "admin_cache.json")
+	t.Setenv("ADMIN_CACHE_PATH", cachePath)
+	adminCacheInst.mu.Lock()
+	previousCache := cloneAdminCacheEntries(adminCacheInst.byChat)
+	previousGeneration, previousDirty := adminCacheInst.generation, adminCacheInst.dirty
+	adminCacheInst.byChat = map[int64]map[int64]bool{
+		100: {1: true},
+		200: {2: true},
+	}
+	adminCacheInst.generation = 1
+	adminCacheInst.dirty = false
+	adminCacheInst.mu.Unlock()
+	t.Cleanup(func() {
+		adminCacheInst.mu.Lock()
+		adminCacheInst.byChat = previousCache
+		adminCacheInst.generation = previousGeneration
+		adminCacheInst.dirty = previousDirty
+		adminCacheInst.mu.Unlock()
+	})
+
+	whitelist.ResetForTest()
+	t.Cleanup(whitelist.ResetForTest)
+	if err := whitelist.Configure(filepath.Join(t.TempDir(), "whitelist.json")); err != nil {
+		t.Fatal(err)
+	}
+	if err := whitelist.AddManual(whitelist.Entry{UserID: 1, Name: "手工管理员"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := whitelist.SyncAdminGroup(200, []whitelist.AdminIdentity{{UserID: 1}, {UserID: 2}}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := ReconcileManagedGroupDerivedState(); err != nil {
+		t.Fatal(err)
+	}
+	if known, _ := adminCacheInst.isAdmin(200, 2); known {
+		t.Fatal("derived admin cache for removed group was retained")
+	}
+	entries := whitelist.Snapshot()
+	if len(entries) != 1 || entries[0].UserID != 1 || !entries[0].Manual || len(entries[0].AdminGroups) != 0 {
+		t.Fatalf("reconciliation must preserve manual source and remove automatic source: %+v", entries)
+	}
+	if _, err := os.Stat(cachePath); err != nil {
+		t.Fatalf("pruned cache was not persisted: %v", err)
+	}
+}
+
+func cloneAdminCacheEntries(src map[int64]map[int64]bool) map[int64]map[int64]bool {
+	copy := make(map[int64]map[int64]bool, len(src))
+	for chatID, users := range src {
+		copyUsers := make(map[int64]bool, len(users))
+		for userID, isAdmin := range users {
+			copyUsers[userID] = isAdmin
+		}
+		copy[chatID] = copyUsers
+	}
+	return copy
 }
 
 func TestAdminCacheRefreshMerge(t *testing.T) {

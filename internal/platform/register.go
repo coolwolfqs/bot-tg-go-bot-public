@@ -63,17 +63,27 @@ func handleMyChatMember(bot *tgbotapi.BotAPI, mcm *tgbotapi.ChatMemberUpdated) {
 
 	// 被踢出 → 自动移除托管
 	if newStatus == "left" || newStatus == "kicked" {
-		_, previousName, removed, err := common.RemoveManagedGroup(chatID, common.GetOwnerID(), "my_chat_member:bot_left")
-		if err != nil {
-			log.Printf("[自动移除] 保存配置失败，保留托管状态: %v", err)
-		} else if removed {
-			log.Printf("[自动移除] 已从托管移除: %s(%d)", previousName, chatID)
+		if err := markManagedGroupRemovalConfigPending(chatID, chatName, "my_chat_member:bot_left"); err != nil {
+			// The bot is already known to be absent. Keep the prior direct removal
+			// attempt for availability. If the record is retained in memory, the
+			// next monitor flushes it before replaying; a durable config write can
+			// still complete the lifecycle immediately.
+			log.Printf("[自动移除] 未能持久化配置补偿记录，继续尝试配置收敛: %s(%d): %v", chatName, chatID, err)
 		}
+		finalizeManagedGroupRemoval(chatID, chatName, "my_chat_member:bot_left")
 		return
 	}
 
 	// 被加入（非踢出后重加）
 	if newStatus == "member" || newStatus == "administrator" {
+		// A fresh membership event is newer than any persisted leave retry. If
+		// this group remains managed, a stale intent must not remove a valid
+		// re-join configuration later.
+		if common.IsManagedGroup(chatID) {
+			if err := cancelManagedGroupRemoval(chatID); err != nil {
+				log.Printf("[自动托管] 清理历史退群补偿记录失败: %s(%d): %v", chatName, chatID, err)
+			}
+		}
 		// ── 08-06 白名单强制：只允许在 ManagedGroups（13 个托管群）中运行 ──
 		// 拉进非白名单群 → 立即退出（防别人借用机器人/把机器人拉进陌生群）
 		if !common.IsManagedGroup(chatID) {

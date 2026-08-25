@@ -366,7 +366,7 @@ func checkForwardedProbe(bot *tgbotapi.BotAPI, msg *tgbotapi.Message, chatID, us
 			return true
 		}
 		// 计入持久化试探计数：同一账号 72h 内第 2 次转发试探（换新变体词）→ 升级直接封禁
-		threshold := common.GetEffectiveSettings(chatID).Behavior.ProbeBanCount
+		threshold := common.GetEffectivePolicy(chatID).Behavior.ProbeBanCount
 		if bumpProbe(userID) >= threshold {
 			log.Printf("[转发试探] %s(%d) in %s 转发试探累计%d次 -> 封禁 | %s",
 				userName, userID, common.GetGroupName(chatID), threshold, truncate(text, 20))

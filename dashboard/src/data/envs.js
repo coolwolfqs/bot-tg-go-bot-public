@@ -15,7 +15,7 @@ export const envVars = [
 export const configJson = {
   desc: 'config.json 由机器人 Control API 管理的持久化文件（由 CONFIG_PATH 指定）',
   fields: [
-    { field: 'managed_groups', type: 'array[{id,name}]', desc: '托管群白名单（13 个城市群）' },
+    { field: 'managed_groups', type: 'array[{id,name}]', desc: '托管群白名单（由部署者配置）' },
     { field: 'owner_id', type: 'number', desc: '机器人主人 Telegram ID；0 = 仅白名单校验' },
   ],
 }

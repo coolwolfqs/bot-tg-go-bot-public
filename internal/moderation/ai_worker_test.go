@@ -334,9 +334,9 @@ func TestIsSuspicious(t *testing.T) {
 	if !isSuspicious(mk("栗子 (@k1i7qshs_wkk)", "瘾大")) {
 		t.Error("随机串 handle 账号应标记可疑（U35 → 提交时立即删除）")
 	}
-	// 纯字母 handle（@xqrhpbybifn 型）：isRandomHandle 只认含数字交错的串 → U=0 → 不可疑
+	// 纯字母 handle（@k5r2m8x4 型）：isRandomHandle 只认含数字交错的串 → U=0 → 不可疑
 	// （R34 盲区，由 R33 短词表「瘾大」兜底——家族共享信号与 handle 无关）
-	if isSuspicious(mk("栗子 (@xqrhpbybifn)", "瘾大")) {
+	if isSuspicious(mk("栗子 (@k5r2m8x4)", "瘾大")) {
 		t.Error("纯字母 handle 当前判定不可疑（依赖短词表兜底，见 R33）")
 	}
 }

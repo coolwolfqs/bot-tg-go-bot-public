@@ -1,6 +1,6 @@
 # 敏感词库 MECE 梳理与监测位置体系（R57）
 
-> 目的：全面梳理 61 上 tg-bot-go（R56）现有敏感词库，按 **MECE（Mutually Exclusive, Collectively Exhaustive）** 原则
+> 目的：全面梳理生产环境 tg-bot-go（R56）现有敏感词库，按 **MECE（Mutually Exclusive, Collectively Exhaustive）** 原则
 > 重新组织「词库 × 监测位置」，找出覆盖盲区与未来规避方向，形成可扩展的算法体系，并据此优化 AI 审查判定提示词。
 >
 > 结论先行：词库不是关键词集合，而是 **归一化 → 分类词表 → 结构检测 → 行为信号 → 账号签名 → 增量学习** 六层体系的输入。
@@ -9,7 +9,7 @@
 
 ---
 
-## 1. 词库全景清点（61 当前 R56 实测：wordlists.json 与内置同步，md5=7aa613dc）
+## 1. 词库全景清点（当前 R56 实测：wordlists.json 与内置同步，md5=7aa613dc）
 
 按检测层清点全部词表（数量为当前生效值）：
 

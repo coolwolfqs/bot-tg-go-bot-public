@@ -269,14 +269,14 @@ func normalizeBotSettings(s *BotSettings) {
 	}
 	defaults := DefaultBotSettings()
 	if s.Appeal.MaxSuccessCount == 0 {
-		s.Appeal = defaults.Appeal
+		s.Appeal.MaxSuccessCount = defaults.Appeal.MaxSuccessCount
 	}
 	if s.Templates == nil {
 		s.Templates = defaults.Templates
 	}
 	for name, policy := range s.Templates {
 		if policy.Appeal.MaxSuccessCount == 0 {
-			policy.Appeal = s.Appeal
+			policy.Appeal.MaxSuccessCount = s.Appeal.MaxSuccessCount
 			s.Templates[name] = policy
 		}
 	}
@@ -432,6 +432,7 @@ func StartSettingsWatchContext(ctx context.Context) {
 		log.Printf("[配置中心] 初始加载失败，使用安全默认值: %v", err)
 	}
 	go func() {
+		defer RecoverGoroutine("settingsWatch")
 		var lastMod time.Time
 		t := time.NewTicker(5 * time.Second)
 		defer t.Stop()

@@ -202,7 +202,7 @@ func bayesInit(ctx context.Context) {
 	spamSamples := []string{
 		"在线滴滴 上门服务 私聊",
 		"专业姆狗 收M",
-		"本群停用，来这里搜索想要的资源 @souqun37",
+		"本群停用，来这里搜索想要的资源 @example_search_group",
 		"洛丽塔妹妹在开",
 		"有补课的宝宝吗",
 		"凎就完了",

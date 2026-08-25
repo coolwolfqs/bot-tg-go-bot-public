@@ -3,7 +3,7 @@
 > 架构 v11（R81）：审核状态机 + 人工门禁学习 + 有界并发 + 统一运行观测 + 持久化副作用队列 + 全局白名单旁路 + 统一 ChangeSet + 全局模型中心/Harness + Agent 三场景
 > 源码：本仓库 ｜ 部署：由部署者自行配置（systemd 或容器）
 > 变更：R38 提取惩罚域 `internal/punish`，审核开关归一到 `common`（含持久化），
-> 消除 appeal/admin/platform → moderation 的全部跨域耦合。
+> 消除 appeal/platform → moderation 的跨域耦合；admin 仅保留读取 moderation 管理员身份缓存的窄依赖。
 
 ## 一、依赖分层（低耦合）
 
@@ -23,14 +23,14 @@ Layer 1 领域包
 
 Layer 2 业务引擎
   moderation 审核引擎：本地判定状态机 + AI worker + 人工复核 + 两小时学习提案
-             ── 依赖 common + punish + tgapi（不再被任何业务模块依赖）
+             ── 依赖 common + model + punish + registry + tgapi + telemetry + whitelist；门面不得依赖其审核决策，admin 仅可读取管理员身份缓存
 
 Layer 3 门面（对外交互层，只依赖下层）
-  admin      群内管理命令（/ban /kick /warn /config…）→ common + punish
-  appeal     私聊解封申诉（/start 流程）→ common + punish
-  platform   平台级命令（/modon /modoff /target…）→ common + appeal
+  admin      群内管理命令（/ban /kick /warn /config…）→ common + moderation（管理员身份缓存只读）+ punish + registry + tgapi
+  appeal     私聊解封申诉（/start 流程）→ common + punish + registry + tgapi + telemetry
+  platform   平台级命令（/modon /modoff /target…）→ appeal + common + registry + tgapi
   model      统一模型中心（多渠道、服务端模型发现、Secret Store、路由和协议归一化 Runtime）→ common
-  agent      Agent 对话模块（私聊/群聊触发）→ common + model + registry；只持有全局三场景、受控模式和 Harness 引用
+  agent      Agent 对话模块（私聊/群聊触发）→ common + model + registry + tgapi；只持有全局三场景、受控模式和 Harness 引用
   controlapi 本机 Control API（模块/规则/Profile/ChangeSet/Runtime/Model/Agent completion）→ common + admin + agent + model + telemetry + whitelist；运行时快照由组合根注入接口
 
 组合根
@@ -44,17 +44,17 @@ Layer 3 门面（对外交互层，只依赖下层）
   tgapi   → telemetry
   punish   → common, tgapi
   model      → common
-  moderation → common, model, punish, registry, tgapi, whitelist
-  admin    → common, punish, registry, tgapi
+  moderation → common, model, punish, registry, tgapi, telemetry, whitelist
+  admin    → common, moderation, punish, registry, tgapi
   appeal   → common, punish, registry, tgapi
   platform → appeal, common, registry, tgapi
-  agent    → common, model, registry
+  agent    → common, model, registry, tgapi
   controlapi → admin, agent, common, model, telemetry, whitelist
   cmd/bot  → 全部（组合根）
 ```
 
-**原则**：依赖只朝下（高层→低层），无环；业务模块互不 import；
-公共能力下沉到领域包（punish）或基础设施（common），而非互相调用。
+**原则**：依赖只朝下（高层→低层），无环；业务模块不互相依赖对方的决策/可变状态。
+公共能力下沉到领域包（punish）或基础设施（common），而非互相调用；admin → moderation 是受架构检查约束的只读身份缓存例外。
 
 ## 二、数据所有权（数据内聚）
 
@@ -159,9 +159,9 @@ Layer 3 门面（对外交互层，只依赖下层）
 ## 六、运维要点
 
 - 配置：`config.json`（托管群）；`wordlists.json`（词表外置热加载，30s 生效）
-- 状态文件：`spam_model.json` / `probe_state.json` / `warn_state.json` / `group_state.json` / `data.json` / `appeal_data.json` / `msglog.jsonl` / `delete_outbox.jsonl` / `action_outbox.jsonl` / `admin_cache.json` / `whitelist.json` / `update_offset.txt`
+- 状态文件：`spam_model.json` / `probe_state.json` / `warn_state.json` / `group_state.json` / `data.json` / `appeal_data.json` / `msglog.jsonl` / `delete_outbox.jsonl` / `action_outbox.jsonl` / `managed_group_removals.json` / `admin_cache.json` / `whitelist.json` / `update_offset.txt`
 - 环境变量：`BOT_TOKEN` `API_BASE` `API_KEY` `AI_MODEL` `AI_MODEL_FALLBACK` `ALERT_CHAT_ID`（systemd `[Service]` 段；首次启动只迁移旧审核/Agent 配置到模型中心，旧文件保留回滚，不再作为 8099 写入权威）
-- 61 时区 UTC（日志排查 CST +8）
+- 生产环境时区按部署者配置（日志排查以实际时区为准）
 - 部署：`scripts/build.sh` → scp `bot-R<版本>` → 重启 → journalctl 核对
 - 加词流程：`go run ./scripts/check_words.go 新词`（查覆盖）→ 编辑 `wordlists.json` → 30s 内热加载，零重启
 
@@ -187,6 +187,7 @@ Layer 3 门面（对外交互层，只依赖下层）
 2. `internal/registry` 在所有业务 handler 之前统一判断用户 ID。白名单用户的群消息、群命令、申诉回调、投票回调和成员操作都不进入机器人业务链；私聊普通文本允许进入 Agent 控制面，但不会进入群组审核/处罚链；出入群系统消息作为全局清理事件例外放行。
 3. 管理员缓存成功全量扫描后同步白名单；每周扫描清理已降权的自动来源，但不影响手工白名单。管理员扫描失败保留上一份名单。
 4. 8099 通过 system ChangeSet 管理手工白名单，system profile 同时展示自动与手工来源；控制台不直接写 `whitelist.json`。
+5. 主人守卫的策略性退群先持久化 `managed_group_removals.json` 意图，再调用 Telegram `LeaveChat`；成功后立即从 `managed_groups` 发布移除。若进程或磁盘在中间失败，启动和五分钟守卫会重放未完成项。`managed_groups` 发布只通知派生状态所有者：管理员缓存与管理员自动白名单立即、启动时和定时幂等收敛；手工白名单与独立 `group_state.json` 不参与删除。
 
 ### R79 统一模型中心与 Agent 场景（08-15）
 

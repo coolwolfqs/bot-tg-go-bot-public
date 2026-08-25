@@ -30,7 +30,7 @@ import (
 //
 // 修复：包级共享 client（与轮询 client 同款配置：禁 keep-alive + 禁 h2 + 12s 超时）。
 var apiClient = &http.Client{
-	// 61 现网 Telegram 代理 P95 已接近 8s；动作队列本身是异步有界的，
+	// 生产环境 Telegram 代理 P95 可能较高；动作队列本身是异步有界的，
 	// 给一次请求留出 12s 比过早取消后再排队更能提高禁言/封禁成功率。
 	Timeout: 12 * time.Second,
 	Transport: InstrumentTransport(&http.Transport{

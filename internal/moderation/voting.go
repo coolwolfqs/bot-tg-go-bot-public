@@ -66,7 +66,7 @@ func voteThresholdAction(spamCount, cleanCount int) string {
 }
 
 func voteThresholdActionForChat(chatID int64, spamCount, cleanCount int) string {
-	limit := common.GetEffectiveSettings(chatID).Punishment.VoteLimit
+	limit := common.GetEffectivePolicy(chatID).Punishment.VoteLimit
 	if spamCount >= limit {
 		return "spam"
 	}
@@ -107,7 +107,7 @@ func StartVote(bot *tgbotapi.BotAPI, chatID int64, userID int64, userName string
 		close(old.TickerStopCh)
 		removeVoteMessageIndexLocked(key, old.MessageID)
 	}
-	policy := common.GetEffectiveSettings(chatID).Punishment
+	policy := common.GetEffectivePolicy(chatID).Punishment
 	state := &common.VoteState{
 		ChatID:       chatID,
 		UserID:       userID,

@@ -766,7 +766,7 @@ func HandleGroupMessage(bot *tgbotapi.BotAPI, msg *tgbotapi.Message) bool {
 			return true
 		}
 		// 08-11 R55：新号 + 孤立首条 + 非白名单超短词 → 禁言+投票（不静默交 AI）。
-		// 实锤：Faijan(8144848194) 北京新号首条「来人」全层漏 + AI(mimo挂→备胎) normal 1.00
+		// 实锤：ExampleProbeUser(900000103) 北京新号首条「来人」全层漏 + AI(mimo挂→备胎) normal 1.00
 		// 放行留群，11 分钟后发试探词「洗米」才被新号+试探封禁——词汇会变（点点/相符交流/
 		// 来人/洗米 换着发），账号签名稳定（新号+孤立广播首条）；R48 简介/昵称干净时抓不到，
 		// 需要内容无关的账号级兜底。已知试探词走上方直封；此处仅新号+孤立首条才投票
@@ -897,7 +897,7 @@ func HandleGroupMessage(bot *tgbotapi.BotAPI, msg *tgbotapi.Message) bool {
 		bumpProbe(userID)
 	}
 
-	// ── 导航问句宽匹配（08-08 用户规则：有问导航 → 机器人回复指向搜索索引 @Googlezs）──
+	// ── 导航问句宽匹配（08-08 用户规则：有问导航 → 机器人回复指向搜索索引 @example_search_index）──
 	// 走到这里 = 本地规则全部放行（消息干净）；含「导航」的短问句 → 回复导航链接，不再交 AI。
 	// 广告内容若含「导航」已被上方垃圾检测链拦截，到不了这里。
 	if isNavQuery(text) {

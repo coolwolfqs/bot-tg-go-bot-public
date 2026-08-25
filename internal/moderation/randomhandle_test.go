@@ -7,7 +7,7 @@ import (
 
 // ── 08-06 随机 handle 信号（中文显示名掩盖随机串的漏洞修复） ──
 
-// 实锤案例：糖糖(@n527yiqx43sq) 发「泉水/尤物」、小李(@ht4nepyfvh) 发「泉水」全部放行——
+// 实锤案例：糖糖(@q7m3k9x1) 发「泉水/尤物」、小李(@h4t8p2r6) 发「泉水」全部放行——
 // 中文显示名使 hasCJK=true，原有的「长串随机字母数字」检查被跳过，uScore=0。
 func TestUsernameScoreRandomHandle(t *testing.T) {
 	cases := []struct {
@@ -16,9 +16,9 @@ func TestUsernameScoreRandomHandle(t *testing.T) {
 		wantU    int // 期望 uScore（>=35 触发 AI 信号 + isSuspicious 警告兜底）
 	}{
 		// 实锤垃圾号：随机 handle + 中文显示名
-		{"糖糖 随机handle", "糖糖 (@n527yiqx43sq)", 35},
-		{"小李 随机handle", "小李 (@ht4nepyfvh)", 35},
-		{"无显示名 随机handle", "(@pu7czyk6ifx)", 35},
+		{"糖糖 随机handle", "糖糖 (@q7m3k9x1)", 35},
+		{"小李 随机handle", "小李 (@h4t8p2r6)", 35},
+		{"无显示名 随机handle", "(@u3v9n5c7)", 35},
 		// 正常用户：拼音 / 拼音+年份 / 英文词 handle → 不加分（防误杀）
 		{"拼音handle", "小明 (@zhangming)", 0},
 		{"拼音+年份", "小明 (@zhangming2024)", 0},
@@ -55,10 +55,10 @@ func TestUsernameScoreRandomHandle(t *testing.T) {
 
 func TestExtractHandle(t *testing.T) {
 	cases := []struct{ in, want string }{
-		{"糖糖 (@n527yiqx43sq)", "n527yiqx43sq"},
-		{"小李 (@ht4nepyfvh)", "ht4nepyfvh"},
+		{"糖糖 (@q7m3k9x1)", "q7m3k9x1"},
+		{"小李 (@h4t8p2r6)", "h4t8p2r6"},
 		{"老王", ""},
-		{"(@pu7czyk6ifx)", "pu7czyk6ifx"},
+		{"(@u3v9n5c7)", "u3v9n5c7"},
 		{"abc @user with space", "user"}, // 取最后一个 @
 	}
 	for _, c := range cases {
@@ -69,7 +69,7 @@ func TestExtractHandle(t *testing.T) {
 }
 
 func TestIsRandomHandle(t *testing.T) {
-	random := []string{"n527yiqx43sq", "ht4nepyfvh", "pu7czyk6ifx", "e6po9smnVu1", "yq_22y3uzh", "mvqwht_59tzf", "t0osn5s"}
+	random := []string{"q7m3k9x1", "h4t8p2r6", "u3v9n5c7", "e6p9s4m2", "y8q2z7u3", "m6v1w5h9", "t0o8s5n2"}
 	for _, h := range random {
 		if !isRandomHandle(h) {
 			t.Errorf("%q 应判随机", h)

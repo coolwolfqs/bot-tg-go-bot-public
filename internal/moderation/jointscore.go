@@ -118,7 +118,7 @@ func usernameScore(userName string) (score int, reasons []string) {
 	}
 
 	// @handle 随机串（08-06 实锤）：显示名是中文时 hasCJK=true 会掩盖上面那个信号——
-	// 「糖糖 (@n527yiqx43sq)」发「泉水/尤物」全部放行（uScore=0，AI 无异常信号可依）。
+	// 「糖糖 (@q7m3k9x1)」发「泉水/尤物」全部放行（uScore=0，AI 无异常信号可依）。
 	// 垃圾号 handle 是自动生成的随机串（字母数字交错、无词形），
 	// 正常用户 handle 多为姓名拼音（zhangming）、拼音+数字（zhangming2024）或英文词——不命中。
 	if h := extractHandle(userName); isRandomHandle(h) {
@@ -192,7 +192,7 @@ func extractHandle(userName string) string {
 
 // isRandomHandle 判断 handle 是否为机器生成的随机串（垃圾号特征）：
 // 长度 ≥7、含数字，且数字与字母交错（数字不全在末尾）——
-// 「n527yiqx43sq」「ht4nepyfvh」「t0osn5s」→ 随机；「zhangming2024」「xiao_ming_88」→ 非随机（拼音/编号模式）。
+// 「q7m3k9x1」「h4t8p2r6」「t0o8s5n2」→ 随机；「zhangming2024」「xiao_ming_88」→ 非随机（拼音/编号模式）。
 func isRandomHandle(h string) bool {
 	if len(h) < 7 {
 		return false
