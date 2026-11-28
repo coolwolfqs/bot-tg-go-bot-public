@@ -1,0 +1,9 @@
+node_modules/
+dist/
+data/*.json
+data/*.md
+data/*.jsonl
+*.log
+# vite 打包配置时的临时文件（正常会自动删除；进程被中断时会残留，不应进版本库/冻结守卫）
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*

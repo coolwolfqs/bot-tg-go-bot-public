@@ -1,0 +1,35 @@
+{
+  "name": "tg-bot-admin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "tg-go-bot 后台管理面板 (Vue3)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "npm run test && npm run build && npm run check:bundle",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "preview": "vite preview",
+    "serve": "node server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "@fluentui/svg-icons": "1.1.334",
+    "@fluentui/tokens": "1.0.0-alpha.24",
+    "axios": "^1.7.2",
+    "compression": "^1.8.1",
+    "element-plus": "^2.7.5",
+    "express": "^5.2.1",
+    "marked": "^12.0.2",
+    "pinia": "^2.1.7",
+    "vue": "^3.4.31",
+    "vue-router": "^4.4.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.5",
+    "unplugin-auto-import": "^21.1.0",
+    "unplugin-vue-components": "^32.1.0",
+    "vite": "^5.3.3"
+  }
+}
