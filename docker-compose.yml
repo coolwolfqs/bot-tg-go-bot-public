@@ -1,0 +1,14 @@
+services:
+  tg-go-bot:
+    build: .
+    container_name: tg-go-bot
+    restart: unless-stopped
+    ports:
+      - "8099:8099"
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=Asia/Shanghai
+      # 可选：也可部署后直接打开 http://<host>:8099/#/calibration?tab=setup 通过网页向导配置
+      # - BOT_TOKEN=
+      # - CONTROL_API_TOKEN=

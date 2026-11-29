@@ -1,0 +1,59 @@
+name: ci
+
+# 两条线共用同一份 workflow（文件内容必须逐字节一致，否则移植时会自造冲突）：
+#   master / feat/** / codex/**  = 正式服务线
+#   feature/laya-decision-parallel = laya 决策引擎线
+# 两条线的身份由 dashboard/VERSION 的命名空间（C / L）声明，判定逻辑在 scripts/check-namespaces.sh。
+
+on:
+  push:
+    branches: ['master', 'feat/**', 'feature/**', 'codex/**', 'fix/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  namespaces:
+    name: 命名空间守卫（C / L 不得互相污染）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 需要看到对侧分支才能判「有没有把另一条线 merge 进来」
+      - name: 取全部远端分支
+        run: git fetch origin '+refs/heads/*:refs/remotes/origin/*' || true
+      - name: 守卫
+        env:
+          NS_BASE_REF: ${{ github.event.before }}
+          # laya 发布说明已全量迁到 LR 序列，因此再新建 R 序列发布说明直接判失败，不再只告警。
+          NS_STRICT_RATCHET: '1'
+        run: bash scripts/check-namespaces.sh
+
+  dashboard:
+    name: 控制台 check（单测 + 构建 + 体积预算）
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci
+      - run: npm run check
+
+  go:
+    name: Go build + test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - run: go build ./...
+      - run: go test ./... -count=1 -timeout 15m

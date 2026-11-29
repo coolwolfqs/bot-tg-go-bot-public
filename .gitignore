@@ -1,0 +1,29 @@
+# 构建产物（注意：必须锚定到仓库根，否则 `bot` 会匹配 cmd/bot/ 目录，
+# 导致 cmd/bot 下新增文件被静默忽略——R96 的 poll_test.go 就是这样丢失的）
+/bot
+/bot-static
+/bot-static.new
+/tg-bot.new
+/bot-R*
+/tg-bot
+
+archive/
+wordlists.json
+admin_cache.json
+delete_outbox.jsonl
+
+# Local secrets and runtime state
+.env
+.env.*
+!.env.example
+*secret*.json
+*credentials*.json
+*.pem
+*.key
+*.p12
+*.pfx
+/data/
+dashboard/data/
+dashboard/dist/
+node_modules/
+.DS_Store

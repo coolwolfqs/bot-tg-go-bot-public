@@ -1,0 +1,511 @@
+/*
+ * ============================================================================
+ * VI 设计令牌 — 单一来源 (single source of truth)
+ * ============================================================================
+ * 群管控制台 · 当地时间值守用「群管作战台」
+ *
+ * 分层：
+ *   1. 原始色阶 (primitive)  --vi-blue-600 / --vi-slate-500 ...
+ *   2. 语义令牌 (semantic)   --vi-bg / --vi-surface / --vi-text ...
+ *   3. 组件令牌 (component)  --vi-control-h / --vi-table-head-bg ...
+ *   4. Element Plus 映射     --el-color-primary ...
+ *
+ * 规则：
+ *   · 业务样式只能消费「语义 / 组件」令牌，不得直接使用原始色阶或字面 hex。
+ *   · 浅色为默认，深色通过 [data-theme="dark"] 覆盖语义层（组件层自动跟随）。
+ *   · 深色主题由 src/styles/fluent-theme.js 在 html/body 上写 data-theme。
+ *   · 对比度结论见 docs/VI-DESIGN.md（正文 ≥ 4.5:1，弱化文本 ≥ 4.5:1，
+ *     状态色作为文本时 ≥ 4.5:1；图形/描边类 ≥ 3:1）。
+ */
+
+/* ------------------------------------------------------------------ *
+ * 1. 原始色阶（仅本文件引用）
+ * ------------------------------------------------------------------ */
+:root {
+  /* 品牌：signal blue —— 用于主操作、选中态、实时链路（对齐 Halogen Studio 蓝系） */
+  --vi-blue-50: #eff6ff;
+  --vi-blue-100: #dbeafe;
+  --vi-blue-200: #bfdbfe;
+  --vi-blue-300: #93c5fd;
+  --vi-blue-400: #60a5fa;
+  --vi-blue-500: #3b82f6;
+  --vi-blue-600: #2563eb;
+  --vi-blue-700: #1d4ed8;
+  --vi-blue-800: #1e40af;
+  --vi-blue-900: #1e3a8a;
+
+  /* 辅色：cyan / teal（顶栏发光线与卡片强调） */
+  --vi-cyan-600: #0891b2;
+  --vi-cyan-400: #22d3ee;
+
+  /* 中性：slate & studio obsidian（对齐 Halogen Studio #f4f6fa / #07080b） */
+  --vi-slate-25: #f8fafd;
+  --vi-slate-50: #f4f6fa;
+  --vi-slate-100: #eef1f6;
+  --vi-slate-200: #e3e7f0;
+  --vi-slate-300: #cbd5e3;
+  --vi-slate-400: #8893a6;
+  --vi-slate-500: #5c6778;
+  --vi-slate-600: #475467;
+  --vi-slate-700: #344054;
+  --vi-slate-800: #1d2939;
+  --vi-slate-900: #0c121e;
+  --vi-ink-900: #07080b;
+  --vi-ink-800: #101219;
+  --vi-ink-700: #161923;
+  --vi-ink-600: #1f2432;
+  --vi-ink-500: #272e3f;
+  --vi-ink-400: #394257;
+  --vi-ink-300: #8a95a8;
+  --vi-ink-200: #b8c2d4;
+  --vi-ink-100: #f1f4f9;
+
+  /* 语义原色 */
+  --vi-green-600: #059669;
+  --vi-green-500: #10b981;
+  --vi-green-400: #34d399;
+  --vi-green-50: #ecfdf5;
+  --vi-amber-700: #b45309;
+  --vi-amber-600: #d97706;
+  --vi-amber-500: #f59e0b;
+  --vi-amber-50: #fffbeb;
+  --vi-red-600: #dc2626;
+  --vi-red-500: #ef4444;
+  --vi-red-50: #fef2f2;
+  --vi-violet-600: #7c3aed;
+  --vi-violet-50: #f5f3ff;
+
+  --vi-green-300: #34d399;
+  --vi-green-900: #0b261d;
+  --vi-amber-300: #fbbf24;
+  --vi-amber-900: #2b200a;
+  --vi-red-300: #f87171;
+  --vi-red-900: #311519;
+  --vi-violet-300: #a78bfa;
+  --vi-violet-900: #201a3d;
+}
+
+/* ------------------------------------------------------------------ *
+ * 2. 语义令牌 —— 浅色（默认）
+ * ------------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+
+  /* 品牌 */
+  --vi-brand: var(--vi-blue-600);
+  --vi-brand-hover: var(--vi-blue-700);
+  --vi-brand-active: var(--vi-blue-800);
+  --vi-brand-soft: var(--vi-blue-50);
+  --vi-brand-soft-border: var(--vi-blue-200);
+  --vi-brand-on: #ffffff;
+  /* 品牌色作为小字号正文时的安全变体（品牌浅底上 ≥4.5:1） */
+  --vi-brand-text: var(--vi-blue-700);
+  --vi-brand-ring: rgba(45, 106, 227, .32);
+
+  /* 表面与描边 */
+  --vi-bg: var(--vi-slate-50);
+  --vi-bg-grid: rgba(15, 23, 42, .042);
+  --vi-bg-glow-1: rgba(59, 130, 246, .10);
+  --vi-bg-glow-2: rgba(124, 58, 237, .055);
+  --vi-surface: #ffffff;
+  --vi-surface-glass: rgba(255, 255, 255, .92);
+  --vi-surface-2: var(--vi-slate-100);
+  --vi-surface-3: var(--vi-slate-200);
+  --vi-surface-raised: #ffffff;
+  --vi-border: rgba(15, 23, 42, .09);
+  --vi-border-strong: rgba(15, 23, 42, .17);
+  --vi-border-subtle: rgba(15, 23, 42, .05);
+  --vi-top-highlight: rgba(255, 255, 255, .92);
+  --vi-accent-2: var(--vi-cyan-600);
+  --vi-tint: rgba(37, 99, 235, .09);
+  /* 控件边界：WCAG 1.4.11 要求表单控件轮廓 ≥3:1（卡片描边属装饰性，可豁免） */
+  --vi-control-border: #7d8a9e;
+  --vi-control-border-hover: #5c6b82;
+
+  /* 文本 */
+  --vi-text: var(--vi-slate-900);
+  --vi-text-2: var(--vi-slate-600);
+  --vi-text-3: var(--vi-slate-500);
+  --vi-text-inverse: #ffffff;
+
+  /* 状态（含义层：文字 / 底色 / 描边 / 图形） */
+  --vi-success: var(--vi-green-600);
+  --vi-success-bg: var(--vi-green-50);
+  --vi-success-border: #b7e4cd;
+  --vi-warning: var(--vi-amber-700);
+  --vi-warning-bg: var(--vi-amber-50);
+  --vi-warning-border: #f0dcaa;
+  --vi-danger: var(--vi-red-600);
+  --vi-danger-bg: var(--vi-red-50);
+  --vi-danger-border: #f6c9c6;
+  --vi-info: var(--vi-blue-700);
+  --vi-info-bg: var(--vi-blue-50);
+  --vi-info-border: var(--vi-blue-200);
+  --vi-neutral: var(--vi-slate-600);
+  --vi-neutral-bg: var(--vi-slate-100);
+  --vi-neutral-border: var(--vi-slate-200);
+  --vi-violet: var(--vi-violet-600);
+  --vi-violet-bg: var(--vi-violet-50);
+  --vi-violet-border: #d8d0f8;
+
+  /* 状态点 / 图形（非文本，允许 ≥3:1） */
+  --vi-dot-ok: var(--vi-green-500);
+  --vi-dot-warn: var(--vi-amber-500);
+  --vi-dot-error: var(--vi-red-500);
+  --vi-dot-idle: var(--vi-slate-400);
+  --vi-dot-live: var(--vi-blue-500);
+
+  /* 图表（分类色：处置类型/流水线阶段） */
+  --vi-chart-ban: #dc4b45;
+  --vi-chart-vote: #d99b16;
+  --vi-chart-warn: #4a79e4;
+  --vi-chart-neutral: var(--vi-slate-300);
+  --vi-chart-info: #4a79e4;
+  --vi-chart-success: #16a34a;
+  --vi-chart-violet: #6a52d6;
+
+  /* 数据可视化轨道 */
+  --vi-track: var(--vi-slate-100);
+  --vi-meter-from: var(--vi-green-500);
+  --vi-meter-to: var(--vi-blue-500);
+
+  /* 应用外壳（Halogen Studio 风格：随主题自适应浅色/深色玻璃侧栏） */
+  --vi-shell-bg: rgba(248, 250, 253, .88);
+  --vi-shell-bg-2: rgba(248, 250, 253, .86);
+  --vi-shell-text: var(--vi-slate-900);
+  --vi-shell-text-dim: var(--vi-slate-500);
+  --vi-shell-label: var(--vi-slate-400);
+  --vi-shell-border: rgba(15, 23, 42, .09);
+  --vi-shell-hover: rgba(15, 23, 42, .045);
+  --vi-shell-active: linear-gradient(90deg, rgba(37, 99, 235, .11), rgba(37, 99, 235, .03));
+  --vi-shell-active-border: rgba(37, 99, 235, .24);
+  --vi-shell-card: rgba(15, 23, 42, .028);
+
+  /* 顶部遥测头卡渐变 */
+  --vi-topbar-bg: linear-gradient(120deg, rgba(255, 255, 255, .95) 0%, rgba(239, 246, 255, .88) 65%, rgba(243, 232, 255, .66) 100%);
+  --vi-topbar-line: linear-gradient(90deg, transparent, rgba(37, 99, 235, .42), rgba(8, 145, 178, .35), transparent);
+  --vi-pill-bg: rgba(255, 255, 255, .86);
+  --vi-seg-bg: rgba(15, 23, 42, .045);
+
+  /* 焦点与选区 */
+  --vi-focus-ring: 0 0 0 3px var(--vi-brand-ring);
+  --vi-focus-outline: 2px solid var(--vi-brand);
+  --vi-selection: var(--vi-blue-100);
+
+  /* 阴影层级 e0–e4 */
+  --vi-shadow-0: none;
+  --vi-shadow-1: inset 0 1px 0 var(--vi-top-highlight), 0 4px 18px rgba(15, 23, 42, .04);
+  --vi-shadow-2: inset 0 1px 0 var(--vi-top-highlight), 0 8px 24px rgba(15, 23, 42, .08);
+  --vi-shadow-3: 0 12px 28px rgba(15, 23, 42, .12);
+  --vi-shadow-4: 0 24px 48px rgba(15, 23, 42, .18);
+
+  /* 终端 / 等宽暗面 */
+  --vi-code-bg: #0b1220;
+  --vi-code-text: #c3d0e4;
+  --vi-code-border: #22304a;
+  --vi-skeleton: linear-gradient(90deg, var(--vi-slate-100) 25%, var(--vi-slate-200) 37%, var(--vi-slate-100) 63%);
+}
+
+/* ------------------------------------------------------------------ *
+ * 2b. 语义令牌 —— 深色
+ * ------------------------------------------------------------------ */
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --vi-brand: #60a5fa;
+  --vi-brand-hover: #93c5fd;
+  --vi-brand-active: #bfdbfe;
+  --vi-brand-soft: rgba(96, 165, 250, .14);
+  --vi-brand-soft-border: rgba(96, 165, 250, .28);
+  --vi-brand-on: #070b14;
+  --vi-brand-ring: rgba(96, 165, 250, .38);
+
+  --vi-bg: var(--vi-ink-900);
+  --vi-bg-grid: rgba(255, 255, 255, .032);
+  --vi-bg-glow-1: rgba(56, 189, 248, .11);
+  --vi-bg-glow-2: rgba(139, 92, 246, .085);
+  --vi-surface: var(--vi-ink-800);
+  --vi-surface-glass: rgba(16, 18, 25, .88);
+  --vi-surface-2: var(--vi-ink-700);
+  --vi-surface-3: var(--vi-ink-600);
+  --vi-surface-raised: #141824;
+  --vi-border: rgba(255, 255, 255, .08);
+  --vi-border-strong: rgba(255, 255, 255, .16);
+  --vi-border-subtle: rgba(255, 255, 255, .05);
+  --vi-top-highlight: rgba(255, 255, 255, .07);
+  --vi-accent-2: var(--vi-cyan-400);
+  --vi-tint: rgba(96, 165, 250, .14);
+  --vi-brand-text: var(--vi-brand);
+  --vi-control-border: #5b7191;
+  --vi-control-border-hover: #7b91ad;
+
+  --vi-text: var(--vi-ink-100);
+  --vi-text-2: var(--vi-ink-200);
+  --vi-text-3: var(--vi-ink-300);
+  --vi-text-inverse: #08111f;
+
+  --vi-success: var(--vi-green-300);
+  --vi-success-bg: var(--vi-green-900);
+  --vi-success-border: #1f5c42;
+  --vi-warning: var(--vi-amber-300);
+  --vi-warning-bg: var(--vi-amber-900);
+  --vi-warning-border: #5c4718;
+  --vi-danger: var(--vi-red-300);
+  --vi-danger-bg: var(--vi-red-900);
+  --vi-danger-border: #67313a;
+  --vi-info: #9dbcff;
+  --vi-info-bg: #17273f;
+  --vi-info-border: #2b4470;
+  --vi-neutral: var(--vi-ink-200);
+  --vi-neutral-bg: var(--vi-ink-600);
+  --vi-neutral-border: var(--vi-ink-500);
+  --vi-violet: var(--vi-violet-300);
+  --vi-violet-bg: var(--vi-violet-900);
+  --vi-violet-border: #3b3272;
+
+  --vi-dot-ok: var(--vi-green-300);
+  --vi-dot-warn: var(--vi-amber-300);
+  --vi-dot-error: var(--vi-red-300);
+  --vi-dot-idle: #667a94;
+  --vi-dot-live: var(--vi-brand);
+
+  --vi-chart-ban: #fba1a6;
+  --vi-chart-vote: #f2c167;
+  --vi-chart-warn: #8bb2ff;
+  --vi-chart-neutral: var(--vi-ink-400);
+  --vi-chart-info: #8bb2ff;
+  --vi-chart-success: #4ade9b;
+  --vi-chart-violet: #b5a7ff;
+
+  --vi-track: var(--vi-ink-600);
+  --vi-meter-from: var(--vi-green-300);
+  --vi-meter-to: var(--vi-brand);
+
+  --vi-shell-bg: rgba(10, 12, 17, .88);
+  --vi-shell-bg-2: rgba(10, 12, 17, .86);
+  --vi-shell-text: var(--vi-ink-100);
+  --vi-shell-text-dim: #8a95a8;
+  --vi-shell-label: #5e687a;
+  --vi-shell-border: rgba(255, 255, 255, .08);
+  --vi-shell-hover: rgba(255, 255, 255, .05);
+  --vi-shell-active: linear-gradient(90deg, rgba(96, 165, 250, .16), rgba(96, 165, 250, .04));
+  --vi-shell-active-border: rgba(96, 165, 250, .26);
+  --vi-shell-card: rgba(255, 255, 255, .03);
+
+  --vi-topbar-bg: linear-gradient(120deg, rgba(20, 24, 34, .95) 0%, rgba(18, 28, 46, .88) 65%, rgba(28, 22, 46, .82) 100%);
+  --vi-topbar-line: linear-gradient(90deg, transparent, rgba(96, 165, 250, .55), rgba(34, 211, 238, .45), transparent);
+  --vi-pill-bg: rgba(9, 11, 16, .74);
+  --vi-seg-bg: rgba(255, 255, 255, .04);
+
+  --vi-selection: #23375c;
+
+  --vi-shadow-1: inset 0 1px 0 var(--vi-top-highlight), 0 4px 18px rgba(0, 0, 0, .30);
+  --vi-shadow-2: inset 0 1px 0 var(--vi-top-highlight), 0 8px 24px rgba(0, 0, 0, .42);
+  --vi-shadow-3: 0 14px 30px rgba(0, 0, 0, .48);
+  --vi-shadow-4: 0 26px 54px rgba(0, 0, 0, .58);
+
+  --vi-code-bg: #070d18;
+  --vi-code-text: #c3d0e4;
+  --vi-code-border: #1d2b42;
+  --vi-skeleton: linear-gradient(90deg, var(--vi-ink-700) 25%, var(--vi-ink-600) 37%, var(--vi-ink-700) 63%);
+}
+
+/* 兼容别名：既有视图/组件沿用 --bg/--surface/--accent 等短名 */
+:root {
+  --bg: var(--vi-bg);
+  --surface: var(--vi-surface);
+  --surface-2: var(--vi-surface-2);
+  --surface-3: var(--vi-surface-3);
+  --border: var(--vi-border);
+  --border-strong: var(--vi-border-strong);
+  --control-border: var(--vi-control-border);
+  --text: var(--vi-text);
+  --text-2: var(--vi-text-2);
+  --text-3: var(--vi-text-3);
+  --accent: var(--vi-brand);
+  --accent-2: var(--vi-brand-hover);
+  --accent-soft: var(--vi-brand-soft);
+  --green: var(--vi-success);
+  --amber: var(--vi-warning);
+  --red: var(--vi-danger);
+  --shadow: var(--vi-shadow-2);
+  --ui-font-scale: 1;
+}
+
+/* ------------------------------------------------------------------ *
+ * 3. 排版 / 间距 / 圆角 / 描边 / 动效
+ * ------------------------------------------------------------------ */
+:root {
+  /* 字体族 */
+  --vi-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC",
+    sans-serif;
+  --vi-font-mono: ui-monospace, SFMono-Regular, "SF Mono", "JetBrains Mono",
+    Menlo, Consolas, "Liberation Mono", monospace;
+  --vi-font-num: var(--vi-font-mono);
+
+  /* 字号 / 行高 */
+  --vi-fs-display: 26px;
+  --vi-lh-display: 1.2;
+  --vi-fs-h1: 20px;
+  --vi-lh-h1: 1.3;
+  --vi-fs-h2: 16px;
+  --vi-lh-h2: 1.35;
+  --vi-fs-h3: 14px;
+  --vi-lh-h3: 1.4;
+  --vi-fs-body: 13px;
+  --vi-lh-body: 1.6;
+  --vi-fs-sm: 12px;
+  --vi-lh-sm: 1.55;
+  --vi-fs-xs: 11px;
+  --vi-lh-xs: 1.45;
+  --vi-fs-overline: 10px;
+  --vi-lh-overline: 1.2;
+  --vi-tracking-overline: .1em;
+
+  --vi-fw-regular: 400;
+  --vi-fw-medium: 500;
+  --vi-fw-semibold: 600;
+  --vi-fw-bold: 700;
+
+  /* 间距 4pt 栅格 */
+  --vi-space-1: 4px;
+  --vi-space-2: 8px;
+  --vi-space-3: 12px;
+  --vi-space-4: 16px;
+  --vi-space-5: 20px;
+  --vi-space-6: 24px;
+  --vi-space-7: 32px;
+  --vi-space-8: 40px;
+
+  /* 圆角 */
+  --vi-radius-xs: 4px;
+  --vi-radius-sm: 6px;
+  --vi-radius-md: 8px;
+  --vi-radius-lg: 12px;
+  --vi-radius-xl: 16px;
+  --vi-radius-pill: 999px;
+
+  /* 描边 */
+  --vi-stroke: 1px;
+  --vi-stroke-strong: 1.5px;
+  --vi-stroke-focus: 2px;
+
+  /* 动效 */
+  --vi-dur-instant: 80ms;
+  --vi-dur-fast: 140ms;
+  --vi-dur-base: 180ms;
+  --vi-dur-slow: 240ms;
+  --vi-ease-standard: cubic-bezier(.2, 0, .2, 1);
+  --vi-ease-decelerate: cubic-bezier(0, 0, .2, 1);
+  --vi-ease-accelerate: cubic-bezier(.4, 0, 1, 1);
+  --vi-transition-control: color var(--vi-dur-fast) var(--vi-ease-standard),
+    background-color var(--vi-dur-fast) var(--vi-ease-standard),
+    border-color var(--vi-dur-fast) var(--vi-ease-standard),
+    box-shadow var(--vi-dur-fast) var(--vi-ease-standard);
+
+  /* 组件尺寸 */
+  --vi-control-h-sm: 28px;
+  --vi-control-h: 32px;
+  --vi-control-h-lg: 40px;
+  --vi-header-h: 52px;
+  --vi-sidebar-w: 224px;
+  --vi-content-max: 1680px;
+
+  /* 层级 */
+  --vi-z-sidebar: 30;
+  --vi-z-header: 40;
+  --vi-z-mask: 50;
+  --vi-z-overlay: 2000;
+}
+
+/* ------------------------------------------------------------------ *
+ * 4. Element Plus 变量映射（浅 + 深 双层）
+ *    使用 :root[data-theme] / html[data-theme] 提高特异性 (0,2,0)，
+ *    避免按需懒加载的 Element Plus CSS 中 :root (0,1,0) 覆盖深色变量。
+ * ------------------------------------------------------------------ */
+:root[data-theme],
+html[data-theme="light"],
+html[data-theme="dark"] {
+  /* EP 内部把「品牌底上的前景」硬编码为 --el-color-white；深色主题下品牌色偏亮，
+     白色前景只有 2.7:1，因此把这几处改为品牌前景令牌（深色 = 深墨色）。 */
+  --el-checkbox-checked-bg-color: var(--vi-brand);
+  --el-checkbox-checked-input-border-color: var(--vi-brand);
+  --el-checkbox-checked-icon-color: var(--vi-brand-on);
+  --el-radio-button-checked-bg-color: var(--vi-brand);
+  --el-radio-button-checked-text-color: var(--vi-brand-on);
+  --el-segmented-item-selected-bg-color: var(--vi-brand);
+  --el-segmented-item-selected-color: var(--vi-brand-on);
+  --el-color-primary: var(--vi-brand);
+  --el-color-primary-light-3: var(--vi-blue-400);
+  --el-color-primary-light-5: var(--vi-blue-300);
+  --el-color-primary-light-7: var(--vi-blue-200);
+  --el-color-primary-light-8: var(--vi-blue-100);
+  --el-color-primary-light-9: var(--vi-brand-soft);
+  --el-color-primary-dark-2: var(--vi-brand-hover);
+
+  --el-color-success: var(--vi-success);
+  --el-color-success-light-3: var(--vi-green-400);
+  --el-color-success-light-9: var(--vi-success-bg);
+  --el-color-warning: var(--vi-warning);
+  --el-color-warning-light-3: var(--vi-amber-500);
+  --el-color-warning-light-9: var(--vi-warning-bg);
+  --el-color-danger: var(--vi-danger);
+  --el-color-danger-light-3: var(--vi-red-500);
+  --el-color-danger-light-9: var(--vi-danger-bg);
+  --el-color-error: var(--vi-danger);
+  --el-color-info: var(--vi-neutral);
+  --el-color-info-light-9: var(--vi-neutral-bg);
+
+  --el-bg-color: var(--vi-surface);
+  --el-bg-color-page: var(--vi-bg);
+  --el-bg-color-overlay: var(--vi-surface-raised);
+  --el-fill-color: var(--vi-surface-2);
+  --el-fill-color-light: var(--vi-surface-2);
+  --el-fill-color-lighter: var(--vi-surface-2);
+  --el-fill-color-blank: var(--vi-surface);
+  --el-mask-color: rgba(16, 24, 40, .45);
+
+  --el-text-color-primary: var(--vi-text);
+  --el-text-color-regular: var(--vi-text-2);
+  --el-text-color-secondary: var(--vi-text-3);
+  --el-text-color-placeholder: var(--vi-text-3);
+  --el-text-color-disabled: var(--vi-text-3);
+
+  /* 控件边界走 --vi-control-border（≥3:1），分隔线/表格走 --vi-border（装饰性） */
+  --el-border-color: var(--vi-control-border);
+  --el-border-color-light: var(--vi-border);
+  --el-border-color-lighter: var(--vi-border);
+  --el-border-color-extra-light: var(--vi-border);
+  --el-border-color-hover: var(--vi-control-border-hover);
+  --el-border-color-darker: var(--vi-border-strong);
+  --el-border-color-dark: var(--vi-border-strong);
+
+  --el-border-radius-base: var(--vi-radius-md);
+  --el-border-radius-small: var(--vi-radius-sm);
+  --el-border-radius-round: var(--vi-radius-pill);
+
+  --el-font-family: var(--vi-font-sans);
+  --el-font-size-base: var(--vi-fs-body);
+  --el-font-size-small: var(--vi-fs-sm);
+  --el-font-size-extra-small: var(--vi-fs-xs);
+  --el-font-size-medium: var(--vi-fs-h3);
+  --el-font-size-large: var(--vi-fs-h2);
+
+  --el-component-size: var(--vi-control-h);
+  --el-component-size-small: var(--vi-control-h-sm);
+  --el-component-size-large: var(--vi-control-h-lg);
+
+  --el-box-shadow-light: var(--vi-shadow-1);
+  --el-box-shadow: var(--vi-shadow-2);
+  --el-box-shadow-lighter: var(--vi-shadow-1);
+  --el-box-shadow-dark: var(--vi-shadow-3);
+
+  --el-transition-duration: var(--vi-dur-base);
+  --el-transition-duration-fast: var(--vi-dur-fast);
+
+  --el-disabled-bg-color: var(--vi-surface-2);
+  --el-disabled-text-color: var(--vi-text-3);
+  --el-disabled-border-color: var(--vi-border);
+}

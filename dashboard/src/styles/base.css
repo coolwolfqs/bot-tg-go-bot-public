@@ -1,0 +1,832 @@
+/*
+ * base.css — 重置、排版、焦点、动效与 Element Plus 归一化
+ * 只消费 tokens.css 的语义令牌。
+ */
+
+/* ------------------------------------------------------------------ *
+ * 重置与文档
+ * ------------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--vi-font-sans);
+  font-size: var(--vi-fs-body);
+  line-height: var(--vi-lh-body);
+  font-weight: var(--vi-fw-regular);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  color: var(--vi-text);
+  background-color: var(--vi-bg);
+  background-image:
+    radial-gradient(ellipse 68% 42% at 58% -8%, var(--vi-bg-glow-1), transparent 70%),
+    radial-gradient(ellipse 46% 36% at 92% 10%, var(--vi-bg-glow-2), transparent 72%),
+    radial-gradient(var(--vi-bg-grid) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--vi-selection);
+  color: var(--vi-text);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: var(--vi-fw-semibold);
+  line-height: 1.3;
+  color: var(--vi-text);
+  letter-spacing: -.01em;
+}
+
+h1 { font-size: var(--vi-fs-h1); }
+h2 { font-size: var(--vi-fs-h2); }
+h3 { font-size: var(--vi-fs-h3); }
+
+p { line-height: var(--vi-lh-body); }
+
+a {
+  color: var(--vi-brand);
+  text-decoration: none;
+}
+
+a:hover { color: var(--vi-brand-hover); }
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--vi-font-mono);
+  font-size: .94em;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+hr {
+  border: 0;
+  border-top: var(--vi-stroke) solid var(--vi-border);
+}
+
+ul,
+ol { list-style: none; }
+
+/* ------------------------------------------------------------------ *
+ * 焦点可见性 —— 键盘可达的最基本保证
+ * ------------------------------------------------------------------ */
+:focus-visible {
+  outline: var(--vi-focus-outline);
+  outline-offset: 2px;
+  border-radius: var(--vi-radius-xs);
+}
+
+.el-button:focus-visible,
+.el-switch:focus-visible,
+.el-checkbox:focus-visible,
+.el-radio-button:focus-visible,
+[tabindex]:focus-visible {
+  outline: var(--vi-focus-outline);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ *
+ * 滚动条 —— 细、低对比、不抢注意力
+ * ------------------------------------------------------------------ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--vi-border-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--vi-border-strong);
+  border: 3px solid transparent;
+  border-radius: var(--vi-radius-pill);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vi-text-3);
+  background-clip: content-box;
+}
+
+/* ------------------------------------------------------------------ *
+ * 动效：统一曲线与时长；尊重 prefers-reduced-motion
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes vi-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes vi-rise-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes vi-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .45; }
+  }
+
+  @keyframes vi-sweep {
+    from { background-position: 100% 50%; }
+    to { background-position: 0 50%; }
+  }
+
+  @keyframes vi-spin {
+    to { transform: rotate(360deg); }
+  }
+}
+
+/* 页面切换：仅淡入淡出 + 4px 位移，不给长时间值守添噪声 */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity var(--vi-dur-base) var(--vi-ease-standard),
+    transform var(--vi-dur-base) var(--vi-ease-standard);
+}
+
+.page-enter-from { opacity: 0; transform: translateY(4px); }
+.page-leave-to { opacity: 0; transform: translateY(-2px); }
+
+/* ------------------------------------------------------------------ *
+ * 通用工具类（视图统一视觉语言的词汇表）
+ * ------------------------------------------------------------------ */
+.vi-overline,
+.overline,
+.module-kicker,
+.panel-kicker,
+.eyebrow {
+  display: block;
+  font-size: var(--vi-fs-overline);
+  line-height: var(--vi-lh-overline);
+  font-weight: var(--vi-fw-bold);
+  letter-spacing: var(--vi-tracking-overline);
+  text-transform: uppercase;
+  color: var(--vi-text-3);
+}
+
+.vi-muted,
+.muted {
+  color: var(--vi-text-3);
+  font-size: var(--vi-fs-sm);
+}
+
+.vi-mono,
+.mono {
+  font-family: var(--vi-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.vi-num,
+.kpi-card strong,
+.performance-card strong,
+.hero-stats b,
+.summary-total,
+.node-ring,
+.count b,
+.timeline-row > b,
+.metric-value {
+  font-family: var(--vi-font-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -.01em;
+}
+
+.vi-truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vi-nowrap { white-space: nowrap; }
+
+.vi-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 语义文字色：颜色永远不是唯一信息载体（都同时带文案/图标） */
+.tone-ok { color: var(--vi-success); }
+.tone-warn { color: var(--vi-warning); }
+.tone-danger { color: var(--vi-danger); }
+.tone-info { color: var(--vi-info); }
+.tone-muted { color: var(--vi-text-3); }
+
+/* ------------------------------------------------------------------ *
+ * Element Plus 归一化
+ * ------------------------------------------------------------------ */
+
+/* 按钮：统一高度尺度、图标间距与语义悬停态（加 html[data-theme] 压过懒加载 EP 样式） */
+html[data-theme] .el-button {
+  --el-button-font-weight: var(--vi-fw-medium);
+  --el-button-bg-color: var(--vi-surface);
+  --el-button-border-color: var(--vi-border-strong);
+  --el-button-text-color: var(--vi-text-2);
+  --el-button-hover-bg-color: var(--vi-surface-2);
+  --el-button-hover-border-color: var(--vi-control-border-hover);
+  --el-button-hover-text-color: var(--vi-text);
+  height: var(--vi-control-h);
+  padding: 0 12px;
+  border-radius: var(--vi-radius-md);
+  transition: var(--vi-transition-control), transform var(--vi-dur-instant) ease;
+  font-size: var(--vi-fs-sm);
+}
+
+.el-button > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.el-button [class*="el-icon"] + span {
+  margin-left: 0;
+}
+
+.el-button--small {
+  height: var(--vi-control-h-sm);
+  padding: 0 10px;
+  font-size: var(--vi-fs-xs);
+  border-radius: 7px;
+}
+
+.el-button--large {
+  height: var(--vi-control-h-lg);
+  padding: 0 16px;
+  font-size: var(--vi-fs-body);
+}
+
+.el-button--primary:not(.is-text):not(.is-link):not(.is-plain) {
+  --el-button-bg-color: var(--vi-brand);
+  --el-button-border-color: var(--vi-brand);
+  --el-button-hover-bg-color: var(--vi-brand-hover);
+  --el-button-hover-border-color: var(--vi-brand-hover);
+  --el-button-active-bg-color: var(--vi-brand-active);
+  --el-button-active-border-color: var(--vi-brand-active);
+  --el-button-text-color: var(--vi-brand-on);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .12), inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+
+.el-button--primary.is-plain {
+  --el-button-bg-color: var(--vi-brand-soft);
+  --el-button-border-color: var(--vi-brand-soft-border);
+  --el-button-text-color: var(--vi-brand-text) !important;
+  --el-button-hover-bg-color: var(--vi-brand);
+  --el-button-hover-border-color: var(--vi-brand);
+  --el-button-hover-text-color: var(--vi-brand-on) !important;
+}
+
+.el-button--primary.is-text,
+.el-button--primary.is-link {
+  --el-button-text-color: var(--vi-brand-text) !important;
+  --el-button-hover-text-color: var(--vi-brand-hover);
+  --el-button-hover-bg-color: var(--vi-brand-soft);
+}
+
+.el-button--danger.is-text,
+.el-button--danger.is-link {
+  --el-button-text-color: var(--vi-danger) !important;
+  --el-button-hover-bg-color: var(--vi-danger-bg);
+}
+
+.el-button.is-text,
+.el-button.is-link {
+  height: var(--vi-control-h-sm);
+  min-height: var(--vi-control-h-sm);
+  padding: 0 8px;
+  border-radius: 6px;
+}
+
+.el-button.is-text:not(.is-disabled):hover {
+  background: var(--vi-surface-2);
+}
+
+.el-button--primary.is-text:not(.is-disabled):hover {
+  background: var(--vi-brand-soft);
+}
+
+.el-button--danger.is-text:not(.is-disabled):hover {
+  background: var(--vi-danger-bg);
+}
+
+.el-button + .el-button {
+  margin-left: 0;
+}
+
+.el-button:not(.is-disabled):active {
+  transform: translateY(.5px);
+}
+
+/* 禁用态统一降为中性面：不残留品牌色填充，避免「看起来仍可点」 */
+.el-button.is-disabled,
+.el-button.is-disabled:hover,
+.el-button.is-disabled:focus {
+  --el-button-disabled-bg-color: var(--vi-surface-2);
+  --el-button-disabled-border-color: var(--vi-border);
+  --el-button-disabled-text-color: var(--vi-text-3);
+  box-shadow: none;
+  transform: none;
+}
+
+/* 输入 / 选择（加 html[data-theme] 前缀压过按需懒加载的 EP 样式） */
+html[data-theme] .el-input__wrapper,
+html[data-theme] .el-textarea__inner,
+html[data-theme] .el-select__wrapper {
+  border-radius: var(--vi-radius-md);
+  background-color: var(--vi-surface);
+  background: var(--vi-surface);
+  box-shadow: 0 0 0 var(--vi-stroke) var(--vi-border) inset;
+  transition: var(--vi-transition-control);
+}
+
+html[data-theme] .el-input__wrapper:hover,
+html[data-theme] .el-textarea__inner:hover,
+html[data-theme] .el-select__wrapper:hover {
+  box-shadow: 0 0 0 var(--vi-stroke) var(--vi-border-strong) inset;
+}
+
+html[data-theme] .el-input__wrapper.is-focus,
+html[data-theme] .el-select__wrapper.is-focused,
+html[data-theme] .el-textarea__inner:focus {
+  box-shadow: 0 0 0 var(--vi-stroke) var(--vi-brand) inset, var(--vi-focus-ring);
+}
+
+html[data-theme] .el-input__inner,
+html[data-theme] .el-textarea__inner,
+html[data-theme] .el-select__placeholder,
+html[data-theme] .el-select__selected-item {
+  color: var(--vi-text);
+}
+
+html[data-theme] .el-input__inner::placeholder,
+html[data-theme] .el-textarea__inner::placeholder,
+html[data-theme] .el-select__placeholder.is-transparent {
+  color: var(--vi-text-3);
+}
+
+html[data-theme] .el-input-number.is-controls-right .el-input-number__increase,
+html[data-theme] .el-input-number.is-controls-right .el-input-number__decrease {
+  background: var(--vi-surface-2);
+  border-color: var(--vi-border);
+  color: var(--vi-text-2);
+}
+
+/* 下拉 / 弹层（teleport 到 body，因此按 data-theme 作用域） */
+html[data-theme] .el-popper.is-light,
+html[data-theme] .el-select-dropdown,
+html[data-theme] .el-dropdown__popper,
+html[data-theme] .el-picker__popper {
+  background: var(--vi-surface-raised) !important;
+  border: var(--vi-stroke) solid var(--vi-border) !important;
+  border-radius: var(--vi-radius-lg) !important;
+  box-shadow: var(--vi-shadow-3) !important;
+  color: var(--vi-text);
+}
+
+html[data-theme] .el-popper.is-light .el-popper__arrow::before {
+  background: var(--vi-surface-raised) !important;
+  border-color: var(--vi-border) !important;
+}
+
+html[data-theme] .el-select-dropdown__item,
+html[data-theme] .el-dropdown-menu__item {
+  color: var(--vi-text-2);
+  font-size: var(--vi-fs-body);
+}
+
+html[data-theme] .el-select-dropdown__item.is-hovering,
+html[data-theme] .el-select-dropdown__item.hover,
+html[data-theme] .el-dropdown-menu__item:not(.is-disabled):hover {
+  background: var(--vi-surface-2) !important;
+  color: var(--vi-text);
+}
+
+html[data-theme] .el-select-dropdown__item.is-selected {
+  color: var(--vi-brand);
+  font-weight: var(--vi-fw-semibold);
+  background: var(--vi-brand-soft) !important;
+}
+
+/* 表格（加 html[data-theme] 前缀压过按需懒加载的 el-table/style/css，彻底消除深色模式白底白字） */
+html[data-theme] .el-table {
+  --el-table-border-color: var(--vi-border);
+  --el-table-bg-color: var(--vi-surface);
+  --el-table-tr-bg-color: var(--vi-surface);
+  --el-table-expanded-cell-bg-color: var(--vi-surface);
+  --el-table-header-bg-color: var(--vi-surface-2);
+  --el-table-header-text-color: var(--vi-text-3);
+  --el-table-text-color: var(--vi-text-2);
+  --el-table-row-hover-bg-color: var(--vi-brand-soft);
+  --el-table-current-row-bg-color: var(--vi-brand-soft);
+  --el-table-fixed-left-column: inset 10px 0 10px -10px rgba(0, 0, 0, .25);
+  --el-table-fixed-right-column: inset -10px 0 10px -10px rgba(0, 0, 0, .25);
+  background-color: var(--vi-surface);
+  color: var(--vi-text-2);
+  font-size: var(--vi-fs-sm);
+}
+
+html[data-theme] .el-table tr,
+html[data-theme] .el-table__body tr,
+html[data-theme] .el-table td.el-table__cell {
+  background-color: var(--vi-surface);
+  color: var(--vi-text-2);
+}
+
+html[data-theme] .el-table th.el-table__cell {
+  font-size: 11.5px;
+  font-weight: var(--vi-fw-semibold);
+  letter-spacing: .02em;
+  color: var(--vi-text-3);
+  background-color: var(--vi-surface-2);
+  background: var(--vi-surface-2);
+  height: 36px;
+  padding: 6px 0;
+  border-bottom-color: var(--vi-border);
+}
+
+html[data-theme] .el-table td.el-table__cell {
+  padding: 7px 0;
+  border-bottom-color: var(--vi-border-subtle);
+}
+
+html[data-theme] .el-table__body tr:last-child td.el-table__cell {
+  border-bottom: none;
+}
+
+html[data-theme] .el-table .cell {
+  line-height: 1.5;
+}
+
+html[data-theme] .el-table__inner-wrapper::before { display: none; }
+
+html[data-theme] .el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+  background-color: var(--vi-surface-2);
+}
+
+html[data-theme] .el-table__body tr:hover > td.el-table__cell {
+  background-color: var(--vi-shell-hover) !important;
+}
+
+html[data-theme] .el-table__empty-block { background-color: var(--vi-surface); }
+
+/* 标签 */
+html[data-theme] .el-tag {
+  --el-tag-border-radius: 999px;
+  border-radius: 999px;
+  font-weight: var(--vi-fw-medium);
+  font-size: 11.5px;
+  padding: 0 8px;
+  border-color: var(--vi-border);
+  background: var(--vi-neutral-bg);
+  color: var(--vi-neutral);
+}
+
+html[data-theme] .el-tag--success {
+  --el-tag-bg-color: var(--vi-success-bg);
+  --el-tag-border-color: var(--vi-success-border);
+  --el-tag-text-color: var(--vi-success);
+}
+
+html[data-theme] .el-tag--warning {
+  --el-tag-bg-color: var(--vi-warning-bg);
+  --el-tag-border-color: var(--vi-warning-border);
+  --el-tag-text-color: var(--vi-warning);
+}
+
+html[data-theme] .el-tag--danger {
+  --el-tag-bg-color: var(--vi-danger-bg);
+  --el-tag-border-color: var(--vi-danger-border);
+  --el-tag-text-color: var(--vi-danger);
+}
+
+html[data-theme] .el-tag--info {
+  --el-tag-bg-color: var(--vi-neutral-bg);
+  --el-tag-border-color: var(--vi-neutral-border);
+  --el-tag-text-color: var(--vi-neutral);
+}
+
+html[data-theme] .el-tag--primary {
+  --el-tag-bg-color: var(--vi-brand-soft);
+  --el-tag-border-color: var(--vi-brand-soft-border);
+  --el-tag-text-color: var(--vi-brand-text) !important;
+}
+
+/* 分段控件 / 单选按钮组（对齐统一 32px / 28px 控件基线） */
+.el-radio-group {
+  display: inline-flex;
+  align-items: center;
+  height: var(--vi-control-h);
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--vi-radius-md);
+  background: var(--vi-seg-bg);
+  border: var(--vi-stroke) solid var(--vi-border);
+}
+
+.el-radio-group.el-radio-group--small,
+.el-radio-group:has(.el-radio-button--small) {
+  height: var(--vi-control-h-sm);
+  border-radius: 7px;
+}
+
+.el-radio-button {
+  height: 100%;
+  display: inline-flex;
+}
+
+.el-radio-button__inner {
+  display: inline-flex !important;
+  align-items: center;
+  height: 100% !important;
+  padding: 0 11px !important;
+  border: var(--vi-stroke) solid transparent !important;
+  border-radius: calc(var(--vi-radius-md) - 2px) !important;
+  background: transparent !important;
+  color: var(--vi-text-3) !important;
+  font-size: var(--vi-fs-xs) !important;
+  font-weight: var(--vi-fw-medium);
+  line-height: 1 !important;
+  box-shadow: none !important;
+  transition: var(--vi-transition-control);
+}
+
+.el-radio-button__inner:hover {
+  color: var(--vi-text) !important;
+}
+
+.el-radio-button:first-child .el-radio-button__inner,
+.el-radio-button:last-child .el-radio-button__inner {
+  border-left-color: transparent !important;
+  border-radius: calc(var(--vi-radius-md) - 2px) !important;
+}
+
+.el-radio-button .el-radio-button__inner {
+  border-color: transparent !important;
+}
+
+.el-radio-button.is-active .el-radio-button__inner,
+.el-radio-button__original-radio:checked + .el-radio-button__inner {
+  background: var(--vi-surface) !important;
+  border-color: var(--vi-border-strong) !important;
+  color: var(--vi-text) !important;
+  font-weight: var(--vi-fw-semibold);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, .12) !important;
+}
+
+/* 开关 */
+.el-switch.is-checked .el-switch__core {
+  background: var(--vi-brand);
+  border-color: var(--vi-brand);
+}
+
+/* EP 用 --el-color-primary 作激活文字色；浅色下在灰面上仅 4.45:1，改用安全变体 */
+.el-switch__label.is-active { color: var(--vi-brand-text) !important; }
+
+.el-switch__core {
+  border-color: var(--vi-border-strong);
+}
+
+/* 标签页 */
+.el-tabs__header { margin-bottom: var(--vi-space-4); }
+
+.el-tabs__item {
+  color: var(--vi-text-3);
+  font-size: var(--vi-fs-body);
+  font-weight: var(--vi-fw-medium);
+  transition: color var(--vi-dur-fast) var(--vi-ease-standard);
+}
+
+.el-tabs__item.is-active { color: var(--vi-brand-text); font-weight: var(--vi-fw-semibold); }
+.el-tabs__item:hover { color: var(--vi-text); }
+.el-tabs__active-bar { background: var(--vi-brand); height: 2px; }
+.el-tabs__nav-wrap::after { background: var(--vi-border); height: 1px; }
+
+/* 折叠面板 */
+html[data-theme] .el-collapse,
+html[data-theme] .el-collapse-item__header,
+html[data-theme] .el-collapse-item__wrap {
+  background: transparent;
+  background-color: transparent;
+  border-color: var(--vi-border);
+  color: var(--vi-text-2);
+}
+
+html[data-theme] .el-collapse-item__header {
+  font-size: var(--vi-fs-body);
+  font-weight: var(--vi-fw-medium);
+  height: 42px;
+}
+
+html[data-theme] .el-collapse-item__content { color: var(--vi-text-2); }
+
+/* 对话框 / 抽屉 / 消息框 */
+html[data-theme] .el-dialog,
+html[data-theme] .el-drawer {
+  --el-dialog-border-radius: var(--vi-radius-xl);
+  --el-dialog-bg-color: var(--vi-surface);
+  --el-drawer-bg-color: var(--vi-surface);
+  background: var(--vi-surface);
+  background-color: var(--vi-surface);
+  border: var(--vi-stroke) solid var(--vi-border);
+  box-shadow: var(--vi-shadow-4);
+}
+html[data-theme] .el-dialog {
+  border-radius: var(--vi-radius-xl);
+  padding: 0;
+}
+
+html[data-theme] .el-dialog__header,
+html[data-theme] .el-drawer__header {
+  padding: var(--vi-space-4) var(--vi-space-5);
+  margin: 0;
+  border-bottom: var(--vi-stroke) solid var(--vi-border);
+  color: var(--vi-text);
+}
+
+html[data-theme] .el-dialog__title,
+html[data-theme] .el-drawer__title {
+  font-size: var(--vi-fs-h3);
+  font-weight: var(--vi-fw-semibold);
+  color: var(--vi-text);
+}
+
+html[data-theme] .el-dialog__body,
+html[data-theme] .el-drawer__body {
+  padding: var(--vi-space-5);
+  color: var(--vi-text-2);
+  font-size: var(--vi-fs-body);
+}
+
+html[data-theme] .el-dialog__footer {
+  padding: var(--vi-space-3) var(--vi-space-5) var(--vi-space-5);
+  border-top: var(--vi-stroke) solid var(--vi-border);
+}
+
+html[data-theme] .el-overlay { background: var(--el-mask-color); }
+
+html[data-theme] .el-message-box {
+  background: var(--vi-surface);
+  background-color: var(--vi-surface);
+  border: var(--vi-stroke) solid var(--vi-border);
+  border-radius: var(--vi-radius-xl);
+}
+
+html[data-theme] .el-message-box__title { color: var(--vi-text); font-size: var(--vi-fs-h3); }
+html[data-theme] .el-message-box__content { color: var(--vi-text-2); }
+
+html[data-theme] .el-message {
+  border-radius: var(--vi-radius-lg);
+  border-color: var(--vi-border);
+  background: var(--vi-surface-raised);
+  box-shadow: var(--vi-shadow-3);
+}
+
+/* 提示条 */
+html[data-theme] .el-alert {
+  border-radius: var(--vi-radius-lg);
+  padding: var(--vi-space-3) var(--vi-space-4);
+  font-size: var(--vi-fs-sm);
+}
+
+html[data-theme] .el-alert--error.is-light { background: var(--vi-danger-bg); color: var(--vi-danger); }
+html[data-theme] .el-alert--warning.is-light { background: var(--vi-warning-bg); color: var(--vi-warning); }
+html[data-theme] .el-alert--success.is-light { background: var(--vi-success-bg); color: var(--vi-success); }
+html[data-theme] .el-alert--info.is-light { background: var(--vi-info-bg); color: var(--vi-info); }
+html[data-theme] .el-alert__title { font-weight: var(--vi-fw-semibold); }
+
+/* 表单 */
+html[data-theme] .el-form-item__label {
+  color: var(--vi-text-2);
+  font-size: var(--vi-fs-sm);
+  font-weight: var(--vi-fw-medium);
+}
+
+html[data-theme] .el-checkbox__label,
+html[data-theme] .el-radio__label { color: var(--vi-text-2); font-size: var(--vi-fs-body); }
+
+html[data-theme] .el-checkbox__input.is-checked .el-checkbox__inner,
+html[data-theme] .el-radio__input.is-checked .el-radio__inner {
+  background: var(--vi-brand);
+  border-color: var(--vi-brand);
+}
+
+/* 分页 */
+html[data-theme] .el-pagination {
+  --el-pagination-bg-color: transparent;
+  --el-pagination-button-bg-color: var(--vi-surface);
+  --el-pagination-hover-color: var(--vi-brand);
+  --el-pagination-text-color: var(--vi-text-2);
+  font-size: var(--vi-fs-sm);
+}
+
+html[data-theme] .el-pagination.is-background .el-pager li,
+html[data-theme] .el-pagination.is-background .btn-prev,
+html[data-theme] .el-pagination.is-background .btn-next {
+  background: var(--vi-surface);
+  background-color: var(--vi-surface);
+  border: var(--vi-stroke) solid var(--vi-border);
+  border-radius: var(--vi-radius-sm);
+  color: var(--vi-text-2);
+}
+
+html[data-theme] .el-pagination.is-background .el-pager li.is-active {
+  background: var(--vi-brand);
+  background-color: var(--vi-brand);
+  border-color: var(--vi-brand);
+  color: var(--vi-brand-on) !important;
+}
+
+/* 空态 */
+html[data-theme] .el-empty__description p { color: var(--vi-text-3); font-size: var(--vi-fs-sm); }
+html[data-theme] .el-empty { --el-empty-fill-color-0: var(--vi-surface-2); --el-empty-fill-color-9: var(--vi-surface); }
+
+/* 加载遮罩 */
+html[data-theme] .el-loading-mask { background: color-mix(in srgb, var(--vi-surface) 72%, transparent); }
+html[data-theme] .el-loading-spinner .path { stroke: var(--vi-brand); }
+
+/* 分隔线 */
+html[data-theme] .el-divider { border-color: var(--vi-border); }
+html[data-theme] .el-divider__text { background: var(--vi-surface); color: var(--vi-text-3); font-size: var(--vi-fs-sm); }
+
+/* 徽标 */
+.el-badge__content { border-radius: var(--vi-radius-pill); }
+
+/* 强制高对比模式 */
+@media (forced-colors: active) {
+  * {
+    forced-color-adjust: auto;
+  }
+
+  .el-button,
+  .vi-card,
+  .panel {
+    border: 1px solid CanvasText;
+  }
+
+  .status-dot,
+  .side-service > i,
+  .connection > i {
+    outline: 1px solid CanvasText;
+  }
+}
